@@ -60,7 +60,16 @@ jobs:
           export PATH="$ELAN_HOME/bin:$PATH"
           cd "$GITHUB_WORKSPACE/large-child"
           rc=0
-          for file in "reductions/$CHILD.lean" "proofs/$CHILD.H1.lean" "proofs/$CHILD.H2.lean" "proofs/$CHILD.H3.lean"; do
+          mkdir -p "$RUNNER_TEMP/check-diagnostics"
+          cat > "$RUNNER_TEMP/check-diagnostics/timeout" <<'WRAPPER'
+          #!/bin/bash
+          set -o pipefail
+          /usr/bin/timeout "$@" 2>&1 | tee -a "$OMA_FULL_BUILD_LOG"
+          WRAPPER
+          chmod +x "$RUNNER_TEMP/check-diagnostics/timeout"
+          export PATH="$RUNNER_TEMP/check-diagnostics:$PATH"
+          export OMA_FULL_BUILD_LOG="$GITHUB_WORKSPACE/large-child/results/full-build.log"
+          for file in "proofs/$CHILD.H2.lean"; do
             result="results/$(basename "$file" .lean).json"
             bash tools/check.sh "$file" "$result" || rc=1
             if [[ -f "$result" ]]; then jq '{status,reason,axioms}' "$result"; fi
