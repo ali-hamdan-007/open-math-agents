@@ -11,7 +11,7 @@ jobs:
     env:
       NV: /opt/nv
       PACKAGE_URL: https://github.com/ali-hamdan-007/graph189-nosorry
-      PACKAGE_COMMIT: b0ca5b78ac8c9559f677af4d0218d142d737629b
+      PACKAGE_COMMIT: 0c428b2d803f077629818aa270b6c792e93d9d3d
       TARGET: WrittenOnTheWallII.GraphConjecture189.conjecture189
       VERIFIER_PIN: 0a6c6f99ece4eface8a7e6488cb53e4caab86925
       FORMAL_PIN: f9b3868d5ca994a7bf95039bcec05338c0c21e2f
