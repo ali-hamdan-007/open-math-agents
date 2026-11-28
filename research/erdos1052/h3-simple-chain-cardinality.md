@@ -1,4 +1,4 @@
-# H3 simple-prime chains force at least thirteen repeated odd primes
+# H3 simple-prime chains force at least fourteen repeated odd primes
 
 Write `S` for the repeated odd prime support in the exact live H3 branch and
 `P` for its simple odd prime support.  The branch assumptions give `5 ∈ S`, a
@@ -35,21 +35,25 @@ The independently reproduced run gives:
 | 10 | 5,517 | 1.999997 |
 | 11 | 22,342 | 1.999998808842 |
 | 12 | 95,620 | 1.999999946147 |
+| 13 | 442,765 | 1.999999919926 |
 
-Thus the exact H3 assumptions force `|S| ≥ 13`.  Sizes through ten use the
-direct exact checker.  For sizes eleven and twelve the accelerated checker
+Thus the exact H3 assumptions force `|S| ≥ 14`.  Sizes through ten use the
+direct exact checker.  For sizes eleven through thirteen the accelerated checker
 floors every nonnegative discount to a multiple of `2^-64`; it therefore
 subtracts no more than the exact formula and remains a rigorous upper bound.
-Its recursion is unchanged and exhaustive.  The estimate is not, by itself,
-a uniform exponent bound: a fixed support of size fourteen already escapes
-this estimator.  The result is a paper-and-exact-computation certificate,
-not yet a Lean theorem or official checker verdict.
+Its recursion is unchanged and exhaustive.  The estimate stops genuinely at
+size fourteen: the fixed tuple
+`(7,11,17,23,29,37,41,47,53,61,71,83)`, together with 5 and the distinguished
+prime `z ≥ 257`, gives conservative upper estimate `2.014981908956`.  This is
+an estimator barrier, not a counterexample.  The result is a
+paper-and-exact-computation certificate, not yet a Lean theorem or official
+checker verdict.
 
 Run:
 
 ```text
 python -u research/erdos1052/sieve/verify-h3-simple-chains.py
-python -u research/erdos1052/sieve/verify-h3-simple-chains-conservative.py 11 12
+python -u research/erdos1052/sieve/verify-h3-simple-chains-conservative.py 11 12 13
 ```
 
 
