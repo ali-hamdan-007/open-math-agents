@@ -2,7 +2,7 @@
 
 Updated 29 November 2026.
 
-Status: independently reproduced paper argument. This note is not a Lean check, an official checker verdict, or an upstream submission.
+Status: the two-prime obstruction is checked in the pinned Lean 4.33.1 environment. Its axiom report is exactly `propext`, `Classical.choice`, and `Quot.sound`. The stronger superkernel closure below remains paper/computational work and there is no official checker verdict or upstream submission.
 
 ## Exact branch
 
@@ -18,7 +18,7 @@ as surviving the two rational abundance tests. It does not survive the exact uni
 
 ## Obstruction
 
-Assume `13313 ∣ 2^a + 1` and `a = 3328(2t+1)`. Since
+Assume `a = 3328(2t+1)`. Since
 
 [
 3328=64cdot52
@@ -30,7 +30,7 @@ and `39937 ∣ 2^3328+1`, the odd-multiple factorization gives
 39937mid 2^a+1.
 ]
 
-This is exactly the `class_root` route already used in the merged parent reduction for `z=13313`, `q=39937`, `o=104`, and `t=52`.
+The checked theorem derives this directly from `39937 ∣ 2^3328+1` and the odd-multiple factorization. It therefore drops the former, redundant assumption `13313 ∣ 2^a+1`.
 
 The prime 39937 cannot be either 6007 or 13313. If the repeated-prime set were exactly `S={6007,13313}`, the balance setup therefore puts 39937 among the simple prime factors of `n`. But
 
@@ -43,23 +43,9 @@ The parent source lemma for a simple prime then forces `1051 ∣ n`. The exact H
 
 Hence the guide's specific two-prime family is impossible. More generally, under the same divisibility hypothesis, 39937 must be admitted into the repeated kernel or the branch must fail through the forbidden 1051 source.
 
-## Lean-facing next lemma
+## Lean verification
 
-A useful local lemma should package the already merged helpers as follows:
-
-```lean
-lemma not_two_kernel_6007_13313
-    (ha : ∃ t, a = 3328 * (2*t+1))
-    (h13313 : 13313 ∣ 2^a + 1)
-    (hS : S = {6007, 13313})
-    (hbalance : ... exact parent setup ...)
-    (h1051 : ¬ 1051 ∣ n) : False := by
-  -- class_root gives 39937 ∣ 2^a+1
-  -- S5 makes 39937 simple because it is outside S
-  -- S1 and 1051 ∣ 39937+1 force 1051 ∣ n
-```
-
-The first formal task is to state this against the exact binders already produced by `setup7`, so the proof can reuse `Erdos1052C17.class_root`, `S5`, and `S1` without duplicating arithmetic.
+The checked source is [Erdos1052H3Obstruction39937.lean](Erdos1052H3Obstruction39937.lean). It imports the merged R1 balance identity, proves that every odd prime dividing a unitary component divides `n`, makes 39937 simple because it is outside `S`, and then forces 1051 from `39937+1`. The exact source compiled successfully against Formal Conjectures/Mathlib at the pinned project revision. This proves the two-prime obstruction only; it is not the uniform H3 exponent bound.
 
 ## Independent checks
 
