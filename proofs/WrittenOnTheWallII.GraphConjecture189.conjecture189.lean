@@ -8,6 +8,24 @@ import FormalConjectures.WrittenOnTheWallII.GraphConjecture189
 -- https://github.com/lefttosolve2/open-math-agents/pull/7971
 -- Sources and credits are in github.com/ali-hamdan-007/open-math-agents,
 -- research/parallel-lean-results, research/graph189/full/direct/continuation.
+namespace Graph189Conditions
+open SimpleGraph Finset
+variable {V : Type*} {G : SimpleGraph V}
+abbrev Traceable [DecidableEq V] (G : SimpleGraph V) : Prop :=
+  ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian
+abbrev ConnectedAfterDeletion (G : SimpleGraph V) : Prop :=
+  ∀ c : V, (G.induce {x | x ≠ c}).Connected
+abbrev LongestThrough (G : SimpleGraph V) (v : V) (l : List V) : Prop :=
+  ∀ r : List V, r.Nodup → r.IsChain G.Adj → v ∈ r → r.length ≤ l.length
+variable [Fintype V] [DecidableEq V]
+abbrev EvenBound (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree
+abbrev EvenBoundRight (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  ∀ v, G.distEven v ≤ G.secondSmallestDegree + 1
+abbrev MaxEvenBound [Nonempty V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree
+end Graph189Conditions
+open Graph189Conditions
 -- Source module Graph189AtomCounts
 section
 namespace Graph189AtomCounts
@@ -796,7 +814,7 @@ lemma geodesic (hc : G.Connected) {a b : V} (p : G.Walk a b) (hp : p.length = G.
   have ht2 := hc.dist_triangle (u := a) (v := p.getVert j) (w := b)
   omega
 lemma order_bound [Nonempty V] [DecidableRel G.Adj] (hc : G.Connected)
-    (hb : ∀ x, distEven G x ≤ 1 + G.secondSmallestDegree) :
+    (hb : EvenBound G) :
     Fintype.card V ≤ (G.minDegree + 1) * (G.secondSmallestDegree + 1) := by
   classical
   obtain ⟨r,hr⟩ := G.exists_minimal_degree_vertex
@@ -859,13 +877,13 @@ lemma profile_bounds (y : V) (i j : ℕ) (hi : i ≤ j) (hj : j ≤ 5) :
   rw [SimpleGraph.dist_comm (u := y) (v := v j)] at h₃
   rw [hg i j hi hj] at h₁ h₂ h₃
   omega
-private lemma sum_evenIndicator [DecidableRel G.Adj] (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1) (x : V) :
+private lemma sum_evenIndicator [DecidableRel G.Adj] (hb : EvenBoundRight G) (x : V) :
     ∑ y : V, evenIndicator (G.dist x y) ≤ G.secondSmallestDegree + 1 := by
   classical
   simpa only [evenIndicator,distEven,Finset.card_filter,Nat.even_iff] using hb x
 include hc hg in
 lemma low_bad_left [DecidableRel G.Adj]
-    (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1)
+    (hb : EvenBoundRight G)
     (hs3 : G.secondSmallestDegree ≤ G.degree (v 3))
     (hs5 : G.secondSmallestDegree ≤ G.degree (v 5))
     (x : V) (hx0 : G.dist (v 0) x ≤ 1)
@@ -911,7 +929,7 @@ lemma low_bad_left [DecidableRel G.Adj]
   have he2 := he 2
   omega
 include hc hg in
-lemma exists_bad [DecidableRel G.Adj] (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1)
+lemma exists_bad [DecidableRel G.Adj] (hb : EvenBoundRight G)
     (hs0 : G.secondSmallestDegree ≤ G.degree (v 0)) (hs5 : G.secondSmallestDegree ≤ G.degree (v 5)) :
     ∃ x, (G.dist (v 0) x ≤ 1 ∨ G.dist (v 5) x ≤ 1) ∧
       G.dist (v 2) x = 3 ∧ G.dist (v 3) x = 3 := by
@@ -947,7 +965,7 @@ lemma exists_bad [DecidableRel G.Adj] (hb : ∀ x, distEven G x ≤ G.secondSmal
   have he3 := he 3
   omega
 include hc hg in
-lemma five_low [DecidableRel G.Adj] (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1)
+lemma five_low [DecidableRel G.Adj] (hb : EvenBoundRight G)
     (hs : ∀ i ∈ ([0,2,3,5] : List ℕ), G.secondSmallestDegree ≤ G.degree (v i)) :
     ∃ x, G.degree x < G.secondSmallestDegree ∧ G.dist (v 2) x = 3 ∧ G.dist (v 3) x = 3 := by
   obtain ⟨x,hnear,hx2,hx3⟩ := exists_bad hc v hg hb (hs 0 (by decide)) (hs 5 (by decide))
@@ -962,7 +980,7 @@ lemma five_low [DecidableRel G.Adj] (hb : ∀ x, distEven G x ≤ G.secondSmalle
     exact low_bad_left hc w hw hb (hs 2 (by decide)) (hs 0 (by decide)) x hn hx3 hx2
 end Five
 lemma five_hits_low [Nontrivial V] [DecidableRel G.Adj] (hc : G.Connected)
-    (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1) (v : ℕ → V)
+    (hb : EvenBoundRight G) (v : ℕ → V)
     (hg : ∀ i j : ℕ, i ≤ j → j ≤ 5 → G.dist (v i) (v j) = j-i) :
     ∃ i ∈ ([0,2,3,5] : List ℕ), G.degree (v i) < G.secondSmallestDegree := by
   classical
@@ -1026,7 +1044,7 @@ lemma five_hits_low [Nontrivial V] [DecidableRel G.Adj] (hc : G.Connected)
   omega
 section FiveEndpoint
 variable [Nontrivial V] [DecidableRel G.Adj] (hc : G.Connected)
-    (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1) (v : ℕ → V)
+    (hb : EvenBoundRight G) (v : ℕ → V)
     (hg : ∀ i j : ℕ, i ≤ j → j ≤ 5 → G.dist (v i) (v j) = j-i)
 include hc hb hg in
 lemma no_triangle_at_low_middle (hs : G.degree (v 2) < G.secondSmallestDegree) (z : V) :
@@ -1177,7 +1195,7 @@ lemma geodesic_five_endpoints :
   · exact Or.inr hl
 end FiveEndpoint
 lemma five_endpoints [Nontrivial V] [DecidableRel G.Adj] (hc : G.Connected)
-    (hb : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1) (a b : V) (hd : G.dist a b = 5) :
+    (hb : EvenBoundRight G) (a b : V) (hd : G.dist a b = 5) :
     G.degree a < G.secondSmallestDegree ∨ G.degree b < G.secondSmallestDegree := by
   obtain ⟨p,hp⟩ := hc.exists_walk_length_eq_dist a b
   have hg (i j : ℕ) (hi : i ≤ j) (hj : j ≤ 5) :
@@ -1186,8 +1204,8 @@ lemma five_endpoints [Nontrivial V] [DecidableRel G.Adj] (hc : G.Connected)
   rw [p.getVert_zero,p.getVert_of_length_le (by omega : p.length ≤ 5)] at h
   exact h
 lemma diameter_le_five [Nontrivial V] [DecidableRel G.Adj] (hc : G.Connected)
-    (hb : ∀ x, distEven G x ≤ 1 + G.secondSmallestDegree) : G.diam ≤ 5 := by
-  have hb' : ∀ x, distEven G x ≤ G.secondSmallestDegree + 1 := by
+    (hb : EvenBound G) : G.diam ≤ 5 := by
+  have hb' : EvenBoundRight G := by
     simpa only [Nat.add_comm 1] using hb
   by_contra! h
   obtain ⟨a,b,hab⟩ := G.exists_dist_eq_diam
@@ -1257,7 +1275,7 @@ include sides
 variable [Nontrivial V] [DecidableRel G.Adj]
 theorem high_product (hc : G.Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree) :
+    (cap : EvenBound G) :
     (A.filter (fun x => G.secondSmallestDegree ≤ G.degree x)).card *
       (B.filter (fun x => G.secondSmallestDegree ≤ G.degree x)).card ≤
     (A.filter (fun x => G.secondSmallestDegree ≤ G.degree x)).card * G.secondSmallestDegree +
@@ -1292,7 +1310,7 @@ theorem high_product (hc : G.Connected)
       fun y hy => sides.no_cross a ha y (right hy)⟩
 theorem anchor_degree
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree) {z : V} (hz : z ∈ S) :
+    (cap : EvenBound G) {z : V} (hz : z ∈ S) :
     G.secondSmallestDegree + 1 ≤ G.degree z + S.card := by
   classical
   have spos : 0 < S.card := card_pos.mpr ⟨z,hz⟩
@@ -1525,7 +1543,7 @@ variable {A B S : Finset V} (sides : CutSides G A B S)
 include sides
 theorem low_cut_product (hc : G.Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     {z : V} (hz : z ∈ S) (low : G.degree z < G.secondSmallestDegree) :
     Fintype.card V = S.card + A.card + B.card ∧
     A.card * B.card ≤ A.card * G.secondSmallestDegree +
@@ -1547,7 +1565,7 @@ theorem low_cut_product (hc : G.Connected)
   exact ⟨count.symm,by simpa only [af,bf] using sides.high_product hc smaller cap⟩
 theorem low_cut_deficit (hc : G.Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     {z : V} (hz : z ∈ S) (low : G.degree z < G.secondSmallestDegree) :
     ∃ a ∈ A, ∃ b ∈ B, G.Adj a z ∧ G.Adj b z ∧ ∃ r : ℕ,
       r = (G.neighborFinset a ∩ G.neighborFinset b).card ∧
@@ -4057,7 +4075,7 @@ private theorem split_at_pair {V : Type*} (l : List V) (i : ℕ) (hi : i + 1 < l
   rw [List.drop_eq_getElem_cons (by omega : i < l.length), List.drop_eq_getElem_cons hi]
 private theorem trace_of_list {V : Type*} [DecidableEq V] {G : SimpleGraph V} (l : List V)
     (hn : l.Nodup) (hc : l.IsChain G.Adj) (hall : ∀ z : V, z ∈ l) (hne : l ≠ []) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   let p := Walk.ofSupport l hne hc
   have hs : p.support = l := Walk.support_ofSupport hne hc
   exact ⟨_, _, p, (Walk.IsPath.mk' (by rwa [hs])).isHamiltonian_of_mem (fun z => by
@@ -4065,7 +4083,7 @@ private theorem trace_of_list {V : Type*} [DecidableEq V] {G : SimpleGraph V} (l
     exact hall z)⟩
 private theorem trace_of_permuted_chain {V : Type*} [DecidableEq V] {G : SimpleGraph V} {l W : List V}
     (hn : l.Nodup) (hall : ∀ z : V, z ∈ l) (h : W.Perm l) (hc : W.IsChain G.Adj)
-    (x : V) : ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    (x : V) : Traceable G := by
   have hm (z : V) : z ∈ W := h.mem_iff.mpr (hall z)
   exact trace_of_list W (h.nodup_iff.mpr hn) hc hm (List.ne_nil_of_mem (hm x))
 private theorem augmented_chain_excluding {V : Type*} {G : SimpleGraph V} {l : List V}
@@ -4129,7 +4147,7 @@ private theorem split_closure {V : Type*} [Fintype V] [DecidableEq V]
     (P Q : List V) (hn : (P ++ x :: y :: Q).Nodup)
     (hc : (P ++ x :: y :: Q).IsChain (G ⊔ edge x y).Adj)
     (hall : ∀ z : V, z ∈ P ++ x :: y :: Q) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let L := P ++ [x]
   let R := y :: Q
@@ -4267,7 +4285,7 @@ theorem traceable_of_sup_edge {V : Type*} [Fintype V] [DecidableEq V]
     (_hne : x ≠ y) (_hxy : ¬ G.Adj x y)
     (hd : Fintype.card V ≤ G.degree x + G.degree y + 1)
     (hpath : ∃ a b : V, ∃ p : (G ⊔ edge x y).Walk a b, p.IsHamiltonian) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   obtain ⟨a,b,p,hp⟩ := hpath
   let l := p.support
   have hn := hp.isPath.support_nodup
@@ -5069,7 +5087,7 @@ theorem independent_omits_at_most_two [Nontrivial V] (w : V) {x y : {u : V | u �
     (p : (G.induce {u : V | u ≠ w}).Walk x y) (hp : p.IsPath)
     (longest : ∀ {u v}, ∀ r : (G.induce {u : V | u ≠ w}).Walk u v, r.IsPath → r.length ≤ p.length)
     (independent : ∀ a ∉ p.support, ∀ b ∉ p.support, ¬ (G.induce {u : V | u ≠ w}).Adj a b)
-    (pos : 2 ≤ G.secondSmallestDegree) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (pos : 2 ≤ G.secondSmallestDegree) (cap : EvenBoundRight G) :
     (univ.filter (fun v => v ∉ p.support)).card ≤ 2 := by
   classical
   let X := univ.filter (fun v => v ∉ p.support)
@@ -5433,7 +5451,7 @@ private theorem no_high_off_almost_longest {u v : V} (p : G.Walk u v) (hp : p.Is
     (longest : ∀ {x y}, ∀ r : G.Walk x y, r.IsPath → r.length ≤ p.length)
     (near : Fintype.card V ≤ p.support.length+3)
     (k5 : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (minimum : ∀ v, 3 ≤ G.degree v) {x : V} (hx : x ∉ p.support) :
     G.degree x < G.secondSmallestDegree := by
   classical
@@ -5458,8 +5476,8 @@ private theorem no_high_off_almost_longest {u v : V} (p : G.Walk u v) (hp : p.Is
 theorem near_longest_has_hamiltonian_low_deletion {u v : V} (p : G.Walk u v) (hp : p.IsPath)
     (longest : ∀ {x y}, ∀ r : G.Walk x y, r.IsPath → r.length ≤ p.length)
     (near : Fintype.card V ≤ p.support.length+3)
-    (notTrace : ¬ ∃ x y, ∃ q : G.Walk x y, q.IsHamiltonian)
-    (k5 : 5 ≤ G.secondSmallestDegree) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬ Traceable G)
+    (k5 : 5 ≤ G.secondSmallestDegree) (cap : EvenBoundRight G)
     (minimum : ∀ v : V, 3 ≤ G.degree v) :
     ∃ z : V, G.degree z < G.secondSmallestDegree ∧
       ∃ x y, ∃ q : (G.induce {a : V | a ≠ z}).Walk x y, q.IsHamiltonian := by
@@ -5490,9 +5508,9 @@ theorem near_longest_has_hamiltonian_low_deletion {u v : V} (p : G.Walk u v) (hp
   exact (Subtype.ext eq : t = z) ▸ ht
 theorem high_min_longest_gap {u v : V} (p : G.Walk u v) (hp : p.IsPath)
     (longest : ∀ {x y}, ∀ r : G.Walk x y, r.IsPath → r.length ≤ p.length)
-    (notTrace : ¬ ∃ x y, ∃ q : G.Walk x y, q.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (k5 : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (minimum : ∀ v, G.secondSmallestDegree < 2*G.degree v) :
     p.support.length+3 < Fintype.card V := by
   classical
@@ -5558,9 +5576,9 @@ private theorem exists_longest_from_vertex {W : Type*} [Fintype W] {G : SimpleGr
     exact Nat.le_findGreatest (by omega) (show Good q.length from ⟨i,j,q,hq,rfl⟩)
   exact ⟨x,y,p,hp,maximal⟩
 theorem high_min_all_paths_gap
-    (notTrace : ¬ ∃ x y, ∃ q : G.Walk x y, q.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (k5 : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (minimum : ∀ v, G.secondSmallestDegree < 2*G.degree v) :
     ∀ a b, ∀ r : G.Walk a b, r.IsPath → r.support.length+3 < Fintype.card V := by
   classical
@@ -5572,9 +5590,9 @@ theorem high_min_all_paths_gap
   have l2 := p.length_support
   omega
 theorem gap_of_no_hamiltonian_low_deletion
-    (notTrace : ¬ ∃ x y, ∃ q : G.Walk x y, q.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (k5 : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (minimum : ∀ v, 3 ≤ G.degree v)
     (noLow : ∀ z : V, G.degree z < G.secondSmallestDegree →
       ¬ ∃ x y, ∃ q : (G.induce {a : V | a ≠ z}).Walk x y, q.IsHamiltonian) :
@@ -5619,8 +5637,8 @@ open Finset SimpleGraph Graph189ExteriorDegreeCycle Graph189UniversalCycle
 namespace Graph189RepairedConeOrder
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem order_three (w : V) (k7 : 7 ≤ G.secondSmallestDegree)
-    (notTrace : ¬∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬Traceable G)
+    (cap : EvenBoundRight G)
     (half : G.secondSmallestDegree<2*G.minDegree)
     (conn : 3≤(completeAt G w).vertexConnectivity) (min : G.secondSmallestDegree≤(completeAt G w).minDegree) :
     4*(G.secondSmallestDegree-3+2)-1 ≤ Fintype.card V := by
@@ -6607,7 +6625,7 @@ private theorem insert_two {V : Type*} [DecidableEq V] {G : SimpleGraph V} {u v 
     (ha : a ∉ p.support) (hb : b ∉ p.support) (ab : G.Adj a b)
     (first : G.Adj (p.getVert i) a) (last : G.Adj b (p.getVert (i+1)))
     (covers : ∀ z, z=a ∨ z=b ∨ z ∈ p.support) :
-    ∃ x y, ∃ q : G.Walk x y, q.IsHamiltonian := by
+    Traceable G := by
   let A := p.support.take (i+1)
   let B := p.support.drop (i+1)
   have pl : p.support=A++B := (List.take_append_drop _ _).symm
@@ -6669,8 +6687,8 @@ theorem singleton_minimum_deletion_traceable {V : Type*} [Fintype V] [DecidableE
     {u v : {x : V | x ≠ w}} (p : (G.induce {x : V | x ≠ w}).Walk u v) (hp : p.IsPath)
     (longest : ∀ {i j}, ∀ q : (G.induce {x : V | x ≠ w}).Walk i j, q.IsPath → q.length ≤ p.length)
     (x : {z : V | z ≠ w}) (outside : x∉p.support) (sole : ∀ y, y ≠ x → y∈p.support)
-    (large : 3 ≤ G.secondSmallestDegree) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
-    ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    (large : 3 ≤ G.secondSmallestDegree) (cap : EvenBoundRight G) :
+    Traceable G := by
   classical
   let S := {v : V | v ≠ w}
   let H := G.induce S
@@ -6762,9 +6780,9 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem minimum_deletion_exterior_edge (w : V) (minw : G.degree w=G.minDegree)
     {u v : {x : V | x ≠ w}} (p : (G.induce {x : V | x ≠ w}).Walk u v) (hp : p.IsPath)
     (longest : ∀ {i j}, ∀ q : (G.induce {x : V | x ≠ w}).Walk i j, q.IsPath → q.length ≤ p.length)
-    (notTrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (notH : ¬ ∃ a b, ∃ q : (G.induce {x : V | x ≠ w}).Walk a b, q.IsHamiltonian)
-    (large : 3 ≤ G.secondSmallestDegree) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (large : 3 ≤ G.secondSmallestDegree) (cap : EvenBoundRight G) :
     ∃ a ∉ p.support, ∃ b ∉ p.support, (G.induce {x : V | x ≠ w}).Adj a b := by
   classical
   by_contra! independent
@@ -6792,9 +6810,9 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem minimum_completion_exterior_core (w : V) (minw : G.degree w=G.minDegree)
     {a : V} (C : (completeAt G w).Walk a a) (hC : C.IsCycle)
     (longest : ∀ v (q : (completeAt G w).Walk v v), q.IsCycle → q.length ≤ C.length)
-    (notTrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (notH : ¬ ∃ a b, ∃ p : (G.induce {x : V | x ≠ w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (k5 : 5 ≤ G.secondSmallestDegree) :
+    (cap : EvenBoundRight G) (k5 : 5 ≤ G.secondSmallestDegree) :
     Nonempty (Graph189ExteriorCore.Core ((completeAt G w).induce {v : V | v ∉ C.support})
       ((G.secondSmallestDegree-1)/2)) := by
   classical
@@ -7749,7 +7767,7 @@ theorem protected_exterior_minimum (p : G.Walk a b) (hp : p.IsPath)
     (t : Fin p.support.length)
     (longest : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → p.support[t.val] ∈ r.support → r.length ≤ p.length)
     (low : G.degree p.support[t.val] < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (x : (p.support.toFinsetᶜ : Finset V)) :
+    (cap : EvenBoundRight G) (x : (p.support.toFinsetᶜ : Finset V)) :
     G.secondSmallestDegree / 2 ≤ (G.induce ((p.support.toFinsetᶜ : Finset V) : Set V)).degree x := by
   classical
   let P := p.support.toFinset
@@ -7808,7 +7826,7 @@ theorem protected_exterior_hamilton_connected (p : G.Walk a b) (hp : p.IsPath)
     (t : Fin p.support.length)
     (longest : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → p.support[t.val] ∈ r.support → r.length ≤ p.length)
     (low : G.degree p.support[t.val] < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (room : (p.support.toFinsetᶜ : Finset V).card + 2 ≤ G.secondSmallestDegree)
     (x y : (p.support.toFinsetᶜ : Finset V)) (ne : x ≠ y) :
     ∃ q : (G.induce ((p.support.toFinsetᶜ : Finset V) : Set V)).Walk x y, q.IsHamiltonian := by
@@ -8023,7 +8041,7 @@ theorem protected_contact_witness (p : G.Walk a b) (hp : p.IsPath)
     (t : Fin p.support.length)
     (longest : ∀ {x y}, ∀ q : G.Walk x y, q.IsPath → p.support[t.val] ∈ q.support → q.length ≤ p.length)
     (low : G.degree p.support[t.val] < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (omits : (p.support.toFinsetᶜ : Finset V).Nonempty)
     {s : ℕ} (s3 : 3 ≤ s) (small : 2*s ≤ G.secondSmallestDegree)
     (room : (p.support.toFinsetᶜ : Finset V).card+s ≤ G.secondSmallestDegree+1) :
@@ -8072,7 +8090,7 @@ theorem protected_order_of_exterior_size (p : G.Walk a b) (hp : p.IsPath)
     (t : Fin p.support.length)
     (longest : ∀ {x y}, ∀ q : G.Walk x y, q.IsPath → p.support[t.val] ∈ q.support → q.length ≤ p.length)
     (low : G.degree p.support[t.val] < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (omits : (p.support.toFinsetᶜ : Finset V).Nonempty)
     {s : ℕ} (s3 : 3 ≤ s) (small : 2*s ≤ G.secondSmallestDegree)
     (room : (p.support.toFinsetᶜ : Finset V).card+s ≤ G.secondSmallestDegree+1) :
@@ -8297,8 +8315,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem order_of_traceable_low_deletion (z : V)
     (low : G.degree z < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
-    (nontrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (cap : EvenBoundRight G)
+    (nontrace : ¬ Traceable G)
     {x y : {v : V | v ≠ z}} (p : (G.induce {v : V | v ≠ z}).Walk x y) (hp : p.IsHamiltonian)
     {s : ℕ} (s3 : 3 ≤ s) (small : 2*s ≤ G.secondSmallestDegree) (sd : s ≤ G.degree z) :
     (s+1)*(G.secondSmallestDegree-s+2) ≤ Fintype.card V+1 := by
@@ -8325,8 +8343,8 @@ namespace Graph189ExteriorDegreeCycle
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem low_of_traceable_minimum_deletion (hk : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
-    (nontrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian) (z : V)
+    (cap : EvenBoundRight G)
+    (nontrace : ¬ Traceable G) (z : V)
     (minimum : G.degree z=G.minDegree) {x y : {v : V | v ≠ z}}
     (p : (G.induce {v : V | v ≠ z}).Walk x y) (hp : p.IsHamiltonian) :
     G.degree z < G.secondSmallestDegree := by
@@ -8391,9 +8409,9 @@ theorem order_of_core {l d : ℕ} (three : 3 ≤ l) (conn : l ≤ G.vertexConnec
     Graph189CutSides.connected_after_smaller_deletion S (h.trans_le conn)) C hC longest
     (Graph189LinkedExterior.map core.hom core.injective linked)
 theorem minimum_order (w : V) (minw : G.degree w=G.minDegree)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬Traceable G)
     (notH : ¬∃ a b, ∃ p : (G.induce {x : V | x≠w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {l : ℕ} (three : 3 ≤ l) (conn : l≤(completeAt G w).vertexConnectivity)
     (enough : 2*l+1 ≤ G.secondSmallestDegree) :
     (l+1)*(G.secondSmallestDegree-l+2)-1 ≤ Fintype.card V := by
@@ -8408,8 +8426,8 @@ theorem minimum_order (w : V) (minw : G.degree w=G.minDegree)
   have lower := order_of_core (G:=K) three conn (by omega) C hC mx core (by omega)
   have cmp := Nat.mul_le_mul_left (l+1) (show G.secondSmallestDegree-l+2 ≤ K.minDegree-l+2 by omega)
   omega
-theorem base_order (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+theorem base_order (notTrace : ¬Traceable G)
+    (cap : EvenBoundRight G)
     {l : ℕ} (three : 3 ≤ l) (conn : l ≤ G.vertexConnectivity)
     (enough : 2*l+1 ≤ G.secondSmallestDegree) :
     (l+1)*(G.secondSmallestDegree-l+2) ≤ Fintype.card V+1 := by
@@ -8708,7 +8726,7 @@ variable {u v : V}
 theorem extreme_two_routes (p : G.Walk u v) (hp : p.IsPath) (t : Fin p.support.length)
     (mx : ∀ {a b}, ∀ q : G.Walk a b, q.IsPath → p.support[t.val]∈q.support → q.length ≤ p.length)
     (low : G.degree p.support[t.val] < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (large : 7 ≤ G.secondSmallestDegree) (order : Fintype.card V ≤ 3*G.secondSmallestDegree+1)
     (size : (p.support.toFinsetᶜ : Finset V).card+1=G.secondSmallestDegree) :
     let E := (p.support.toFinsetᶜ : Finset V)
@@ -9578,8 +9596,8 @@ namespace Graph189ExteriorGap
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem protected_saturation_data (hc : G.Connected) (z : V)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
-    (nontrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (cap : EvenBoundRight G)
+    (nontrace : ¬ Traceable G)
     {x y : {v : V | v ≠ z}} (p : (G.induce {v : V | v ≠ z}).Walk x y) (hp : p.IsHamiltonian)
     {a b : V} (Q : G.Walk a b) (hQ : Q.IsPath) (t : Fin Q.support.length) (eq : Q.support[t.val]=z)
     (maximal : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → z ∈ r.support → r.length ≤ Q.length)
@@ -9697,8 +9715,8 @@ theorem exterior_clique_of_common_contacts (Q : G.Walk a b)
   exact mem_union_left _ (mem_erase.mpr ⟨ne.symm,hv⟩)
 variable [Nontrivial V]
 theorem protected_uniform_clique (hc : G.Connected) (z : V)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
-    (nontrace : ¬ ∃ u v, ∃ r : G.Walk u v, r.IsHamiltonian)
+    (cap : EvenBoundRight G)
+    (nontrace : ¬ Traceable G)
     {x y : {v : V | v ≠ z}} (p : (G.induce {v : V | v ≠ z}).Walk x y) (hp : p.IsHamiltonian)
     (Q : G.Walk a b) (hQ : Q.IsPath) (t : Fin Q.support.length) (eq : Q.support[t.val]=z)
     (maximal : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → z ∈ r.support → r.length ≤ Q.length)
@@ -9742,7 +9760,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 private theorem exterior_data {u v : V} (p : G.Walk u v) (hp : p.IsPath) (t : Fin p.support.length)
     (mx : ∀ {a b}, ∀ q : G.Walk a b, q.IsPath → p.support[t.val]∈q.support → q.length ≤ p.length)
     (low : G.degree p.support[t.val] < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (large : 7 ≤ G.secondSmallestDegree) (order : Fintype.card V ≤ 3*G.secondSmallestDegree+1)
     (size : (p.support.toFinsetᶜ : Finset V).card+1=G.secondSmallestDegree) :
     let E := (p.support.toFinsetᶜ : Finset V)
@@ -9761,9 +9779,9 @@ private theorem exterior_data {u v : V} (p : G.Walk u v) (hp : p.IsPath) (t : Fi
     (fun _ _ x _ nx => by simpa [E] using nx) hw
   omega
 theorem traceable (hc : G.Connected) (z : V) (degree : G.degree z=2)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (large : 7 ≤ G.secondSmallestDegree)
+    (cap : EvenBoundRight G) (large : 7 ≤ G.secondSmallestDegree)
     {a b : {v : V | v≠z}} (P : (G.induce {v : V | v≠z}).Walk a b) (hP : P.IsHamiltonian) :
-    ∃ u v, ∃ p : G.Walk u v, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra nontrace
   let k := G.secondSmallestDegree
@@ -9859,9 +9877,9 @@ theorem minimum_deletion_half_cycle {V : Type*} [Fintype V] [DecidableEq V] [Non
     {G : SimpleGraph V} [DecidableRel G.Adj] (w : V) (minw : G.degree w=G.minDegree)
     {u v : {x : V | x ≠ w}} (p : (G.induce {x : V | x ≠ w}).Walk u v) (hp : p.IsPath)
     (longest : ∀ {i j}, ∀ q : (G.induce {x : V | x ≠ w}).Walk i j, q.IsPath → q.length ≤ p.length)
-    (notTrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (notH : ¬ ∃ a b, ∃ q : (G.induce {x : V | x ≠ w}).Walk a b, q.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (k5 : 5 ≤ G.secondSmallestDegree) :
+    (cap : EvenBoundRight G) (k5 : 5 ≤ G.secondSmallestDegree) :
     ∃ a, ∃ Q : ((G.induce {x : V | x ≠ w}).induce {v | v ∉ p.support.toFinset}).Walk a a,
       Q.IsCycle ∧ (G.secondSmallestDegree+1)/2 ≤ Q.length := by
   have edge := minimum_deletion_exterior_edge w minw p hp longest notTrace notH (by omega) cap
@@ -9885,9 +9903,9 @@ theorem minimum_completion_half_cycle {V : Type*} [Fintype V] [DecidableEq V] [N
     {G : SimpleGraph V} [DecidableRel G.Adj] (w : V) (minw : G.degree w=G.minDegree)
     {v : V} (C : (completeAt G w).Walk v v) (hc : C.IsCycle)
     (longest : ∀ a (R : (completeAt G w).Walk a a), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (notH : ¬ ∃ a b, ∃ p : (G.induce {x : V | x ≠ w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (k5 : 5 ≤ G.secondSmallestDegree) :
+    (cap : EvenBoundRight G) (k5 : 5 ≤ G.secondSmallestDegree) :
     ∃ a, ∃ Q : ((completeAt G w).induce {t : V | t ∉ C.support}).Walk a a,
       Q.IsCycle ∧ (G.secondSmallestDegree+1)/2 ≤ Q.length := by
   classical
@@ -9913,9 +9931,9 @@ namespace Graph189ExteriorDegreeCycle
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem minimum_bondy_order (w : V) (minw : G.degree w=G.minDegree)
-    (notTrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬ Traceable G)
     (notH : ¬ ∃ a b, ∃ p : (G.induce {x : V | x ≠ w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {l : ℕ} (three : 3 ≤ l) (conn : l ≤ (completeAt G w).vertexConnectivity)
     (enough : 4*l ≤ G.secondSmallestDegree+5) :
     (l+1)*(G.secondSmallestDegree-l+2)-1 ≤ Fintype.card V := by
@@ -9950,7 +9968,7 @@ theorem deletion_core (w : V) {x y : {v : V | v ≠ w}}
     (missing : 3 ≤ (univ.filter (fun v => v ∉ p.support)).card)
     (k8 : 8 ≤ G.secondSmallestDegree)
     (enough : G.secondSmallestDegree+6 ≤ 2*G.minDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     Nonempty (Core ((G.induce {u : V | u ≠ w}).induce {v | v ∉ p.support.toFinset})
       ((G.secondSmallestDegree-3)/2)) := by
   classical
@@ -10013,9 +10031,9 @@ theorem deletion_core (w : V) {x y : {v : V | v ≠ w}}
   exact ⟨core.map_into emb Subtype.val_injective⟩
 theorem completion_core (w : V) {a : V} (C : (completeAt G w).Walk a a) (hC : C.IsCycle)
     (longest : ∀ b (R : (completeAt G w).Walk b b), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian) (k8 : 8 ≤ G.secondSmallestDegree)
+    (notTrace : ¬ Traceable G) (k8 : 8 ≤ G.secondSmallestDegree)
     (enough : G.secondSmallestDegree+6 ≤ 2*G.minDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     Nonempty (Core ((completeAt G w).induce {t : V | t ∉ C.support})
       ((G.secondSmallestDegree-3)/2)) := by
   classical
@@ -10045,8 +10063,8 @@ namespace Graph189ArbitraryHalfExterior
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem critical_bondy_order
-    (notTrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬ Traceable G)
+    (cap : EvenBoundRight G)
     (s2 : 2 ≤ G.vertexConnectivity)
     (large : 4*G.vertexConnectivity+1 ≤ G.secondSmallestDegree)
     (room : G.vertexConnectivity < Fintype.card V-1)
@@ -10109,7 +10127,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj]
 noncomputable def highThird (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) : Finset V :=
   univ.filter fun y => G.dist x y = 3 ∧ G.secondSmallestDegree ≤ G.degree y
 theorem cover_of_high (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (x : V) (hx : G.secondSmallestDegree ≤ G.degree x) :
     Fintype.card V ≤ G.degree x + G.secondSmallestDegree + 2 + (highThird G x).card := by
   classical
@@ -10153,7 +10171,7 @@ theorem cover_of_high (hc : G.Connected)
   change Fintype.card V ≤ G.degree x + G.secondSmallestDegree + 2 + C.card
   omega
 theorem card_highThird_at_max (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (hcap : MaxEvenBound G)
     (x : V) (hx : G.degree x = G.maxDegree) :
     Fintype.card V - G.maxDegree - G.secondSmallestDegree - 2 ≤ (highThird G x).card := by
   classical
@@ -10493,7 +10511,7 @@ private theorem width_le {n k d t : ℕ}
   omega
 variable [Fintype V] [DecidableEq V] [Nontrivial V] [DecidableRel G.Adj]
 theorem root_width_bound (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree) :
+    (hcap : MaxEvenBound G) :
     width (Fintype.card V) G.secondSmallestDegree G.maxDegree *
       (Fintype.card V - G.maxDegree - G.secondSmallestDegree - 2) ≤
         G.secondSmallestDegree * G.maxDegree := by
@@ -10662,7 +10680,7 @@ theorem rooted_local_ore (hc : G.Connected) (z : V)
   obtain ⟨w,hw,hbad⟩ := Graph189RootedOreCount.bad_wedge_of_successors u W succ hn hi ht hm ha hc'
   exact (not_lt_of_ge (ore huz (hs _ hw).2 (ht _ hw) (hs _ hw).1 (hm _ hw).2)) hbad
 theorem of_order [Nontrivial V] (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (hcap : MaxEvenBound G)
     (large : (3+(G.maxDegree-G.secondSmallestDegree))*G.secondSmallestDegree+1 < Fintype.card V) :
     ∃ z, G.degree z = G.minDegree ∧ ∃ v, ∃ p : G.Walk z v, p.IsHamiltonian := by
   classical
@@ -10809,7 +10827,7 @@ theorem degree_le_three_mul (hc : G.Connected) {k : ℕ}
     omega
   exact degree_le_three_mul_of_distance_two_cap hc limited hz x
 theorem maxDegree_le_three_mul_secondSmallestDegree [Nontrivial V] (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree) :
+    (cap : EvenBound G) :
     G.maxDegree ≤ 3 * G.secondSmallestDegree := by
   classical
   let ds := G.degreeSequence
@@ -10838,8 +10856,8 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem bounds (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
-    (hn : ¬∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (cap : MaxEvenBound G)
+    (hn : ¬Traceable G)
     (har : 4*G.secondSmallestDegree+2 ≤ Fintype.card V) :
     let k : ℤ := G.secondSmallestDegree
     let n : ℤ := Fintype.card V
@@ -10897,8 +10915,8 @@ open SimpleGraph Finset Graph189ExteriorDegreeCycle Graph189UniversalCycle
 namespace Graph189HighConnectivityQuarter
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem order_at_index (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
-    (nontrace : ¬ ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+theorem order_at_index (cap : MaxEvenBound G)
+    (nontrace : ¬ Traceable G)
     {l : ℕ} (three : 3 ≤ l) (enough : l ≤ G.vertexConnectivity)
     (range : 4*l ≤ G.secondSmallestDegree+5) :
     (l+1)*(G.secondSmallestDegree-l+2) ≤ Fintype.card V+1 := by
@@ -10923,10 +10941,10 @@ theorem order_at_index (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.s
     change (l+1)*(k-l+2) ≤ n+1
     omega
 theorem traceable_six (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (small : 19 ≤ G.secondSmallestDegree) (large : G.secondSmallestDegree ≤ 25)
     (enough : 6 ≤ G.vertexConnectivity) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra nontrace
   let k := G.secondSmallestDegree
@@ -10949,9 +10967,9 @@ open SimpleGraph Finset Graph189UniversalCycle Graph189ExteriorDegreeCycle
 namespace Graph189DegreeTwoOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (conn : 2 ≤ G.vertexConnectivity) (z : V) (degree : G.degree z=2) (large : 7 ≤ G.secondSmallestDegree) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have upper (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -11293,7 +11311,7 @@ open SimpleGraph
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
   {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem components_after_cut_eq_two (hc : G.Connected)
-    (hσ : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (hσ : EvenBound G)
     (horder : 2 * G.secondSmallestDegree + 3 ≤ Fintype.card V) {c : V}
     (hcut : ¬ (G.induce {v | v ≠ c}).Connected) :
     Nat.card (G.induce {v | v ≠ c}).ConnectedComponent = 2 :=
@@ -11586,7 +11604,7 @@ theorem hamiltonian_of_rooted_sides [DecidableEq V] {c : V} {A B : Finset V}
       ∀ x, x∈L ↔ x=c ∨ x∈A)
     (rootB : ∃ L : List V, L.head? = some c ∧ L.Nodup ∧ L.IsChain G.Adj ∧
       ∀ x, x∈L ↔ x=c ∨ x∈B) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   obtain ⟨left, hlhead, hln, hlc, hlm⟩ := rootA
   obtain ⟨right, hrhead, hrn, hrc, hrm⟩ := rootB
   cases left with
@@ -11630,14 +11648,14 @@ open SimpleGraph Finset Graph189CutCore
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
   {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem h1_of_small_rooted (hc : G.Connected)
-    (hσ : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (hσ : EvenBound G)
     (horder : 2 * G.secondSmallestDegree + 3 ≤ Fintype.card V)
     (hcut : ∃ c : V, ¬ (G.induce {v | v ≠ c}).Connected)
     (small : ∀ {c : V} {A : Finset V}, Side G c A →
       A.card ≤ 2 * G.secondSmallestDegree - 1 →
       ∃ L : List V, L.head? = some c ∧ L.Nodup ∧ L.IsChain G.Adj ∧
         ∀ x, x ∈ L ↔ x = c ∨ x ∈ A) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨c,cc⟩ := hcut
   have htwo := Graph189CutInterface.components_after_cut_eq_two hc hσ horder cc
@@ -11771,7 +11789,7 @@ theorem trace_of_clique_extension {G : SimpleGraph V} [DecidableRel G.Adj]
     (finish : ∀ K : SimpleGraph V, G ≤ K →
       (∀ x y, high x → high y → x ≠ y → K.Adj x y) →
       ∃ a b, ∃ p : K.Walk a b, p.IsHamiltonian) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let T (K : SimpleGraph V) := ∃ a b, ∃ p : K.Walk a b, p.IsHamiltonian
   change T G
@@ -12089,10 +12107,10 @@ namespace Graph189CutH1
 open SimpleGraph Graph189CutCore Graph189InducedSide Graph189SmallRoot
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 theorem cut_vertex_case (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected)
-    (hσ : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (hσ : EvenBound G)
     (horder : 2 * G.secondSmallestDegree + 3 ≤ Fintype.card V)
     (hcut : ∃ c : V, ¬ (G.induce {v | v ≠ c}).Connected) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   apply Graph189CutH1Assembly.h1_of_small_rooted hc hσ horder hcut
   intro c A hA hsize
@@ -12112,8 +12130,8 @@ open SimpleGraph in
 abbrev Graph189ParentAssembly.ExactStatement.{u} : Prop :=
   ∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α]
     (G : SimpleGraph α) [DecidableRel G.Adj] (_ : G.Connected)
-    (_ : (Finset.univ.image (distEven G)).max' (by simp) ≤ 1 + secondSmallestDegree G),
-    ∃ a b : α, ∃ p : G.Walk a b, p.IsHamiltonian
+    (_ : MaxEvenBound G),
+    Traceable G
 open SimpleGraph
 namespace OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -12175,7 +12193,7 @@ lemma getD_last (l : List V) (hl : l ≠ []) (d : V) : l.getD (l.length - 1) d =
   rw [List.getLast_eq_getElem, List.getD_eq_getElem]
 lemma ham_of_list [DecidableRel G.Adj] (l : List V) (hne : l ≠ []) (hnd : l.Nodup)
     (hch : l.IsChain G.Adj) (hlen : l.length = Fintype.card V) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   let p := Walk.ofSupport l hne hch
   have hp : p.IsPath := Walk.IsPath.mk' (by simpa [p, Walk.support_ofSupport] using hnd)
   exact ⟨_, _, p, Walk.isHamiltonian_iff_isPath_and_length_eq.mpr
@@ -12844,7 +12862,7 @@ lemma lemma3b [DecidableRel G.Adj] (hconn : G.Connected) (v : V)
   have h2 := Finset.card_erase_of_mem hvE
   omega
 lemma caseA [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hH : EvenBound G)
     (hn : Fintype.card V ≤ 2 * secondSmallestDegree G + 2)
     (x₀ : V) (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (l : List V) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
@@ -13082,7 +13100,7 @@ lemma exists_out_edge (hconn : G.Connected) (l : List V) (hne : l ≠ []) (hnd :
   obtain ⟨d, -, hd1, hd2⟩ := p.exists_boundary_dart {x | x ∈ l} (List.head_mem hne) hw
   exact ⟨d.fst, hd1, d.snd, hd2, d.adj⟩
 lemma caseB_aux [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hH : EvenBound G)
     (hn : Fintype.card V ≤ 2 * secondSmallestDegree G + 2)
     (x₀ : V) (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (t : List V) (hnd : (x₀ :: t).Nodup) (hch : (x₀ :: t).IsChain G.Adj)
@@ -13287,7 +13305,7 @@ lemma caseB_aux [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
     have := hH y'
     omega
 lemma caseB [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hH : EvenBound G)
     (hn : Fintype.card V ≤ 2 * secondSmallestDegree G + 2)
     (x₀ : V) (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (l : List V) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
@@ -13323,9 +13341,9 @@ lemma caseB [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
       intro l' h1 h2 h3 h4
       exact hall l' h1 h2 (h3.trans hlen) h4
 theorem theorem_C [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hH : EvenBound G)
     (hn : Fintype.card V ≤ 2 * secondSmallestDegree G + 2) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨x₀, -, hmin⟩ := Finset.exists_min_image Finset.univ (fun v : V => G.degree v)
     Finset.univ_nonempty
@@ -13360,10 +13378,10 @@ namespace Graph189ModerateEight
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_below_four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (conn : 2 ≤ G.vertexConnectivity)
     (order : Fintype.card V+5<4*G.secondSmallestDegree) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let k := G.secondSmallestDegree
   let n := Fintype.card V
@@ -13437,22 +13455,22 @@ theorem traceable_below_four (hc : G.Connected)
   change 4*(k-3+2)-1 ≤ n at bound
   omega
 theorem original_below_four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (order : Fintype.card V+5<4*G.secondSmallestDegree) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have point (v : V) : G.distEven v≤1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
   by_cases short : Fintype.card V≤2*G.secondSmallestDegree+2
   · exact OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2.theorem_C hc point short
-  by_cases del : ∀ z : V, (G.induce {v | v≠z}).Connected
+  by_cases del : ConnectedAfterDeletion G
   · exact traceable_below_four hc cap large (Graph189ParentConnectivity.two_of_deletions hc (by omega) del) order
   push Not at del
   exact Graph189CutH1.cut_vertex_case G hc point (by omega) del
 theorem original_moderate (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 8 ≤ G.secondSmallestDegree) (order : Fintype.card V≤3*G.secondSmallestDegree+2) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian :=
+    Traceable G :=
   original_below_four hc cap (by omega) (by omega)
 end Graph189ModerateEight
 end
@@ -13974,7 +13992,7 @@ private theorem even_budget (x : V) (A B : Finset V) {k : ℕ}
   change (univ.filter (fun v => Even (G.dist x v))).card≤1+k at cap
   omega
 theorem order_le (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree) :
+    (hcap : MaxEvenBound G) :
     Fintype.card V ≤ 1+G.minDegree+G.secondSmallestDegree+(G.secondSmallestDegree+1)^2/4 := by
   classical
   let k := G.secondSmallestDegree
@@ -14063,11 +14081,11 @@ theorem exterior_neighbors {x y : V} (p : G.Walk x y) (hp : p.IsPath)
     have count := (card_le_card sub).trans (quota a)
     omega
 theorem traceable_eleven (hc : G.Connected)
-    (uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected)
+    (uncut : ConnectedAfterDeletion G)
     (degree : ∀ v : V, 3 ≤ G.degree v)
     (quota : ∀ v : V, (univ.filter (fun z => G.dist v z=2)).card ≤ 3)
     (small : Fintype.card V ≤ 11) :
-    ∃ x y : V, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨z⟩ := hc.nonempty
   obtain ⟨x,y,p,hp,longest⟩ := longest_path (G:=G) z
@@ -14185,7 +14203,7 @@ theorem traceable_eleven (hc : G.Connected)
       change j+3 ≤ i at this
       omega
 theorem exact_two_quota [Nontrivial V]
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (hk : G.secondSmallestDegree = 3) :
     ∀ v, (univ.filter (fun w => G.dist v w=2)).card ≤ 3 := by
   classical
@@ -14204,10 +14222,10 @@ theorem exact_two_quota [Nontrivial V]
   change D.card ≤ 3
   omega
 theorem traceable_tied_three [Nontrivial V] (hc : G.Connected)
-    (uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (uncut : ConnectedAfterDeletion G)
+    (cap : MaxEvenBound G)
     (hmin : G.minDegree = 3) (hk : G.secondSmallestDegree = 3) :
-    ∃ x y : V, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have n := Graph189OrderBound.order_le hc cap
   rw [hmin,hk] at n
@@ -14439,9 +14457,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (z : V) (low : G.degree z < G.secondSmallestDegree) (three : 3 ≤ G.degree z)
     (seven : G.secondSmallestDegree=7) (order : Fintype.card V≤23)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {u v : {t : V | t≠z}} (r : (G.induce {t : V | t≠z}).Walk u v) (hr : r.IsHamiltonian) :
-    ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨a,b,p,hp,t,atZ,mx⟩ := exists_longest_through G z
   let E := p.support.toFinsetᶜ
@@ -14471,9 +14489,9 @@ section
 open SimpleGraph Finset
 namespace Graph189ModerateSeven
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem seven_two_connected (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem seven_two_connected (hc : G.Connected) (cap : MaxEvenBound G)
     (conn : 2 ≤ G.vertexConnectivity) (seven : G.secondSmallestDegree=7) (small : Fintype.card V≤23) :
-    ∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   classical
   have large : 7 ≤ G.secondSmallestDegree := seven.ge
   have point (v : V) : G.distEven v≤1+G.secondSmallestDegree :=
@@ -14519,9 +14537,9 @@ theorem seven_two_connected (hc : G.Connected) (cap : (univ.image (distEven G)).
   obtain ⟨w,lw,_,_,r,hr⟩ := Graph189ExteriorDegreeCycle.near_longest_has_hamiltonian_low_deletion
     p hp mx (by omega) nontrace (by omega) localCap min
   exact nontrace (Graph189SevenProtected.traceable w lw (min w) seven small localCap r hr)
-theorem original (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem original (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (order : Fintype.card V≤3*G.secondSmallestDegree+2) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_cases eight : 8 ≤ G.secondSmallestDegree
   · exact Graph189ModerateEight.original_moderate hc cap eight order
@@ -14531,7 +14549,7 @@ theorem original (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by si
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
   by_cases short : Fintype.card V≤2*G.secondSmallestDegree+2
   · exact OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2.theorem_C hc point short
-  by_cases survives : ∀ z : V, (G.induce {v | v≠z}).Connected
+  by_cases survives : ConnectedAfterDeletion G
   · have conn := Graph189ParentConnectivity.two_of_deletions hc (by omega) survives
     exact seven_two_connected hc cap conn seven small
   push Not at survives
@@ -15061,7 +15079,7 @@ theorem three_sides (S : Finset V) (W : Fin 3 → Finset V) (two : 2 ≤ S.card)
     (disj : ∀ i j, i≠j → Disjoint (W i) (W j))
     (apart : ∀ i, Disjoint S (W i))
     (closed : ∀ i, ∀ u∈W i, ∀ v, G.Adj u v → v∉W i → v∈S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     G.secondSmallestDegree+6 ≤ 6*S.card := by
   classical
   have match_side (i : Fin 3) : ∃ f : S ↪ W i, ∀ t : S, G.Adj t.val (f t).val := by
@@ -15115,7 +15133,7 @@ noncomputable def vertices (S : Finset V)
   exact univ.filter (fun v => ∃ h : v∉S, (G.induce {u : V | u∉S}).connectedComponentMk ⟨v,h⟩=c)
 theorem no_three_nonsingleton (S : Finset V) (two : 2 ≤ S.card)
     (sc : S.card ≤ G.vertexConnectivity) (large : 6*(S.card-1) < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (c : Fin 3 ↪ (G.induce {v : V | v∉S}).ConnectedComponent)
     (size : ∀ i, 1 < (vertices S (c i)).card) : False := by
   classical
@@ -15173,7 +15191,7 @@ private theorem boundary (D T : Finset V) (d : D.Nonempty) (dt : Disjoint D T)
   obtain ⟨p⟩ := con (⟨x,hxU⟩ : U) (⟨z,zt⟩ : U)
   obtain ⟨a,b,ad,bd,e,_⟩ := walk_exits (G:=G.induce U) (fun t : U => t.val∈D) p hx zd
   exact b.property (closed a.val ad b.val e bd)
-private theorem positive_budget (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+private theorem positive_budget (cap : EvenBoundRight G)
     (x : V) (T : Finset V) (out : x∉T) (ev : ∀ y∈T, Even (G.dist x y)) :
     T.card ≤ G.secondSmallestDegree := by
   classical
@@ -15218,7 +15236,7 @@ structure Split (G : SimpleGraph V) [DecidableRel G.Adj] (z : V) (S : Finset V)
 noncomputable def ports (G : SimpleGraph V) (S W : Finset V) : Finset V := by
   classical
   exact W.filter (fun v => ∃ u∈S, G.Adj v u)
-theorem population (hc : G.Connected) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+theorem population (hc : G.Connected) (cap : EvenBoundRight G)
     (z : V) (S : Finset V) (W : Bool → Finset V) (split : Split G z S W)
     (two : 2 ≤ S.card) (wide : 2*S.card ≤ G.secondSmallestDegree+1)
     : Fintype.card V ≤ 3*G.secondSmallestDegree+1 ∧
@@ -15462,7 +15480,7 @@ theorem from_port {a b : V} (p : G.Walk a b) (hp : p.IsHamiltonian)
     omega
 theorem of_degree [DecidableRel G.Adj] [Nontrivial V] {d : ℕ}
     (min : ∀ v, d ≤ G.degree v) (order : Fintype.card V≤2*d+1) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   apply Graph189SmallRoot.trace_of_clique_extension (fun _ => True) d order (fun v _ => min v)
   intro K _ clique
@@ -15481,10 +15499,10 @@ namespace Graph189TwoCutSingleton
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem protected_near (z : V) (low : G.degree z < G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) {x y : V}
+    (cap : EvenBoundRight G) {x y : V}
     (r : G.Walk x y) (hr : r.IsPath) (on : z∈r.support)
     (near : Fintype.card V ≤ r.support.length+G.secondSmallestDegree/2) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨a,b,p,hp,t,eq,longest⟩ := exists_longest_through G z
   refine ⟨a,b,p,hp.isHamiltonian_of_mem fun w => ?_⟩
@@ -15511,7 +15529,7 @@ theorem joined {a b c d : V} (p : G.Walk a b) (hp : p.IsPath)
   let r := p.append (.cons edge q)
   have eq : r.support=p.support++q.support := by simp [r,Walk.support_append]
   exact ⟨r,Walk.IsPath.mk' (eq ▸ hp.support_nodup.append hq.support_nodup apart),eq⟩
-theorem traceable_of_side_paths (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+theorem traceable_of_side_paths (cap : EvenBoundRight G)
     (z : V) (S : Finset V) (W : Bool → Finset V) (split : Graph189SingletonCutOrder.Split G z S W)
     (two : 2 ≤ S.card) (low : G.degree z < G.secondSmallestDegree) (i : Bool)
     {x y : W i} (q : (G.induce ((W i):Set V)).Walk x y) (hq : q.IsPath)
@@ -15519,7 +15537,7 @@ theorem traceable_of_side_paths (cap : ∀ v, G.distEven v ≤ G.secondSmallestD
     (sizeSmall : S.card≤(W (!i)).card)
     (small : ∀ a b : W (!i), a≠b → ∃ s : (G.induce ((W (!i)):Set V)).Walk a b, s.IsHamiltonian)
     (near : (W i).card+S.card ≤ q.support.length+2+G.secondSmallestDegree/2) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   letI : Nontrivial (W (!i)) := Fintype.one_lt_card_iff_nontrivial.mp (by
     rw [Fintype.card_coe]
@@ -15599,10 +15617,10 @@ theorem traceable_of_side_paths (cap : ∀ v, G.distEven v ≤ G.secondSmallestD
   rw [qs,ls,List.length_append,List.length_append,midlist,llen,rlen]
   change Fintype.card V ≤ q.support.length+3+(W (!i)).card+G.secondSmallestDegree/2
   omega
-theorem traceable (hc : G.Connected) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+theorem traceable (hc : G.Connected) (cap : EvenBoundRight G)
     (z : V) (S : Finset V) (W : Bool → Finset V) (split : Graph189SingletonCutOrder.Split G z S W)
     (two : S.card=2) (large : 8 ≤ G.secondSmallestDegree) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let k := G.secondSmallestDegree
   let P (i : Bool) := Graph189SingletonCutOrder.ports G S (W i)
@@ -15723,11 +15741,11 @@ theorem split_of_disconnected_complement (z : V) (connectivity : G.degree z ≤ 
       · exact Or.inl hz
       · exact Or.inr (Or.inl hs)
 theorem of_disconnected_complement (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (twoConnected : 2 ≤ G.vertexConnectivity) (z : V) (degree : G.degree z=2)
     (large : 8 ≤ G.secondSmallestDegree)
     (disc : ¬(G.induce {u : V | u∉insert z (G.neighborFinset z)}).Connected) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   obtain ⟨W,split⟩ := split_of_disconnected_complement z (by omega : G.degree z ≤ G.vertexConnectivity) (by omega) disc
   exact traceable hc cap z (G.neighborFinset z) W split ((G.card_neighborFinset_eq_degree z).trans degree) large
 end Graph189TwoCutSingleton
@@ -17049,7 +17067,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 variable [DecidableRel G.Adj] {A B S : Finset V}
 theorem classify_actual (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (big : S.card*G.secondSmallestDegree <
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card) :
     let X := A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)
@@ -18418,7 +18436,7 @@ structure Witness (G : SimpleGraph V) [DecidableRel G.Adj] (A S : Finset V) (x i
   two : G.dist i x=2
   unique : ∀ j∈S, G.dist j x=2 → i=j
 theorem debit (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (sc : S.card ≤ G.vertexConnectivity) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (sc : S.card ≤ G.vertexConnectivity) (cap : EvenBoundRight G)
     {x i : V} (w : Witness G A S x i) :
     (B.filter (G.Adj i)).card+S.card ≤ G.secondSmallestDegree+1 ∧
     ((B.filter (fun y => G.secondSmallestDegree ≤ G.degree y)).filter (fun y => ¬G.Adj i y)).card+S.card ≤ G.secondSmallestDegree := by
@@ -19533,7 +19551,7 @@ theorem rooted_half_exterior [Nontrivial V] (root : V) (least : G.degree root=G.
     (p : G.Walk x y) (hp : p.IsPath) (on : root∈p.support)
     (longest : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → root∈r.support → r.length ≤ p.length)
     {a : V} (off : a∉p.support) (positive : 1 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     G.secondSmallestDegree/2 ≤ (G.neighborFinset a \ p.support.toFinset).card := by
   classical
   let k := G.secondSmallestDegree
@@ -19566,8 +19584,8 @@ theorem rooted_half_exterior [Nontrivial V] (root : V) (least : G.degree root=G.
   change k/2 ≤ _
   omega
 theorem rooted_omission [Nontrivial V] (root : V) (least : G.degree root = G.minDegree)
-    (notTrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (positive : 1 ≤ G.secondSmallestDegree) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬ Traceable G)
+    (positive : 1 ≤ G.secondSmallestDegree) (cap : EvenBoundRight G)
     (p : G.Walk x y) (hp : p.IsPath) (on : root∈p.support) :
     p.support.length+G.secondSmallestDegree/2+1 ≤ Fintype.card V := by
   classical
@@ -19962,7 +19980,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 variable [DecidableRel G.Adj] {A B S : Finset V}
 theorem all_labels (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (population : S.card * G.secondSmallestDegree < B.card)
     (order : (S.card+1)*G.secondSmallestDegree+S.card < Fintype.card V)
     (port : ∃ x ∈ A, G.secondSmallestDegree ≤ G.degree x ∧ ∃ j ∈ S, G.Adj x j)
@@ -20025,7 +20043,7 @@ theorem large_side_has_high_port (sides : Graph189CutSides.CutSides G A B S)
 theorem all_labels_of_large_side (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (population : S.card * G.secondSmallestDegree < B.card) (size : 2 ≤ A.card)
     (order : (S.card+1)*G.secondSmallestDegree+S.card < Fintype.card V)
     {i : V} (hi : i ∈ S) :
@@ -20064,7 +20082,7 @@ theorem singleton_side_order (hc : G.Connected) (sides : Graph189CutSides.CutSid
 theorem all_labels_in_order_range (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (population : S.card * G.secondSmallestDegree < B.card)
     (order : (S.card+1)*G.secondSmallestDegree+S.card+1 < Fintype.card V)
     {i : V} (hi : i ∈ S) :
@@ -20087,7 +20105,7 @@ variable {A B S : Finset V}
 theorem singleton_or_two_missing (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v ∉ T}).Connected)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (big : S.card*G.secondSmallestDegree < (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     (order : (S.card+1)*G.secondSmallestDegree+S.card+1 < Fintype.card V) :
     let X := A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)
@@ -20245,7 +20263,7 @@ theorem support_card_le {U C : Finset V} (h : (U \ C).card ≤ 1) : U.card ≤ C
   have h2 : (U ∩ C).card ≤ C.card := card_le_card inter_subset_right
   omega
 private theorem own_anchor_window (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) {i a : V} (hi : i ∈ S)
+    (cap : EvenBoundRight G) {i a : V} (hi : i ∈ S)
     (ha : a ∈ A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)) (ai : G.Adj a i)
     {c : ℕ} (limited : (Graph189PortLabels.support G S a).card ≤ c+1)
     (Z : Finset V) (sub : Z ⊆ B) (metric : ∀ v ∈ Z, G.dist i v = 2) :
@@ -20307,7 +20325,7 @@ private theorem own_anchor_window (hc : G.Connected) (sides : Graph189CutSides.C
   change Z.card ≤ (QA i).card+c+1
   omega
 theorem residual_even_windows (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (C : Finset V) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (C : Finset V) (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (privatePorts : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
       (Graph189PortLabels.support G S a \ C).card ≤ 1)
@@ -20393,7 +20411,7 @@ private theorem private_distance (hc : G.Connected) (sides : Graph189CutSides.Cu
 variable [Fintype V] [DecidableEq V] [Nontrivial V] [DecidableRel G.Adj]
 theorem residual_singleton_quota (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (C : Finset V) (csub : C ⊆ S) (remain : (S \ C).Nonempty)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (common : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a → ∀ i ∈ C, G.Adj a i)
     (privatePorts : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
@@ -20571,7 +20589,7 @@ theorem residual_singleton_quota (hc : G.Connected) (sides : Graph189CutSides.Cu
   rw [← re]
   nlinarith only [netI,extra,hcquota,total]
 theorem private_from_residual (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (privatePorts : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
       (Graph189PortLabels.support G S a).card ≤ 1)
@@ -20635,7 +20653,7 @@ theorem high_population_lower (sides : Graph189CutSides.CutSides G A B S) :
   omega
 theorem private_impossible (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (privatePorts : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
       (Graph189PortLabels.support G S a).card ≤ 1)
@@ -20665,7 +20683,7 @@ theorem private_impossible (hc : G.Connected) (sides : Graph189CutSides.CutSides
   nlinarith only [quota',bound,hq,h₁,h₂]
 theorem small_common_impossible (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (C : Finset V) (csub : C ⊆ S) (csmall : C.card = 1 ∨ C.card = 2)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (common : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a → ∀ i ∈ C, G.Adj a i)
@@ -20726,7 +20744,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 variable {A B S : Finset V}
 theorem cut_bounds (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (minimum : S.card = G.vertexConnectivity)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     {r : Band} (ok : valid r = true) (rs : r.s = S.card) (rk : r.k = G.secondSmallestDegree)
@@ -20765,7 +20783,7 @@ theorem cut_bounds (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S
 theorem three_common (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (minimum : S.card = G.vertexConnectivity)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     {r : Band} (ok : valid r = true) (rs : r.s = S.card) (rk : r.k = G.secondSmallestDegree)
@@ -20924,7 +20942,7 @@ theorem minimum_sides (room : G.vertexConnectivity < Fintype.card V-1) :
     exact ⟨A,B,S,sz,sides⟩
   · omega
 private theorem ordered_side {A B S : Finset V} (sides : CutSides G A B S) (hc : G.Connected)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (smallDeletion : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u∉T}).Connected)
     (highDeg : ∀ v, S.card < G.degree v) (hs : 2 ≤ S.card) (hsk : S.card ≤ G.secondSmallestDegree)
     (orientation : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
@@ -21000,7 +21018,7 @@ private theorem ordered_side {A B S : Finset V} (sides : CutSides G A B S) (hc :
   apply reflect
   push_cast
   exact q
-theorem actual_order_upper (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem actual_order_upper (hc : G.Connected) (cap : EvenBound G)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 3*G.vertexConnectivity < G.secondSmallestDegree)
     (room : G.vertexConnectivity < Fintype.card V-1) :
     let k : ℤ := G.secondSmallestDegree
@@ -21092,7 +21110,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {A B S : Fi
 variable [DecidableRel G.Adj]
 theorem high_private [Nontrivial V] (hc : G.Connected)
     (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {i y : V} (_hi : i ∈ S) (hy : y ∈ B) (iy : G.dist i y = 2)
     (nonport : ∀ j ∈ S, ¬ G.Adj y j)
     (sole : ∀ j ∈ S, G.dist j y = 2 → j = i) :
@@ -21182,7 +21200,7 @@ theorem even_row {k : ℕ} (Y : Finset V) {a : V} (out : a ∉ Y)
   omega
 theorem double_cover (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (C : Finset V) (cs : C ⊆ S) (two : 2 ≤ (S \ C).card)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (common : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a → ∀ i ∈ C, G.Adj a i)
     (single : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
@@ -21307,7 +21325,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem absent_bound (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (C : Finset V) (cs : C ⊆ S) (two : 2 ≤ (S \ C).card)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (common : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a → ∀ i ∈ C, G.Adj a i)
     (single : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
@@ -21332,7 +21350,7 @@ theorem private_exists (hc : G.Connected) (sides : Graph189CutSides.CutSides G A
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
     (C : Finset V) (cs : C ⊆ S) (three : 3 ≤ C.card) (two : 2 ≤ (S \ C).card)
     (degree : 2*(S \ C).card ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (common : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a → ∀ i ∈ C, G.Adj a i)
     (single : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
@@ -21547,7 +21565,7 @@ theorem high_orientation [Nontrivial V] (sides : CutSides G A B S)
   change _ ≤ Y.card
   omega
 theorem no_high_private_at_large_label [Nontrivial V] (sides : CutSides G A B S)
-    (hc : G.Connected) (cap : ∀ y, G.distEven y ≤ 1+G.secondSmallestDegree)
+    (hc : G.Connected) (cap : EvenBound G)
     (minimum : S.card = G.vertexConnectivity)
     (order : 6*G.secondSmallestDegree+S.card+1 ≤ Fintype.card V)
     (uniform : ∀ W F T : Finset V, CutSides G W F T → T.card = G.vertexConnectivity →
@@ -21583,7 +21601,7 @@ namespace CutSides
 variable {V : Type*} [Fintype V] [Nontrivial V] [DecidableEq V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem private_port_terminal_band (sides : CutSides G A B S) (hc : G.Connected)
-    (cap : ∀ y, G.distEven y ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (minimum : S.card = G.vertexConnectivity) {r : Band} (ok : valid r = true)
     (rs : r.s = (S.card : ℤ)) (rk : r.k = (G.secondSmallestDegree : ℤ))
     (order : r.low ≤ (Fintype.card V : ℤ))
@@ -21648,7 +21666,7 @@ theorem missing_label_population (sides : Graph189CutSides.CutSides G A B S)
   change _ ≤ S.card+X.card
   omega
 theorem terminal_of_missing_label (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ y, G.distEven y ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (minimum : S.card = G.vertexConnectivity) {r : Band} (ok : valid r = true)
     (rs : r.s = (S.card : ℤ)) (rk : r.k = (G.secondSmallestDegree : ℤ))
     (order : r.low ≤ (Fintype.card V : ℤ))
@@ -21693,7 +21711,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem at_every_label (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (big : S.card*G.secondSmallestDegree < (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     {a : V} (ha : a ∈ A) (high : G.secondSmallestDegree ≤ G.degree a)
     (full : ∀ j ∈ S, G.Adj a j) {i : V} (hi : i ∈ S) :
@@ -21796,7 +21814,7 @@ theorem tight_full (sides : Graph189CutSides.CutSides G A B S) {k : ℕ}
   have vi : v ∈ U := same ▸ hv
   exact (G.mem_neighborFinset a v).mp ((mem_insert.mp vi).resolve_left ne)
 theorem tight_exit (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (ns : 2 ≤ S.card)
     (big : S.card*G.secondSmallestDegree < (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     (positive : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).Nonempty)
@@ -21884,7 +21902,7 @@ theorem high_lower (sides : Graph189CutSides.CutSides G A B S)
   change _ ≤ X.card + S.card
   omega
 theorem full_exit (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (ns : 2 ≤ S.card)
+    (cap : EvenBoundRight G) (ns : 2 ≤ S.card)
     (big : S.card*G.secondSmallestDegree < (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     {a : V} (ha : a ∈ A) (high : G.secondSmallestDegree ≤ G.degree a)
     (full : ∀ j ∈ S, G.Adj a j)
@@ -21921,7 +21939,7 @@ section
 open Finset SimpleGraph Graph189FiniteDomain
 namespace Graph189ExcludeValid
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem impossible (hc : G.Connected) (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+theorem impossible (hc : G.Connected) (cap : EvenBound G)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     {r : Band} (ok : valid r = true) (rs : r.s = G.vertexConnectivity) (rk : r.k = G.secondSmallestDegree)
     (low : r.low ≤ Fintype.card V) : False := by
@@ -23170,7 +23188,7 @@ private theorem block_degree {A B S : Finset V} (sides : Graph189CutSides.CutSid
 theorem mixed_cut_pair [Nontrivial V] {A B S : Finset V}
     (sides : Graph189CutSides.CutSides G A B S) (hc : G.Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree) {a b z : V}
+    (cap : EvenBound G) {a b z : V}
     (ha : a ∈ A) (hb : b ∈ B) (az : G.Adj a z) (bz : G.Adj b z)
     (ah : G.secondSmallestDegree ≤ G.degree a)
     (highB : ∀ y ∈ B, G.secondSmallestDegree ≤ G.degree y) :
@@ -23300,7 +23318,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 variable [DecidableRel G.Adj] {A B S : Finset V}
 theorem low_cut_three_bounds (sides : CutSides G A B S) (hc : G.Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     {z : V} (hz : z ∈ S) (low : G.degree z < G.secondSmallestDegree) :
     ∃ a ∈ A, ∃ b ∈ B, G.Adj a z ∧ G.Adj b z ∧ ∃ r : ℕ,
       r = (G.neighborFinset a ∩ G.neighborFinset b).card ∧ 1 ≤ r ∧ r ≤ S.card ∧
@@ -23337,7 +23355,7 @@ noncomputable def effectiveDeficit : ℕ := by
   classical
   exact if carriesLow G then G.secondSmallestDegree-G.minDegree else 0
 variable {G}
-theorem low_witnesses (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem low_witnesses (hc : G.Connected) (cap : EvenBound G)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 3*G.vertexConnectivity < G.secondSmallestDegree) :
     let k : ℤ := G.secondSmallestDegree
     let n : ℤ := Fintype.card V
@@ -23412,8 +23430,8 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem terminal_band (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
-    (hn : ¬∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (hcap : MaxEvenBound G)
+    (hn : ¬Traceable G)
     (hsN : 5 ≤ G.vertexConnectivity) (hk26N : 26 ≤ G.secondSmallestDegree)
     (hkN : 3*G.vertexConnectivity < G.secondSmallestDegree) :
     let s : ℤ := G.vertexConnectivity
@@ -23447,8 +23465,8 @@ theorem terminal_band (hc : G.Connected)
   exact Graph189ScalarConclusion.terminal_band hs5 hk26 hk he hem ho hwl hwh hbase hside
     hhalf hthree hd hlow hlift
 theorem exists_valid_band (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
-    (hn : ¬∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (hcap : MaxEvenBound G)
+    (hn : ¬Traceable G)
     (hsN : 5 ≤ G.vertexConnectivity) (hk26N : 26 ≤ G.secondSmallestDegree)
     (hkN : 3*G.vertexConnectivity < G.secondSmallestDegree) :
     let s : ℤ := G.vertexConnectivity
@@ -23482,7 +23500,7 @@ open SimpleGraph Finset
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_structural_lower_bounds (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree) :
@@ -23493,7 +23511,7 @@ theorem traceable_of_structural_lower_bounds (hc : G.Connected)
     (s+1)*(k-s+2)-1 ≤ n →
     (3*s<2*(k-d-1) → 2*s ≤ k-2*d-2 → 4*n < k*(k-1) →
       (s+2)*(k-d-s+1)-1 ≤ n) →
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   intro s k n d baseline lift
   by_contra bad
   obtain ⟨r,rs,rk,order,valid⟩ :=
@@ -23576,7 +23594,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem hamilton_connected_rooted_exterior (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z)
-    (half : 2*G.degree z ≤ G.secondSmallestDegree) (cap : ∀ a, G.distEven a ≤ G.secondSmallestDegree+1)
+    (half : 2*G.degree z ≤ G.secondSmallestDegree) (cap : EvenBoundRight G)
     {u v : {b : V | b≠z}} (r : (G.induce {b : V | b≠z}).Walk u v) (hr : r.IsHamiltonian)
     {x y : V} (q : G.Walk x y) (hq : q.IsPath) (on : z∈q.support)
     (longest : ∀ {c d}, ∀ p : G.Walk c d, p.IsPath → z∈p.support → p.length ≤ q.length) :
@@ -23627,8 +23645,8 @@ theorem hamilton_connected_rooted_exterior (connected : G.Connected) (z : V)
   omega
 theorem near_spanning_rooted_exterior (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (notTrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (cap : ∀ a, G.distEven a ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬ Traceable G)
+    (cap : EvenBoundRight G)
     {u v : {b : V | b≠z}} (r : (G.induce {b : V | b≠z}).Walk u v) (hr : r.IsHamiltonian)
     {x y : V} (q : G.Walk x y) (hq : q.IsPath) (on : z∈q.support)
     (longest : ∀ {c d}, ∀ p : G.Walk c d, p.IsPath → z∈p.support → p.length ≤ q.length) :
@@ -23881,8 +23899,8 @@ theorem exterior_contact_minimum {x y : V} (q : G.Walk x y) (hq : q.IsPath) {z :
   by_cases pos : m ≤ k+1 <;> omega
 theorem rooted_matching_cone_order (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (notTrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (cap : ∀ a, G.distEven a ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬ Traceable G)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian)
     {x y : V} (q : G.Walk x y) (hq : q.IsPath) (on : z∈q.support)
     (longest : ∀ {c d}, ∀ p : G.Walk c d, p.IsPath → z∈p.support → p.length ≤ q.length) :
@@ -23970,8 +23988,8 @@ private theorem forced_uniform {L R : Type*} [Fintype L] [DecidableEq L] [Decida
   exact ⟨T,by omega,fun a => eq_of_subset_of_card_le (sub a) (upper.trans (high a))⟩
 theorem common_marks_of_large_exterior (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (notTrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (cap : ∀ a, G.distEven a ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬ Traceable G)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian)
     {x y : V} (q : G.Walk x y) (hq : q.IsPath) (on : z∈q.support)
     (longest : ∀ {c d}, ∀ p : G.Walk c d, p.IsPath → z∈p.support → p.length ≤ q.length) :
@@ -24067,12 +24085,12 @@ theorem connectivity_le_degree (v : V) : G.vertexConnectivity ≤ G.degree v := 
   obtain ⟨b,edge⟩ := con.preconnected.exists_adj_of_nontrivial (⟨v,off⟩ : U)
   exact b.property ((G.mem_neighborFinset _ _).mpr edge)
 theorem exact_near_counterexample (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree)
     (z : V) (least : G.degree z=G.minDegree)
-    (fail : ¬ ∃ a b : V, ∃ q : G.Walk a b, q.IsHamiltonian)
+    (fail : ¬ Traceable G)
     {u v : {b : V | b≠z}} (p : (G.induce {b : V | b≠z}).Walk u v) (hp : p.IsHamiltonian)
     {x y : V} (q : G.Walk x y) (hq : q.IsPath) (on : z∈q.support)
     (longest : ∀ {c d}, ∀ r : G.Walk c d, r.IsPath → z∈r.support → r.length ≤ q.length) :
@@ -24465,13 +24483,13 @@ namespace Graph189RootedSplice
 open SimpleGraph Finset Graph189ExteriorGap
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_near_spanning (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (deletion : ∀ z : V, (G.induce {v : V | v≠z}).Connected)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree)
     (z : V) (least : G.degree z=G.minDegree)
     {u v : {b : V | b≠z}} (r : (G.induce {b : V | b≠z}).Walk u v) (hr : r.IsHamiltonian) :
-    ∃ a b : V, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra fail
   let k := G.secondSmallestDegree
@@ -25315,14 +25333,14 @@ theorem second_attained [Nontrivial V] : ∃ z : V, G.degree z = G.secondSmalles
   obtain ⟨z,_,hz⟩ := Multiset.mem_map.mp hm
   exact ⟨z,hz⟩
 theorem order (hc : G.Connected) [Nontrivial V]
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     4*Fintype.card V ≤ 4+8*G.secondSmallestDegree+(G.secondSmallestDegree+1)^2 := by
   obtain ⟨z,hz⟩ := second_attained (G:=G)
   have bound := rooted hc z G.secondSmallestDegree cap
   rw [hz] at bound
   omega
 theorem small_degrees (hc : G.Connected) [Nontrivial V]
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     (G.secondSmallestDegree=3 → Fintype.card V≤11) ∧
     (G.secondSmallestDegree=4 → Fintype.card V≤15) ∧
     (G.secondSmallestDegree=5 → Fintype.card V≤20) := by
@@ -25440,8 +25458,8 @@ private theorem omitted_and_path_order {x y : V} (p : G.Walk x y) (path : p.IsPa
   rwa [univ_inter,List.toFinset_card_of_nodup path.support_nodup,card_univ] at h
 theorem strict_matching_allowance (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (nontrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (cap : ∀ w, G.distEven w ≤ G.secondSmallestDegree+1)
+    (nontrace : ¬ Traceable G)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian)
     {x y : V} (q : G.Walk x y) (hq : q.IsPath) (on : z∈q.support)
     (longest : ∀ {c d}, ∀ p : G.Walk c d, p.IsPath → z∈p.support → p.length ≤ q.length) :
@@ -25527,8 +25545,8 @@ theorem strict_matching_allowance (connected : G.Connected) (z : V)
   omega
 theorem order_of_hamiltonian_deletion_up_to_succ_degree (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (nontrace : ¬ ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian)
-    (cap : ∀ w, G.distEven w ≤ G.secondSmallestDegree+1)
+    (nontrace : ¬ Traceable G)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian)
     (index : ℕ) (bound : index ≤ G.degree z+1) :
     (index+1)*(G.secondSmallestDegree-index+2)-1 ≤ Fintype.card V := by
@@ -25539,9 +25557,9 @@ theorem order_of_hamiltonian_deletion_up_to_succ_degree (connected : G.Connected
 theorem traceable_of_small_degree_hamiltonian_deletion (connected : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z)
     (small : 3*G.degree z < G.secondSmallestDegree)
-    (cap : ∀ w, G.distEven w ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian) :
-    ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    Traceable G := by
   by_contra nontrace
   let d := G.degree z
   let k := G.secondSmallestDegree
@@ -25562,11 +25580,11 @@ namespace Graph189RootedSplice
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_hamiltonian_minimum_deletion (connected : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : 19 ≤ G.secondSmallestDegree) (z : V) (least : G.degree z=G.minDegree)
     (three : 3 ≤ G.degree z)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian) :
-    ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    Traceable G := by
   classical
   let k := G.secondSmallestDegree
   let n := Fintype.card V
@@ -25629,9 +25647,9 @@ def UniformGapExclusion (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
 theorem traceable_of_minimum_deletion_via_uniform_exchange (exchange : UniformGapExclusion G)
     (hc : G.Connected) (z : V) (least : G.degree z=G.minDegree)
     (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b) (hr : r.IsHamiltonian) :
-    ∃ x y, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra fail
   obtain ⟨x,y,p,hp,on,longest⟩ := exists_longest_containing G z
@@ -26091,9 +26109,9 @@ theorem uniform_gap_exclusion : UniformGapExclusion G := by
   omega
 theorem traceable_of_hamiltonian_minimum_deletion_unrestricted (hc : G.Connected) (z : V)
     (least : G.degree z=G.minDegree) (three : 3 ≤ G.degree z) (k5 : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {a b : {w : V | w≠z}} (r : (G.induce {w : V | w≠z}).Walk a b)
-    (hr : r.IsHamiltonian) : ∃ x y, ∃ p : G.Walk x y, p.IsHamiltonian :=
+    (hr : r.IsHamiltonian) : Traceable G :=
   traceable_of_minimum_deletion_via_uniform_exchange uniform_gap_exclusion hc z least three k5 cap r hr
 end Graph189RootedSplice
 end
@@ -26112,7 +26130,7 @@ def CliqueExterior {x y : V} (p : G.Walk x y) : Prop :=
   let E := univ \ p.support.toFinset
   E.card = (G.secondSmallestDegree + 1) / 2 + 1 ∧
     ∀ a ∈ E, ∀ b ∈ E, a ≠ b → G.Adj a b
-theorem second_layer_budget (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+theorem second_layer_budget (cap : EvenBound G)
     (a : V) : (univ.filter (fun b => G.dist a b = 2)).card ≤ G.secondSmallestDegree := by
   classical
   let T := univ.filter (fun b => G.dist a b = 2)
@@ -26129,7 +26147,7 @@ theorem second_layer_budget (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestD
   change T.card ≤ G.secondSmallestDegree
   omega
 theorem high_exterior_neighbor [Nontrivial V]
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (k5 : 5 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (longest : Longest p)
     {a : V} (outside : a ∉ p.support) (high : G.secondSmallestDegree ≤ G.degree a) :
@@ -26168,7 +26186,7 @@ theorem high_exterior_neighbor [Nontrivial V]
     have bMinimum := minimum.trans (G.minDegree_le_degree b)
     omega
 theorem near_exterior_clique [Nontrivial V]
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (k5 : 5 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (longest : Longest p) (near : Near p)
     (highOutside : ∃ a, a ∉ p.support ∧ G.secondSmallestDegree ≤ G.degree a) :
@@ -26215,9 +26233,9 @@ theorem near_exterior_clique [Nontrivial V]
   · exact fromHigh ha hb ne high
   · exact (fromHigh hb ha ne.symm high).symm
 theorem high_omitted_of_nontraceable [Nontrivial V] (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (k5 : 5 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
-    (notTraceable : ¬ ∃ a b : V, ∃ q : G.Walk a b, q.IsHamiltonian)
+    (notTraceable : ¬ Traceable G)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (longest : Longest p) :
     ∃ a, a ∉ p.support ∧ G.secondSmallestDegree ≤ G.degree a := by
   classical
@@ -26250,7 +26268,7 @@ theorem high_omitted_of_nontraceable [Nontrivial V] (hc : G.Connected)
   exact notTraceable (traceable_of_hamiltonian_minimum_deletion_unrestricted hc z least
     (minPoint z) k5 cap' P hP)
 theorem ordinary_path_room [Nontrivial V] (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (clique : CliqueExterior p) :
     p.support.length ≤ (G.secondSmallestDegree/2+1)*(univ \ p.support.toFinset).card +
       2*(G.secondSmallestDegree/2) := by
@@ -26295,7 +26313,7 @@ theorem ordinary_path_room [Nontrivial V] (hc : G.Connected)
       nlinarith
   exact pathRoom
 theorem ordinary_census [Nontrivial V] (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (k5 : 5 ≤ G.secondSmallestDegree)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (longest : Longest p)
     (clique : CliqueExterior p) :
@@ -26665,7 +26683,7 @@ namespace Graph189OrdinaryPathGap
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem transfer_to_high (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree) (k5 : 5 ≤ G.secondSmallestDegree)
+    (cap : EvenBound G) (k5 : 5 ≤ G.secondSmallestDegree)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (longest : Longest p) (clique : CliqueExterior p)
     (a : V) (ha : a∉p.support) (b : V) (hb : b∉p.support) (bh : G.secondSmallestDegree ≤ G.degree b)
     (w : V) (hw : w∈p.support) (wa : G.Adj w a) : G.Adj w b := by
@@ -26684,10 +26702,10 @@ theorem transfer_to_high (hc : G.Connected)
   have real := (mem_contactPositions p _ i).mp secondHit
   simpa [second,atPos] using real.2
 theorem traceable_of_near_unrestricted (hc : G.Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (k6 : 6 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     {x y : V} (p : G.Walk x y) (hp : p.IsPath) (near : Near p) :
-    ∃ a b : V, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    Traceable G := by
   classical
   have k5 : 5 ≤ G.secondSmallestDegree := by omega
   by_contra fail
@@ -26811,7 +26829,7 @@ structure Chosen {a b : V} (p : G.Walk a b) (C : Finset V) (k : ℕ) : Prop wher
   midpoint : ∀x∈C,(G.induce (C.erase x:Set V)).Preconnected →
     ∀t,t∈contactPositions p x → t+2∈contactPositions p x → G.degree (p.getVert (t+1)) < k
 theorem choose (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 6 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     (bad : ¬∃a b,∃p : G.Walk a b,p.IsHamiltonian) :
     ∃a b,∃p : G.Walk a b,∃C,Chosen p C G.secondSmallestDegree := by
@@ -28700,7 +28718,7 @@ open SimpleGraph Finset Graph189OptimalExterior Graph189ExteriorGap
 namespace Graph189ExteriorLeaf
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_near_degree (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (lo : 7 ≤ G.secondSmallestDegree) (upper : Fintype.card V≤5*G.secondSmallestDegree-5)
     (minimum : 3 ≤ G.minDegree) {x y : V} (r : G.Walk x y) (hr : r.IsPath)
     (near : Fintype.card V+2 ≤ r.support.length+G.secondSmallestDegree) :
@@ -28740,7 +28758,7 @@ namespace Graph189TwoSoleNearest
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V}
 theorem same_anchor (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {x i y j : V} (left : Witness G A S x i) (right : Witness G B S y j) : i=j := by
   obtain ⟨p,len⟩ := (hc x y).exists_walk_length_eq_dist
   obtain ⟨a,as_,mem⟩ := sides.meets left.side right.side p
@@ -28795,7 +28813,7 @@ theorem join_routes (sides : Graph189CutSides.CutSides G A B S) {i : V} (is_ : i
   omega
 theorem high_route (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (sc : S.card ≤ G.vertexConnectivity) (two : S.card=2)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (large : 5 ≤ G.secondSmallestDegree)
+    (cap : EvenBoundRight G) (large : 5 ≤ G.secondSmallestDegree)
     (high : ∀ v∈A, G.secondSmallestDegree ≤ G.degree v) {y i : V} (w : Witness G B S y i) :
     Route G A i 1 := by
   classical
@@ -28826,11 +28844,11 @@ theorem high_route (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S
     (Or.inl (by omega)) ⟨x,xa,xi.symm⟩ (by omega) (by omega)
 theorem all_high (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (sc : S.card ≤ G.vertexConnectivity) (two : S.card=2)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (large : 5 ≤ G.secondSmallestDegree)
+    (cap : EvenBoundRight G) (large : 5 ≤ G.secondSmallestDegree)
     (aHigh : ∀ v∈A, G.secondSmallestDegree ≤ G.degree v)
     (bHigh : ∀ v∈B, G.secondSmallestDegree ≤ G.degree v)
     {x i y j : V} (left : Witness G A S x i) (right : Witness G B S y j) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra absent
   have eq := same_anchor hc sides cap left right
@@ -28855,7 +28873,7 @@ namespace Graph189SmallMixedPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 def ports (G : SimpleGraph V) [DecidableRel G.Adj] (W S : Finset V) := W.filter (fun x => ∃i∈S,G.Adj i x)
-theorem mixed_sharp (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem mixed_sharp (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V) (upper : Fintype.card V≤5*G.secondSmallestDegree-5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -28909,7 +28927,7 @@ theorem mixed_sharp (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by
   rcases (show i=p ∨ i=q by simpa [pair] using si) with rfl|rfl
   · exact finish si (fixed q pair ne) right
   · exact finish si (fixed p rev ne.symm) right
-theorem mixed (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem mixed (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V) (upper : Fintype.card V≤5*G.secondSmallestDegree-5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -29501,7 +29519,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V} {p q : V}
 theorem order_of_common (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (pair : S = {p, q}) (ne : p ≠ q) (sc : S.card ≤ G.vertexConnectivity)
-    (point : ∀ v, G.distEven v ≤ G.secondSmallestDegree + 1)
+    (point : EvenBoundRight G)
     (free : ∀ x ∈ B, ¬ (G.Adj x p ∧ G.Adj x q))
     (common : ∃ x ∈ A, ∀ i ∈ S, G.Adj x i) :
     A.card + 3 ≤ 2 * G.secondSmallestDegree +
@@ -29564,7 +29582,7 @@ private theorem port_sum (W : Finset V) (pair : S={p,q}) :
     ext v
     simp [pair,dist_eq_one_iff_adj,not_or]
   simpa only [ports,←eq] using (card_filter_add_card_filter_not (s:=W) (p:=fun v => ∃i∈S,G.Adj i v))
-theorem balanced (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem balanced (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (nonadj : ¬G.Adj p q) (free : ∀x∈B,¬(G.Adj x p ∧ G.Adj x q))
@@ -29580,7 +29598,7 @@ theorem balanced (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by si
     mem_filter.mpr ⟨(mem_filter.mp hx).1,p,by simp [pair],(mem_filter.mp hx).2⟩
   have sz := card_le_card sub
   exact mixed hc cap large minimum big (by omega) sides pair ne sc nonadj free conA conB (Or.inl ⟨ordB,by omega⟩) (by omega)
-theorem large_shallow (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem large_shallow (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (small : G.secondSmallestDegree≤10) (minimum : 3 ≤ G.minDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -29599,7 +29617,7 @@ theorem large_shallow (hc : G.Connected) (cap : (univ.image (distEven G)).max' (
   change 2*Fintype.card V≤6*G.secondSmallestDegree+(ports G B S).card at count
   change (ports G B S).card ≤ G.secondSmallestDegree at limit
   exact mixed hc cap large minimum big (by omega) sides pair ne sc nonadj free conA conB (Or.inr ⟨by omega,by omega⟩) (by omega)
-theorem clean_from_seven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem clean_from_seven (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -30168,7 +30186,7 @@ namespace Graph189SmallMixedPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 private theorem join_common (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree) (upper : Fintype.card V≤5*G.secondSmallestDegree-5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (conB : (G.induce (B:Set V)).Connected) (two : 2 ≤ B.card)
@@ -30187,7 +30205,7 @@ private theorem join_common (hc : G.Connected)
   rw [sz] at len
   exact Graph189ExteriorLeaf.traceable_of_near_degree hc cap large upper minimum r hr (by omega)
 theorem both_shallow (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (conA : (G.induce (A:Set V)).Connected) (conB : (G.induce (B:Set V)).Connected) (twoB : 2 ≤ B.card)
@@ -30218,7 +30236,7 @@ theorem both_shallow (hc : G.Connected)
   · exact Graph189SmallPrivatePair.short_common sides pair ne conA large minimum mark (by omega)
   · exact Graph189SmallPrivatePair.short_common sides (pair.trans (Finset.pair_comm _ _)) ne.symm conA large minimum mark (by omega)
 theorem both (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (conA : (G.induce (A:Set V)).Connected) (conB : (G.induce (B:Set V)).Connected) (twoA : 2 ≤ A.card) (twoB : 2 ≤ B.card)
@@ -30284,7 +30302,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189SmallPrivatePair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
-theorem balanced (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem balanced (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (freeA : ∀x∈A,¬(G.Adj x p ∧ G.Adj x q)) (freeB : ∀x∈B,¬(G.Adj x p ∧ G.Adj x q))
@@ -30345,7 +30363,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189SmallPrivatePair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
-theorem clean_eleven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem clean_eleven (hc : G.Connected) (cap : MaxEvenBound G)
     (eleven : G.secondSmallestDegree=11) (minimum : 3 ≤ G.minDegree)
     (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -30472,7 +30490,7 @@ theorem clean_eleven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (b
     (fun eq => Finset.disjoint_left.mp sides.apart za (eq ▸ xb))).resolve_right (not_le.mpr low)
   exact join sides.swap freeB clean.private_ports conB conA highB z za
     (fun v _ ne => (degree_pair (G:=G) v z ne).resolve_right (not_le.mpr low)) ordB ordA (by omega)
-theorem private_eleven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem private_eleven (hc : G.Connected) (cap : MaxEvenBound G)
     (eleven : G.secondSmallestDegree=11) (minimum : 3 ≤ G.minDegree)
     (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -30499,7 +30517,7 @@ namespace Graph189SmallPrivatePair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 theorem clean_from_seven (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V) (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -30579,7 +30597,7 @@ theorem clean_from_seven (hc : G.Connected)
   by_cases sort : A.card ≤ B.card
   · exact finish sides clean.private_ports freeB conA conB sort total (by omega) ordA ordB
   exact finish sides.swap freeB clean.private_ports conB conA (by omega) (by omega) (by omega) ordB ordA
-theorem private_from_seven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem private_from_seven (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V) (minimum : 3 ≤ G.minDegree)
     (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
@@ -30604,11 +30622,11 @@ open SimpleGraph Finset
 namespace Graph189AnySingletonCut
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (z : V) (sc : G.degree z ≤ G.vertexConnectivity) (two : 2 ≤ G.degree z)
     (large : 8 ≤ G.secondSmallestDegree) (wide : 2*G.degree z ≤ G.secondSmallestDegree+1)
     (disc : ¬(G.induce {u : V | u∉insert z (G.neighborFinset z)}).Connected) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have point (v : V) : G.distEven v ≤ G.secondSmallestDegree+1 := by
     simpa only [Nat.add_comm] using (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -30622,11 +30640,11 @@ theorem traceable (hc : G.Connected)
     omega
   · exact Graph189TwoCutSingleton.of_disconnected_complement hc point (two.trans sc) z (by omega) large disc
 theorem of_three_components (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (S : Finset V) (sc : S.card ≤ G.vertexConnectivity) (two : 2 ≤ S.card)
     (large : 8 ≤ G.secondSmallestDegree) (wide : 6*(S.card-1) < G.secondSmallestDegree)
     (c : Fin 3 ↪ (G.induce {u : V | u∉S}).ConnectedComponent) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let H := G.induce {u : V | u∉S}
   let F (i : Fin 3) := Graph189ThreeLargeComponents.vertices S (c i)
@@ -30808,10 +30826,10 @@ namespace Graph189ExteriorGap
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_low_deletion (hc : G.Connected) (z : V)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {c d : {v : V | v ≠ z}} (P : (G.induce {v : V | v ≠ z}).Walk c d) (hp : P.IsHamiltonian)
     (pos : 3 ≤ G.degree z) (ratio : 3*G.degree z < G.secondSmallestDegree) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra nontrace
   obtain ⟨a,b,p,path,t,eq,longest⟩ := exists_longest_through G z
@@ -30907,7 +30925,7 @@ namespace Graph189OrdinaryOmission
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem small_exterior_order_extended {x y : V} (p : G.Walk x y) (hp : p.IsPath)
     (longest : ∀ {a b}, ∀ r : G.Walk a b, r.IsPath → r.length ≤ p.length)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (minimum : ∀ v, 3 ≤ G.degree v)
+    (cap : EvenBoundRight G) (minimum : ∀ v, 3 ≤ G.degree v)
     {m : ℕ} (size : (p.support.toFinsetᶜ : Finset V).card=m) (two : 2 ≤ m)
     (small : m+2 ≤ G.secondSmallestDegree) :
     (G.secondSmallestDegree+1)/2+1 ≤ m ∧ m*(G.secondSmallestDegree+3-m) ≤ Fintype.card V+2 := by
@@ -31020,7 +31038,7 @@ theorem small_exterior_order_extended {x y : V} (p : G.Walk x y) (hp : p.IsPath)
   omega
 theorem small_exterior_order {x y : V} (p : G.Walk x y) (hp : p.IsPath)
     (longest : ∀ {a b}, ∀ r : G.Walk a b, r.IsPath → r.length ≤ p.length)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (minimum : ∀ v, 3 ≤ G.degree v)
+    (cap : EvenBoundRight G) (minimum : ∀ v, 3 ≤ G.degree v)
     {m : ℕ} (size : (p.support.toFinsetᶜ : Finset V).card=m) (two : 2 ≤ m)
     (small : m+3 ≤ G.secondSmallestDegree) :
     (G.secondSmallestDegree+1)/2+1 ≤ m ∧ m*(G.secondSmallestDegree+3-m) ≤ Fintype.card V+2 :=
@@ -31032,7 +31050,7 @@ section
 open SimpleGraph Finset Graph189ExteriorDegreeCycle
 namespace Graph189PairLinearGap
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem traceable_under_five (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable_under_five (hc : G.Connected) (cap : MaxEvenBound G)
     (conn : 2 ≤ G.vertexConnectivity) (large : 10 ≤ G.secondSmallestDegree)
     (order : Fintype.card V+11<5*G.secondSmallestDegree) {a b : V} (r : G.Walk a b) (hr : r.IsPath)
     (near : Fintype.card V+3 ≤ r.support.length+G.secondSmallestDegree) :
@@ -31075,7 +31093,7 @@ theorem traceable_under_five (hc : G.Connected) (cap : (univ.image (distEven G))
     zify [show 3 ≤ k by omega,show m ≤ k+3 by omega]
     nlinarith only [mul_nonneg (show 0≤(m:ℤ)-6 by omega) (show 0≤(k:ℤ)-3-m by omega)]
   omega
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     (conn : 2 ≤ G.vertexConnectivity) (large : 10 ≤ G.secondSmallestDegree)
     (order : Fintype.card V+3≤4*G.secondSmallestDegree) {a b : V} (r : G.Walk a b) (hr : r.IsPath)
     (near : Fintype.card V+3 ≤ r.support.length+G.secondSmallestDegree) :
@@ -31120,7 +31138,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 variable {A B S : Finset V}
 theorem low_route (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (con : (G.induce (A:Set V)).Connected) (sc : S.card ≤ G.vertexConnectivity)
-    (two : S.card=2) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (two : S.card=2) (cap : EvenBoundRight G)
     (large : 7 ≤ G.secondSmallestDegree) {z x i y : V} (za : z∈A) (low : G.degree z < G.secondSmallestDegree)
     (left : Witness G A S x i) (right : Witness G B S y i) : Route G A i 5 := by
   classical
@@ -31219,12 +31237,12 @@ theorem low_route (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     change A.card ≤ Fintype.card A+5
     rw [Fintype.card_coe]
     omega
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (two : S.card=2) (large : 10 ≤ G.secondSmallestDegree)
     (aCon : (G.induce (A:Set V)).Connected) (bCon : (G.induce (B:Set V)).Connected)
     {x i y j : V} (left : Witness G A S x i) (right : Witness G B S y j) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have point (v : V) : G.distEven v ≤ G.secondSmallestDegree+1 := by
     simpa only [Nat.add_comm] using (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -31233,7 +31251,7 @@ theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by s
   have low_case {A B : Finset V} {x y : V} (sides : Graph189CutSides.CutSides G A B S)
       (con : (G.induce (A:Set V)).Connected) (left : Witness G A S x i) (right : Witness G B S y i)
       (z : V) (za : z∈A) (low : G.degree z < G.secondSmallestDegree) :
-      ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+      Traceable G := by
     have hB (v : V) (vb : v∈B) : G.secondSmallestDegree ≤ G.degree v := by
       have nz : v≠z := fun eq => Finset.disjoint_left.mp sides.apart za (eq ▸ vb)
       exact (degree_pair (G:=G) v z nz).resolve_right (Nat.not_le.mpr low)
@@ -31311,11 +31329,11 @@ theorem three_of_disconnected_side (sides : Graph189CutSides.CutSides G A B S)
     | exact (opposite a' e.symm).elim
     | exact (opposite c e).elim
     | exact (opposite c e.symm).elim
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (two : S.card=2) (large : 10 ≤ G.secondSmallestDegree) {x i y j : V}
     (left : Graph189SoleNearestSides.Witness G A S x i) (right : Graph189SoleNearestSides.Witness G B S y j) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   have many (c : Fin 3 ↪ (G.induce {v : V | v∉S}).ConnectedComponent) :=
     Graph189AnySingletonCut.of_three_components hc cap S sc (by omega) (by omega) (by omega) c
   by_cases hA : (G.induce (A:Set V)).Connected
@@ -31333,11 +31351,11 @@ namespace Graph189SoleNearestSides
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (three : 3 ≤ S.card) (large : 7 ≤ G.secondSmallestDegree)
     {x i y j : V} (left : Witness G A S x i) (right : Witness G B S y j) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra absent
   let k := G.secondSmallestDegree
@@ -31371,13 +31389,13 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189LowAnchorOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (two : 2 ≤ G.vertexConnectivity)
     (large : G.vertexConnectivity^2+3*G.vertexConnectivity+2 ≤ G.secondSmallestDegree)
     (S : Finset V) (size : S.card=G.vertexConnectivity)
     (cuts : ¬(G.induce {u : V | u∉S}).Connected)
     {z : V} (inside : z∈S) (low : G.degree z < G.secondSmallestDegree) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra bad
   let k := G.secondSmallestDegree
@@ -31439,10 +31457,10 @@ open SimpleGraph Finset Graph189UniversalCycle
 namespace Graph189EqualMinimumConnectivity
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (two : 2 ≤ G.vertexConnectivity) (equal : G.minDegree=G.vertexConnectivity)
     (large : 3*G.vertexConnectivity < G.secondSmallestDegree) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let s := G.vertexConnectivity
   let k := G.secondSmallestDegree
@@ -31586,7 +31604,7 @@ private theorem exact_two {i j q : V} (first : G.Adj i q) (last : G.Adj q j)
   omega
 theorem side_order (hc : G.Connected) (cut : CutSides G A B {z,t}) (zt : z≠t)
     (low : G.degree z+1=G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (aA : a∈A) (bB : b∈B) (za : G.Adj z a) (zb : G.Adj z b) :
     B.card+2≤2*G.secondSmallestDegree := by
   classical
@@ -31728,7 +31746,7 @@ private theorem rooted {H : SimpleGraph V} [DecidableRel H.Adj] (r b : V) (edge 
 variable [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj] {A B : Finset V} {z t a b : V}
 private theorem side_path (hc : G.Connected) (cut : CutSides G A B {z,t}) (zt : z≠t)
     (low : G.degree z+1=G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (aA : a∈A) (bB : b∈B) (za : G.Adj z a) (zb : G.Adj z b) :
     ∃ v, ∃ p : G.Walk t v, p.IsPath ∧ p.support.length=B.card+1 ∧
       ∀ u∈p.support, u=t ∨ u∈B := by
@@ -31804,9 +31822,9 @@ private theorem side_path (hc : G.Connected) (cut : CutSides G A B {z,t}) (zt : 
   exact ⟨v.val,P.map f,hP.isPath.map Subtype.val_injective,length,inside⟩
 theorem traceable (hc : G.Connected) (cut : CutSides G A B {z,t}) (zt : z≠t)
     (low : G.degree z+1=G.secondSmallestDegree) (five : 5 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (aA : a∈A) (bB : b∈B) (za : G.Adj z a) (zb : G.Adj z b) :
-    ∃ x y : V, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra fail
   obtain ⟨x,P,hp,lenP,allP⟩ := side_path hc cut.swap zt low cap bB aA zb za
@@ -31858,7 +31876,7 @@ open SimpleGraph Finset Graph189UniversalCycle
 namespace Graph189OnePortCover
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem additional_index_of_exclusion (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (two : 2 ≤ G.vertexConnectivity)
     (wide : 4*G.vertexConnectivity+1 ≤ G.secondSmallestDegree)
     (exclude : ∀ (T : Finset V), T.card=G.vertexConnectivity →
@@ -31907,7 +31925,7 @@ theorem additional_index_of_exclusion (hc : G.Connected)
   change (s+2)*(k-(s+1)+2) ≤ Fintype.card V+1
   omega
 theorem additional_index (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (two : 2 ≤ G.vertexConnectivity)
     (large : G.vertexConnectivity^2+3*G.vertexConnectivity+2 ≤ G.secondSmallestDegree)
     (bad : ¬∃a b, ∃p : G.Walk a b,p.IsHamiltonian) :
@@ -31946,7 +31964,7 @@ private theorem tight_pair (hc : G.Connected)
   · exact finish q diff form
   · exact finish p diff.symm (form.trans (Finset.pair_comm _ _))
 theorem below_four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (two : 2 ≤ G.vertexConnectivity) (large : 9 ≤ G.secondSmallestDegree)
     (below : Fintype.card V+5<4*G.secondSmallestDegree) :
     ∃a b,∃r : G.Walk a b,r.IsHamiltonian := by
@@ -31973,7 +31991,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189DeepCommonPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V}
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     {p q : V} (sep : S={p,q}) (ne : p≠q) (large : 10 ≤ G.secondSmallestDegree)
     (deepA : ∃x,Deep G A S x) (deepB : ∃x,Deep G B S x)
@@ -32152,7 +32170,7 @@ open SimpleGraph Finset Graph189DeepCommonPair
 open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189BothCommonPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem shallow (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem shallow (hc : G.Connected) (cap : MaxEvenBound G)
     {A B S : Finset V} (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (sz : S.card=2) (large : 10 ≤ G.secondSmallestDegree) (cA : ∃u∈A,∀i∈S,G.Adj u i)
     (cB : ∃v∈B,∀i∈S,G.Adj v i) (fail : ¬∃x,Deep G A S x) :
@@ -32169,7 +32187,7 @@ theorem shallow (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by sim
     exact Graph189OnePortCover.below_four hc cap two (by omega) (by omega)
   obtain ⟨x,_,degree⟩ := Graph189ShallowCommonOrder.no_high sides sc sz high
   exact Graph189DegreeTwoOriginal.traceable hc cap two x degree (by omega)
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     {A B S : Finset V} (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     {p q : V} (sep : S={p,q}) (ne : p≠q) (large : 10 ≤ G.secondSmallestDegree)
     (cA : ∃u∈A,∀i∈S,G.Adj u i) (cB : ∃v∈B,∀i∈S,G.Adj v i) :
@@ -32189,7 +32207,7 @@ open SimpleGraph Finset
 namespace Graph189TwelvePathOrder
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (two : 2 ≤ G.vertexConnectivity) (degree : G.secondSmallestDegree=12)
     {a b : V} (q : G.Walk a b) (hq : q.IsPath) (loss : ℕ)
     (near : Fintype.card V ≤ q.support.length+loss)
@@ -32231,7 +32249,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189CleanPrivatePair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V} {p q : V}
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 12 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S)
     (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (clean : Graph189CleanSideCounts.Clean G A p q) (freeB : ∀x∈B,¬(G.Adj x p ∧ G.Adj x q))
@@ -32363,7 +32381,7 @@ namespace Graph189DirtyPrivatePair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 12 ≤ G.secondSmallestDegree) (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
     (sides : Graph189CutSides.CutSides G A B S) (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (freeA : ∀x∈A,¬(G.Adj x p ∧ G.Adj x q)) (freeB : ∀x∈B,¬(G.Adj x p ∧ G.Adj x q))
@@ -32438,7 +32456,7 @@ namespace Graph189PrivatePairOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 12 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S)
     (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (a : ∀x∈A,¬(G.Adj x p ∧ G.Adj x q)) (b : ∀x∈B,¬(G.Adj x p ∧ G.Adj x q))
@@ -32562,7 +32580,7 @@ private theorem tied_to_port (hc : G.Connected) (sides : Graph189CutSides.CutSid
   rw [dist_eq_one_iff_adj.mpr iy] at upper
   omega
 theorem above_moderate (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (sep : S={p,q}) (edge : G.Adj p q) (large : 7 ≤ G.secondSmallestDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V)
@@ -32618,7 +32636,7 @@ theorem above_moderate (hc : G.Connected)
   obtain ⟨b,_,degree⟩ := Graph189ShallowCommonOrder.no_high sides.swap sc sz highB
   exact Graph189DegreeTwoOriginal.traceable hc cap conn b degree (by omega)
 theorem unrestricted (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (sep : S={p,q}) (edge : G.Adj p q) (large : 9 ≤ G.secondSmallestDegree)
     (noCommon : ∀a∈A, ¬(G.Adj a p ∧ G.Adj a q)) :
@@ -32634,7 +32652,7 @@ section
 open SimpleGraph Finset Graph189DeepCommonPair
 namespace Graph189AdjacentDeepPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem unrestricted (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem unrestricted (hc : G.Connected) (cap : MaxEvenBound G)
     {A B S : Finset V} (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     {p q : V} (sep : S={p,q}) (edge : G.Adj p q) (large : 10 ≤ G.secondSmallestDegree) :
     ∃x y,∃r : G.Walk x y,r.IsHamiltonian := by
@@ -32660,7 +32678,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189BalancedPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
-theorem of_eleven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem of_eleven (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 11 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S)
     (sc : S.card ≤ G.vertexConnectivity) (pair : S={p,q}) (ne : p≠q)
     (sizeA : A.card+1≤2*G.secondSmallestDegree) (sizeB : B.card+1≤2*G.secondSmallestDegree) :
@@ -32749,7 +32767,7 @@ namespace Graph189CleanCommonPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 theorem of_eleven (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 11 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S)
     (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (clean : Graph189CleanSideCounts.Clean G A p q)
@@ -32815,7 +32833,7 @@ namespace Graph189MixedDeepOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
 theorem of_eleven (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 11 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S)
     (pair : S={p,q}) (ne : p≠q) (sc : S.card ≤ G.vertexConnectivity)
     (con : (G.induce (A:Set V)).Connected) (free : ∀x∈A,¬(G.Adj x p ∧ G.Adj x q))
@@ -32840,7 +32858,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189ShallowMixedPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
-theorem of_eleven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem of_eleven (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 11 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (pair : S={p,q}) (ne : p≠q) (shallow : ∀x∈A,G.secondSmallestDegree ≤ G.degree x → ∃i∈S,G.Adj i x)
     (free : ∀x∈B,¬(G.Adj x p ∧ G.Adj x q)) (common : ∃x∈A,∀i∈S,G.Adj x i)
@@ -33018,7 +33036,7 @@ theorem opposite_arm_distances (hc : G.Connected) (sides : Graph189CutSides.CutS
         · exact (uq _ hu (hq ▸ mid.symm)).elim
         · exact (pq (by simpa only [hq,hp] using mid.symm)).elim
     exact two hc (fun eq => gU (eq.symm ▸ xu)) gx (hit ▸ mid) tail
-theorem final_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem final_bound (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q}) (split : B=insert g (U∪W))
     (ud : Disjoint U W) (gU : g∉U)
     (noCross : ∀ u∈U, ∀ w∈W, ¬G.Adj u w)
@@ -33129,7 +33147,7 @@ theorem final_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSm
   change Fintype.card V≤3*k+2
   omega
 omit [Nontrivial V] in
-theorem gate_arm_row (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem gate_arm_row (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q}) (split : B=insert g (U∪W))
     (different : p≠q) (ud : Disjoint U W) (noCross : ∀ u∈U, ∀ w∈W, ¬G.Adj u w)
     (uq : ∀ u∈U, ¬G.Adj u q)
@@ -33278,7 +33296,7 @@ structure Layout (G : SimpleGraph V) (A B : Finset V) (p y : V) [Fintype V] [Dec
   center : ∀ u∈U, u=y ∨ G.Adj y u
   row : evenOthers G y=insert gate (A.filter (G.Adj p))
 omit [Nontrivial V] in
-theorem contact_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem contact_bound (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q}) (ya : y∈A) (yp : G.Adj y p) :
     (B.filter (G.Adj p)).card ≤ G.secondSmallestDegree := by
   apply (card_le_card ?_).trans (even_others_card (by simpa only [Nat.add_comm 1] using cap y))
@@ -33287,7 +33305,7 @@ theorem contact_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.second
   exact two_mem hc (fun eq => disjoint_left.mp sides.apart (eq ▸ ya) vb)
     (sides.no_cross y ya v vb) yp vp
 omit [Nontrivial V] in
-theorem closed_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem closed_bound (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q}) (yp : G.Adj y p)
     (bPorts : (B.filter (G.Adj p)).card ≤ G.secondSmallestDegree)
     (g : V) (cover : ∀ v∈B, v=g ∨ v=y ∨ G.Adj y v) :
@@ -33312,7 +33330,7 @@ theorem closed_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondS
   change K.card ≤ G.secondSmallestDegree at bPorts
   omega
 omit [Nontrivial V] in
-theorem build (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem build (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q})
     (connected : (G.induce (B:Set V)).Connected)
     (yb : y∈B) (yp : G.Adj y p)
@@ -33548,7 +33566,7 @@ theorem boundary (L : Layout G A B p y) (hc : G.Connected)
   · exact yq uq
   · exact qOut (two_mem hc nq yq yu uq)
 theorem high_gate (L : Layout G A B p y) (hc : G.Connected)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q})
     (highY : G.secondSmallestDegree ≤ G.degree y) :
     ∀ w∈L.W, G.secondSmallestDegree ≤ G.degree w → G.Adj L.gate w := by
@@ -33610,7 +33628,7 @@ private theorem few_low (U : Finset V) :
   obtain h|h := degree_pair (G:=G) x y ne
   · exact (mem_filter.mp hx).2 h
   · exact (mem_filter.mp hy).2 h
-private theorem high_contact (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+private theorem high_contact (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q}) (diff : p≠q)
     (smaller : ∀ T : Finset V, T.card<2 → (G.induce {v : V | v∉T}).Connected)
     (connected : (G.induce (B:Set V)).Connected)
@@ -33658,7 +33676,7 @@ private theorem common_of_gate (sides : Graph189CutSides.CutSides G A B {p,q})
   have h := card_le_card (show L.W⊆L.W.filter (G.Adj L.gate) from
     fun w hw => mem_filter.mpr ⟨hw,highGate w hw (highW w hw)⟩)
   omega
-theorem order_bound (hc : G.Connected) (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+theorem order_bound (hc : G.Connected) (cap : EvenBound G)
     (sides : Graph189CutSides.CutSides G A B {p,q}) (diff : p≠q)
     (smaller : ∀ T : Finset V, T.card<2 → (G.induce {v : V | v∉T}).Connected)
     (connected : (G.induce (B:Set V)).Connected)
@@ -33720,7 +33738,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189MissingPrivateMixed
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
-theorem sizes_above_moderate (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem sizes_above_moderate (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (minimum : 3 ≤ G.minDegree)
     (nBig : 3*G.secondSmallestDegree+2 < Fintype.card V) (sides : Graph189CutSides.CutSides G A B S)
     (sc : S.card ≤ G.vertexConnectivity) (pair : S={p,q}) (ne : p≠q)
@@ -33790,7 +33808,7 @@ theorem sizes_above_moderate (hc : G.Connected) (cap : (univ.image (distEven G))
     (by change 4 ≤ k; omega) lowerA bBig exactP allHigh minimal
   change Fintype.card V≤3*k+2 at short
   omega
-theorem traceable (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem traceable (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 9 ≤ G.secondSmallestDegree) (sides : Graph189CutSides.CutSides G A B S)
     (sc : S.card ≤ G.vertexConnectivity) (pair : S={p,q}) (ne : p≠q)
     (connectedB : (G.induce (B:Set V)).Connected)
@@ -33867,7 +33885,7 @@ private theorem sector_size (S X : Finset V) (sc : S.card=2) (hx : X.Nonempty)
 theorem connected_side {A B S : Finset V} (sides : CutSides G A B S)
     (size : S.card=2) (minimumCut : S.card=G.vertexConnectivity)
     (minimum : 3 ≤ G.minDegree) (large : 7 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (cap : EvenBoundRight G) :
     (G.induce (A : Set V)).Connected := by
   classical
   by_contra bad
@@ -33941,7 +33959,7 @@ theorem connected_side {A B S : Finset V} (sides : CutSides G A B S)
   omega
 theorem exists_connected_least_cut (conn : G.vertexConnectivity=2)
     (room : G.vertexConnectivity < Fintype.card V-1) (minimum : 3 ≤ G.minDegree)
-    (large : 7 ≤ G.secondSmallestDegree) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) :
+    (large : 7 ≤ G.secondSmallestDegree) (cap : EvenBoundRight G) :
     ∃ A B : Finset V, ∃ p q : V, p≠q ∧ CutSides G A B {p,q} ∧
       (G.induce (A:Set V)).Connected ∧ (G.induce (B:Set V)).Connected ∧
       2 ≤ A.card ∧ 2 ≤ B.card ∧
@@ -33968,7 +33986,7 @@ open SimpleGraph Finset Graph189DeepCommonPair
 namespace Graph189TwoConnectivity
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 private theorem mixed (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 11 ≤ G.secondSmallestDegree) {A B S : Finset V} {p q : V}
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
     (pair : S={p,q}) (ne : p≠q) (conB : (G.induce (B:Set V)).Connected)
@@ -33993,7 +34011,7 @@ private theorem mixed (hc : G.Connected)
     (pair.trans (Finset.pair_comm _ _)) ne.symm conB shallow (fun x xb h => free x xb h.symm)
     (fun x xa xp => by by_contra xq; exact pOnly ⟨x,xa,xp,xq⟩) chosen
 theorem of_eleven (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 11 ≤ G.secondSmallestDegree) (conn : G.vertexConnectivity=2) :
     ∃a b,∃r : G.Walk a b,r.IsHamiltonian := by
   classical
@@ -34030,7 +34048,7 @@ theorem of_eleven (hc : G.Connected)
   exact Graph189SmallPrivatePair.private_eleven hc cap (by omega) minimum (by omega) sides rfl ne sc
     (free a) (free b) conA conB
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 12 ≤ G.secondSmallestDegree) (conn : G.vertexConnectivity=2) :
     ∃a b,∃r : G.Walk a b,r.IsHamiltonian :=
   of_eleven hc cap (by omega) conn
@@ -34043,7 +34061,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189SmallMixedPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
-theorem nonadjacent_from_seven (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem nonadjacent_from_seven (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 7 ≤ G.secondSmallestDegree) (small : G.secondSmallestDegree≤10) (minimum : 3 ≤ G.minDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V) (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
@@ -34096,7 +34114,7 @@ theorem nonadjacent_from_seven (hc : G.Connected) (cap : (univ.image (distEven G
   · exact large_shallow hc cap (by omega) small minimum big sides pair ne sc nonadj free conA conB shallow wide common pOnly qOnly
   exact missingCase (pair.trans (Finset.pair_comm _ _)) ne.symm
     (fun x xa xp => by by_contra xq; exact pOnly ⟨x,xa,xp,xq⟩) (fun x xb h => free x xb h.symm)
-theorem nonadjacent_from_nine (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem nonadjacent_from_nine (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 9 ≤ G.secondSmallestDegree) (small : G.secondSmallestDegree≤10) (minimum : 3 ≤ G.minDegree)
     (big : 3*G.secondSmallestDegree+2 < Fintype.card V) (floor : 4*G.secondSmallestDegree ≤ Fintype.card V+5)
     (sides : Graph189CutSides.CutSides G A B S) (sc : S.card ≤ G.vertexConnectivity)
@@ -34109,7 +34127,7 @@ theorem nonadjacent_from_nine (hc : G.Connected) (cap : (univ.image (distEven G)
 end Graph189SmallMixedPair
 namespace Graph189TwoConnectivity
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem of_ten (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+theorem of_ten (hc : G.Connected) (cap : MaxEvenBound G)
     (large : 10 ≤ G.secondSmallestDegree) (conn : G.vertexConnectivity=2) :
     ∃a b,∃r : G.Walk a b,r.IsHamiltonian := by
   classical
@@ -34950,7 +34968,7 @@ private theorem circumference (long : LongCycles G) (S : Finset V) (z : V) (zs :
   obtain ⟨a,Q,cycle,inside,len⟩ := long S z zs q three (by omega) two deg
   exact ⟨a,Q,cycle,inside,(min_le_right _ _).trans len⟩
 theorem three_connected_of_long_cycles (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (lo : 7 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤21)
     (upper : Fintype.card V≤5*G.secondSmallestDegree-5) (minimum : 3 ≤ G.minDegree)
     (conn : 3 ≤ G.vertexConnectivity) (long : LongCycles G) : ∃a b,∃Q : G.Walk a b,Q.IsHamiltonian := by
@@ -35276,7 +35294,7 @@ private theorem sum_at_completion (w : V) (T : Finset V) {l : ℕ} (size : T.car
   have base := (G.minDegree_le_degree a).trans (degree_le_completeAt w a)
   have split := sum_erase_add T (fun v => (completeAt G w).degree v) ha
   omega
-theorem order (bad : ¬ ∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian)
+theorem order (bad : ¬ Traceable G)
     (cap : ∀v,G.distEven v ≤ G.secondSmallestDegree+1) (two : 2 ≤ G.vertexConnectivity)
     (wide : 2*G.vertexConnectivity+5 ≤ G.secondSmallestDegree)
     (room : G.vertexConnectivity < Fintype.card V-1)
@@ -35313,7 +35331,7 @@ open Finset SimpleGraph Graph189UniversalCycle
 namespace Graph189FourFiveFloor
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem order (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (bad : ¬∃ a b,∃p : G.Walk a b,p.IsHamiltonian)
     (sector : (G.vertexConnectivity=4 ∧ 13 ≤ G.secondSmallestDegree) ∨
       (G.vertexConnectivity=5 ∧ 15 ≤ G.secondSmallestDegree)) :
@@ -36065,7 +36083,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
   {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem wedge_order_graph189 (hc : G.Connected) {x y z : V} (hxy : G.Adj x y)
     (hxz : G.Adj x z) (hyz : y ≠ z)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree) :
+    (cap : EvenBound G) :
     let k := G.secondSmallestDegree
     ∃ t ε : ℕ, ε ≤ 1 ∧
       t + ε + (G.neighborFinset x ∪ (G.neighborFinset y ∪ G.neighborFinset z)).card ≤
@@ -36232,7 +36250,7 @@ def codegreeSum (G : SimpleGraph V) [DecidableRel G.Adj] (x i j y : V) : ℕ :=
 variable [Nontrivial V]
 theorem geodesic_admissible (hc : G.Connected) {x i j y : V}
     (hxi : G.Adj x i) (hij : G.Adj i j) (hjy : G.Adj j y) (hxy : G.dist x y = 3)
-    (hcap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (hcap : EvenBound G)
     (hhighx : G.secondSmallestDegree ≤ G.degree x)
     (hhighy : G.secondSmallestDegree ≤ G.degree y) :
     admissible (Fintype.card V) G.secondSmallestDegree (G.degree x) (codegreeSum G x i j y) := by
@@ -36293,7 +36311,7 @@ theorem geodesic_admissible (hc : G.Connected) {x i j y : V}
   unfold Graph189MatchedPack.score at packed
   nlinarith only [horderI,packed]
 theorem root_matched_width_all (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree) :
+    (hcap : MaxEvenBound G) :
     width (Fintype.card V) G.secondSmallestDegree G.maxDegree *
       (Fintype.card V - G.maxDegree - G.secondSmallestDegree - 2) ≤
         G.secondSmallestDegree * G.maxDegree ∧
@@ -36342,7 +36360,7 @@ theorem root_matched_width_all (hc : G.Connected)
     (Nat.mul_le_mul_left (width n k (G.degree x)-k) layer).trans second.1,
     (Nat.mul_le_mul_left (width n k (G.degree x)-k) layer).trans second.2⟩
 theorem root_matched_width_bounds (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree) :
+    (hcap : MaxEvenBound G) :
     width (Fintype.card V) G.secondSmallestDegree G.maxDegree *
       (Fintype.card V - G.maxDegree - G.secondSmallestDegree - 2) ≤
         G.secondSmallestDegree * G.maxDegree ∧
@@ -36386,7 +36404,7 @@ private theorem rooted_local_ore_distinct (hc : G.Connected) (z : V)
   have hne : u ≠ succ w := (hm _ hw).1.symm
   exact (not_lt_of_ge (ore huz (hs _ hw).2 hne (ht _ hw) (hs _ hw).1 (hm _ hw).2)) hbad
 private theorem of_score_bound (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (hcap : MaxEvenBound G)
     (bound : ℤ)
     (hscore : ∀ t ε : ℕ, t+ε ≤ G.maxDegree-G.secondSmallestDegree →
       Graph189MatchedPack.score G.secondSmallestDegree t + ε ≤ bound)
@@ -36431,7 +36449,7 @@ private theorem of_score_bound (hc : G.Connected)
   unfold Graph189MatchedPack.score at hs
   nlinarith only [hboundI,hbadI,horder,hs]
 theorem of_matched_order (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (hcap : MaxEvenBound G)
     (hsmall : 2*(G.maxDegree-G.secondSmallestDegree)+1 ≤ G.secondSmallestDegree)
     (horder : 3*(G.secondSmallestDegree : ℤ)+1+
       Graph189MatchedPack.score G.secondSmallestDegree (G.maxDegree-G.secondSmallestDegree) < Fintype.card V) :
@@ -36448,7 +36466,7 @@ private theorem score_le_linear {k e t ε : ℕ} (hk : 3 ≤ k) (hfit : t+ε ≤
   unfold Graph189MatchedPack.score
   nlinarith only [ht,he,hs]
 theorem of_linear_order (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (hcap : MaxEvenBound G)
     (hk : 3 ≤ G.secondSmallestDegree)
     (horder : 3*(G.secondSmallestDegree : ℤ)+1+((G.secondSmallestDegree : ℤ)-2)*
       ((G.maxDegree-G.secondSmallestDegree : ℕ) : ℤ) < Fintype.card V) :
@@ -36480,7 +36498,7 @@ def Fits (b k e : ℕ) : Prop :=
 instance (b k e : ℕ) : Decidable (Fits b k e) := by unfold Fits; infer_instance
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem necessary (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (bad : ¬∃ a b,∃p : G.Walk a b,p.IsHamiltonian)
     {b : ℕ} (floor : b ≤ Fintype.card V) (hk : 3 ≤ G.secondSmallestDegree) :
     Fits b G.secondSmallestDegree (G.maxDegree-G.secondSmallestDegree) := by
@@ -36514,7 +36532,7 @@ theorem necessary (hc : G.Connected)
       (by change 3*(k:ℤ)+1+Graph189MatchedPack.score k e<(n:ℤ); dsimp only [n]; omega)
     exact bad ⟨x,y,p,hp⟩
 theorem column (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     {b : ℕ} (floor : b ≤ Fintype.card V) :
     let k := G.secondSmallestDegree
     let d := G.maxDegree
@@ -36657,7 +36675,7 @@ open SimpleGraph Finset OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture18
 namespace Graph189PaidRootWidth
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem bound (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     {b w t m : ℕ} (order : b ≤ Fintype.card V) (W : w ≤ Graph189RootWidth.width b G.secondSmallestDegree G.maxDegree)
     (fit : m+t ≤ w+1) (spend : m ≤ G.maxDegree-G.secondSmallestDegree)
     (floor : 2*G.secondSmallestDegree+(G.secondSmallestDegree+1)*(t-1) < b) :
@@ -36841,7 +36859,7 @@ theorem degree_at_root (x : V) {k : ℕ}
   change N.card+3≤3*k
   omega
 theorem max_degree [Nontrivial V] (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 5*G.secondSmallestDegree+2 < Fintype.card V) :
     G.maxDegree+3≤3*G.secondSmallestDegree := by
   classical
@@ -36899,10 +36917,10 @@ private theorem no_width {k l n e w : ℤ}
   rcases sector with ⟨rfl,lo,hi⟩ | ⟨rfl,lo,hi⟩ <;>
     interval_cases k <;> norm_num at ehi cap wit <;> interval_cases e <;> omega
 theorem traceable_sector (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree) {l : ℕ}
+    (cap : MaxEvenBound G) {l : ℕ}
     (sector : (l=7 ∧ 15 ≤ G.secondSmallestDegree ∧ G.secondSmallestDegree≤18) ∨
       (l=6 ∧ 17 ≤ G.secondSmallestDegree ∧ G.secondSmallestDegree≤18))
-    (conn : l ≤ G.vertexConnectivity) : ∃ a b, ∃ q : G.Walk a b, q.IsHamiltonian := by
+    (conn : l ≤ G.vertexConnectivity) : Traceable G := by
   classical
   by_contra nontrace
   let k := G.secondSmallestDegree
@@ -37262,7 +37280,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 private theorem completion (w : V) {z : V} (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) {l d : ℕ}
+    (cap : EvenBoundRight G) {l d : ℕ}
     (min : ∀ v : {x : V | x ≠ w}, d ≤ G.degree v.val)
     (three : 3 ≤ l) (ratio : 3*l ≤ G.secondSmallestDegree+2)
     (low : 2*l+2 ≤ d) (gap : G.secondSmallestDegree+6≤2*d)
@@ -37294,9 +37312,9 @@ private theorem completion (w : V) {z : V} (C : (completeAt G w).Walk z z) (hc :
 theorem minimum_fixed (w : V) (minw : G.degree w=G.minDegree) {z : V}
     (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬Traceable G)
     (notH : ¬∃ a b, ∃ p : (G.induce {x : V | x ≠ w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {l : ℕ} (three : 3 ≤ l) (ratio : 3*l ≤ G.secondSmallestDegree+2)
     (low : 2*l+2 ≤ G.secondSmallestDegree) (gap : 6 ≤ G.secondSmallestDegree) :
     Graph189LinkedExterior.Linked ((completeAt G w).induce {t : V | t∉C.support}) l := by
@@ -37311,26 +37329,26 @@ theorem minimum_fixed (w : V) (minw : G.degree w=G.minDegree) {z : V}
 theorem minimum (w : V) (minw : G.degree w=G.minDegree) {z : V}
     (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬Traceable G)
     (notH : ¬∃ a b, ∃ p : (G.induce {x : V | x ≠ w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {s : ℕ} (hs : 5 ≤ s) (hk : 26 ≤ G.secondSmallestDegree) (ratio : 3*s < G.secondSmallestDegree) :
     Graph189LinkedExterior.Linked ((completeAt G w).induce {t : V | t∉C.support}) s := by
   exact minimum_fixed w minw C hc maximal notTrace notH cap (by omega) (by omega) (by omega) (by omega)
 theorem minimum_lift (w : V) (minw : G.degree w=G.minDegree) {z : V}
     (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬Traceable G)
     (notH : ¬∃ a b, ∃ p : (G.induce {x : V | x ≠ w}).Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     {s : ℕ} (hs : 5 ≤ s) (hk : 26 ≤ G.secondSmallestDegree) (ratio : 3*s < G.secondSmallestDegree) :
     Graph189LinkedExterior.Linked ((completeAt G w).induce {t : V | t∉C.support}) (s+1) := by
   exact minimum_fixed w minw C hc maximal notTrace notH cap (by omega) (by omega) (by omega) (by omega)
 theorem critical (w : V) {z : V}
     (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬Traceable G)
+    (cap : EvenBoundRight G)
     {s : ℕ} (hs : 5 ≤ s) (hk : 26 ≤ G.secondSmallestDegree) (ratio : 3*s < G.secondSmallestDegree)
     (enough : G.secondSmallestDegree+2*s+2≤2*G.minDegree) :
     Graph189LinkedExterior.Linked ((completeAt G w).induce {t : V | t∉C.support}) (s+1) := by
@@ -37370,9 +37388,9 @@ theorem order (K : SimpleGraph V) [DecidableRel K.Adj] (r : V) {l d : ℕ}
     (show d-l+2 ≤ K.minDegree-l+2 by omega)
   omega
 theorem minimum (w : V) (minw : G.degree w=G.minDegree)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
+    (notTrace : ¬Traceable G)
     (notH : ¬∃ a b, ∃ p : (G.induce {x : V | x≠w}).Walk a b,p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree)
     {l : ℕ} (which : l=G.vertexConnectivity ∨ l=G.vertexConnectivity+1)
@@ -37386,8 +37404,8 @@ theorem minimum (w : V) (minw : G.degree w=G.minDegree)
     exact Graph189CompletionLinked.minimum w minw C hc longest notTrace notH cap hs hk ratio
   · subst l
     exact Graph189CompletionLinked.minimum_lift w minw C hc longest notTrace notH cap hs hk ratio
-theorem critical (notTrace : ¬∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+theorem critical (notTrace : ¬Traceable G)
+    (cap : EvenBoundRight G)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree)
     (room : G.vertexConnectivity < Fintype.card V-1)
@@ -37414,11 +37432,11 @@ private theorem signed_order {l f n : ℕ} (lf : l ≤ f)
   rw [Nat.cast_sub lf] at cast
   omega
 theorem traceable_or_minimum_deletion (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree)
     :
-    (∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian) ∨
+    (Traceable G) ∨
     ∃ z : V, G.degree z=G.minDegree ∧
       ∃ a b, ∃ p : (G.induce {v : V | v≠z}).Walk a b, p.IsHamiltonian := by
   classical
@@ -37447,7 +37465,7 @@ theorem traceable_or_minimum_deletion (hc : G.Connected)
     have h := (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
     change _≤1+k at h
     omega
-  by_cases trace : ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian
+  by_cases trace : Traceable G
   · exact Or.inl trace
   by_cases H : ∃ a b, ∃ p : (G.induce {v : V | v≠w}).Walk a b, p.IsHamiltonian
   · exact Or.inr ⟨w,minw,H⟩
@@ -37504,11 +37522,11 @@ namespace Graph189Structural
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (hs : 5 ≤ G.vertexConnectivity) (hk : 26 ≤ G.secondSmallestDegree)
     (ratio : 3*G.vertexConnectivity < G.secondSmallestDegree)
     :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   rcases Graph189NearViaLinked.traceable_or_minimum_deletion hc cap hs hk ratio with done|near
   · exact done
   · obtain ⟨z,least,x,y,q,hq⟩ := near
@@ -37529,9 +37547,9 @@ open SimpleGraph Finset Graph189ExteriorDegreeCycle Graph189UniversalCycle
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (hk : 19 ≤ G.secondSmallestDegree) (high : G.secondSmallestDegree≤3*G.vertexConnectivity) :
-    ∃ a b : V, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra fail
   let k := G.secondSmallestDegree
@@ -37581,9 +37599,9 @@ open SimpleGraph Finset
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (high : 26 ≤ G.secondSmallestDegree) (connected : 5 ≤ G.vertexConnectivity) :
-    ∃ a b : V, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   rcases lt_or_ge (3*G.vertexConnectivity) G.secondSmallestDegree with low|large
   · exact Graph189Structural.traceable hc cap connected high low
   · exact Graph189ThirdConnectivity.traceable hc cap (by omega) large
@@ -37603,7 +37621,7 @@ private theorem low_width {n e w : ℤ} (lower : 139 ≤ n) (ep : 0 ≤ e) (em :
   have wit : 2*(139-50)+25*e≤26*w := by omega
   interval_cases e <;> omega
 theorem traceable_low (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (k25 : G.secondSmallestDegree=25) (five : G.vertexConnectivity=5)
     (S : Finset V) (size : S.card=G.vertexConnectivity)
     (cut : ¬(G.induce {u : V | u∉S}).Connected)
@@ -37649,7 +37667,7 @@ theorem traceable_low (hc : G.Connected)
   · norm_num at wide ⊢; exact wide
   · norm_num at budget ⊢; exact budget
 theorem traceable_ge25 (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 25 ≤ G.secondSmallestDegree) (conn : 5 ≤ G.vertexConnectivity) :
     ∃a b, ∃p : G.Walk a b,p.IsHamiltonian := by
   by_cases big : 26 ≤ G.secondSmallestDegree
@@ -37691,7 +37709,7 @@ private theorem no_width {k n e w : ℤ} (left : 18 ≤ k) (right : k≤24)
   have emax : e≤45 := by omega
   interval_cases k <;> norm_num at em reduced witness base <;> interval_cases e <;> omega
 private theorem lower_five (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (five : G.vertexConnectivity=5) (range : 18 ≤ G.secondSmallestDegree)
     (bad : ¬∃ x y, ∃p : G.Walk x y,p.IsHamiltonian) :
     7*G.secondSmallestDegree ≤ Fintype.card V+30 := by
@@ -37751,7 +37769,7 @@ private theorem lower_five (hc : G.Connected)
       _ = _ := by ring
   omega
 theorem traceable_ge18 (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (range : 18 ≤ G.secondSmallestDegree) (conn : 5 ≤ G.vertexConnectivity) :
     ∃a b, ∃p : G.Walk a b,p.IsHamiltonian := by
   by_cases big : 25 ≤ G.secondSmallestDegree
@@ -37796,7 +37814,7 @@ private theorem checked :
     ([14,15,16,17].all fun k => clearAt (base6 k) k)=true := by decide
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 private theorem exclude (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (bad : ¬∃ a b,∃p : G.Walk a b,p.IsHamiltonian)
     {b : ℕ} (ord : b ≤ Fintype.card V) (hk : 3 ≤ G.secondSmallestDegree)
     (table : clearAt b G.secondSmallestDegree=true) : False := by
@@ -37844,7 +37862,7 @@ private theorem exclude (hc : G.Connected)
   change (!test b k e)=true at no
   simp [testYes] at no
 theorem four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (conn : G.vertexConnectivity=4) (lo : 15 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤30) :
     ∃a b,∃p : G.Walk a b,p.IsHamiltonian := by
   by_contra bad
@@ -37858,7 +37876,7 @@ theorem four (hc : G.Connected)
   change k≤30 at hi
   simp; omega
 theorem five (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (conn : 5 ≤ G.vertexConnectivity) (lo : 15 ≤ G.secondSmallestDegree) :
     ∃a b,∃p : G.Walk a b,p.IsHamiltonian := by
   by_cases high : 18 ≤ G.secondSmallestDegree
@@ -37900,7 +37918,7 @@ private theorem table : (List.range 15).all (fun j =>
     (List.range (2*k+1)).all (fun e => !possible k e))=true := by decide
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (lo : 7 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤21)
     (floor : 5*G.secondSmallestDegree-4 ≤ Fintype.card V) :
     ∃a b,∃p : G.Walk a b,p.IsHamiltonian := by
@@ -38369,7 +38387,7 @@ theorem traceable_of_equality_census [Nontrivial V]
     (cycle : Cy (completeAt G w) c f) (data : Layout (completeAt G w) c k d f H s)
     (offDegree : ∀ v : V, v≠w → d ≤ G.degree v) (kd : k ≤ d)
     (room : d+2 ≤ Fintype.card V) (census : c+H.card=Fintype.card V) :
-    ∃ x y, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let K := completeAt G w
   let A := (range k).image (fun i => f (s i))
@@ -38480,7 +38498,7 @@ theorem traceable_of_linked_equality (w : V) {k d : ℕ} (two : 2 ≤ k) (kd : k
     {a : V} (C : (completeAt G w).Walk a a) (hC : C.IsCycle)
     (longest : ∀ b (Q : (completeAt G w).Walk b b), Q.IsCycle → Q.length ≤ C.length)
     (linked : Graph189LinkedExterior.Linked ((completeAt G w).induce (offWalk C)) k) :
-    ∃ x y, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨H,s,data⟩ := equality_layout_of_linked (by omega) kd min order
     (fun S small => Graph189CutSides.connected_after_smaller_deletion S (small.trans_le conn))
@@ -38509,7 +38527,7 @@ open OMA.BondyK OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189ThreeStrictFloor
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem strict (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (bad : ¬∃a b,∃p : G.Walk a b,p.IsHamiltonian)
     (three : G.vertexConnectivity=3) (large : 15 ≤ G.secondSmallestDegree)
     (old : 5*G.secondSmallestDegree ≤ Fintype.card V+11) : 5*G.secondSmallestDegree ≤ Fintype.card V+10 := by
@@ -38741,7 +38759,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {A B S : Finset V} [Nontrivial V] [DecidableRel G.Adj]
 theorem high_product (sides : Graph189CutSides.CutSides G A B S) (hc : G.Connected)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {u : V | u ∉ T}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree) :
+    (cap : EvenBound G) :
     (A.filter (fun x => G.secondSmallestDegree ≤ G.degree x)).card *
       (B.filter (fun x => G.secondSmallestDegree ≤ G.degree x)).card +
         (A.filter (fun x => G.secondSmallestDegree ≤ G.degree x)).card * S.card ≤
@@ -38848,7 +38866,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 variable {A B S : Finset V}
 theorem quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card=G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (region : Certified G.secondSmallestDegree (Fintype.card V))
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card) :
@@ -38911,7 +38929,7 @@ private theorem private_distance (hc : G.Connected) (sides : Graph189CutSides.Cu
   omega
 variable [Fintype V] [DecidableEq V] [Nontrivial V] [DecidableRel G.Adj]
 theorem quota (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (privatePorts : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
       (Graph189PortLabels.support G S a).card ≤ 1)
@@ -39126,7 +39144,7 @@ private theorem dense_depth (hc : G.Connected) (cut : Graph189CutSides.CutSides 
 theorem dense_private_quota (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
     (three : S.card=3) (small : A.card<2*G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i∈S, ∃ a∈A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (privatePorts : ∀ a∈A, G.secondSmallestDegree ≤ G.degree a →
       (Graph189PortLabels.support G S a).card≤1) :
@@ -39176,7 +39194,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (sm : S.card=G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (lo : 33 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤36)
     (floor : 5*G.secondSmallestDegree ≤ Fintype.card V+11)
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
@@ -39259,7 +39277,7 @@ private theorem private_distance (hc : G.Connected) (sides : Graph189CutSides.Cu
 variable [Fintype V] [DecidableEq V] [Nontrivial V] [DecidableRel G.Adj]
 theorem strict_quota (hc : G.Connected) (sides : Graph189CutSides.CutSides G A B S)
     (C : Finset V) (csub : C ⊆ S) (remain : (S \ C).Nonempty)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (contacts : ∀ i ∈ S \ C, ∃ a ∈ A, G.secondSmallestDegree ≤ G.degree a ∧ G.Adj a i)
     (common : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a → ∀ i ∈ C, G.Adj a i)
     (privatePorts : ∀ a ∈ A, G.secondSmallestDegree ≤ G.degree a →
@@ -39557,7 +39575,7 @@ def HighOrder (k n : ℕ) : Prop :=
   5*k ≤ n+2 ∨ (38 ≤ k ∧ 5*k ≤ n+11) ∨ (67 ≤ k ∧ 5*k ≤ n+21)
 theorem quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card = G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (degree : 26 ≤ G.secondSmallestDegree) (region : HighOrder G.secondSmallestDegree (Fintype.card V))
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card) :
@@ -39603,7 +39621,7 @@ def Supported (k n : ℕ) : Prop :=
   (26 ≤ k ∧ HighOrder k n) ∨ Graph189ThreeCutThresholds.Certified k n
 private theorem supported_quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card = G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (region : Supported G.secondSmallestDegree (Fintype.card V))
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card) :
@@ -39623,7 +39641,7 @@ private theorem covered_room {k n : ℕ} (region : Covered k n) : 4*k+4 < n := b
   · omega
 private theorem covered_quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card = G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (region : Covered G.secondSmallestDegree (Fintype.card V))
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card) :
@@ -39662,7 +39680,7 @@ private theorem covered_port_quotas (hc : G.Connected) (cut : Graph189CutSides.C
 theorem ports_of_quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card = G.vertexConnectivity) (three : S.card=3)
     (deletion : ∀ z : V, (G.induce {v : V | v≠z}).Connected)
-    (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (roomOrder : 4*G.secondSmallestDegree+4 < Fintype.card V)
     (data : PortQuotas G A B S) :
     (∃ i∈S, ∀ a∈A, G.secondSmallestDegree ≤ G.degree a → G.Adj a i) ∧
@@ -39762,7 +39780,7 @@ namespace Graph189ThreeCut
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem excludes_from_quotas (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (three : G.vertexConnectivity=3) (roomOrder : 4*G.secondSmallestDegree+4 < Fintype.card V)
     (rows : ∀ {A B S : Finset V}, Graph189CutSides.CutSides G A B S → S.card=G.vertexConnectivity →
       (A.filter (fun a => G.secondSmallestDegree ≤ G.degree a)).card≤
@@ -39800,17 +39818,17 @@ theorem excludes_from_quotas (hc : G.Connected)
     (by omega) many aa ah whole hi all
   exact Graph189FourCut.private_recut hc cut minimum point (by omega) hb bh support enough uniform
 theorem excludes_covered (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (three : G.vertexConnectivity=3) (region : Covered G.secondSmallestDegree (Fintype.card V)) : False :=
   excludes_from_quotas hc cap three (covered_room region) (fun cut minimum orient =>
     covered_port_quotas hc cut minimum (minimum.trans three)
       (fun v => (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap) region orient)
 theorem excludes_supported (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (three : G.vertexConnectivity=3) (region : Supported G.secondSmallestDegree (Fintype.card V)) : False :=
   excludes_covered hc cap three (Or.inl region)
 theorem excludes_high (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (three : G.vertexConnectivity=3) (degree : 26 ≤ G.secondSmallestDegree)
     (region : HighOrder G.secondSmallestDegree (Fintype.card V)) : False :=
   excludes_supported hc cap three (Or.inl ⟨degree,region⟩)
@@ -39824,7 +39842,7 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 private theorem completion (w : V) {z : V} (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) {l d : ℕ}
+    (cap : EvenBoundRight G) {l d : ℕ}
     (min : ∀ v : {x : V | x ≠ w}, d ≤ G.degree v.val)
     (three : 3 ≤ l) (ratio : 3*l ≤ G.secondSmallestDegree+2)
     (low : 2*l+2 ≤ d) (gap : G.secondSmallestDegree+6≤2*d)
@@ -39856,8 +39874,8 @@ private theorem completion (w : V) {z : V} (C : (completeAt G w).Walk z z) (hc :
 theorem critical_fixed (w : V) {z : V}
     (C : (completeAt G w).Walk z z) (hc : C.IsCycle)
     (maximal : ∀ v (R : (completeAt G w).Walk v v), R.IsCycle → R.length ≤ C.length)
-    (notTrace : ¬∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (notTrace : ¬Traceable G)
+    (cap : EvenBoundRight G)
     {l : ℕ} (three : 3 ≤ l) (ratio : 3*l ≤ G.secondSmallestDegree+2)
     (room : 2*l+2 ≤ G.minDegree)
     (gap : G.secondSmallestDegree+6≤2*G.minDegree) (k5 : 5 ≤ G.secondSmallestDegree) :
@@ -39884,9 +39902,9 @@ theorem minimum_deletion (hc : G.Connected) (z : V) (least : G.degree z=G.minDeg
     (small : 3 ≤ G.vertexConnectivity) (big : G.vertexConnectivity≤4)
     (degree : 20 ≤ G.secondSmallestDegree)
     (threshold : G.vertexConnectivity=3 ∨ 30 ≤ G.secondSmallestDegree)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (room : G.vertexConnectivity < Fintype.card V-1)
-    (nontrace : ¬∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian)
+    (nontrace : ¬Traceable G)
     (absent : ¬∃ a b, ∃ p : (G.induce {v : V | v≠z}).Walk a b,p.IsHamiltonian) :
     (G.vertexConnectivity+2)*(G.secondSmallestDegree-(G.vertexConnectivity+1)+2)-1 ≤ Fintype.card V := by
   classical
@@ -39954,9 +39972,9 @@ namespace Graph189ThreeConnectivity
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (connected : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : 38 ≤ G.secondSmallestDegree) (three : G.vertexConnectivity=3) :
-    ∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨z,hz⟩ := G.exists_minimal_degree_vertex
   have least : G.degree z=G.minDegree := hz.symm
@@ -39980,9 +39998,9 @@ theorem traceable (connected : G.Connected)
     exact Graph189ThreeCut.excludes_high connected cap three (by omega)
       (Or.inr (Or.inl ⟨degree,by omega⟩))
 theorem traceable_ge37 (connected : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : 37 ≤ G.secondSmallestDegree) (three : G.vertexConnectivity=3) :
-    ∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_cases big : 38 ≤ G.secondSmallestDegree
   · exact traceable connected cap big three
@@ -40011,9 +40029,9 @@ theorem traceable_ge37 (connected : G.Connected)
     apply Exists.intro (⟨37,174,47⟩ : Graph189ThreeCutThresholds.Window)
     exact ⟨by decide,eq.symm,by change 174 ≤ Fintype.card V; omega⟩
 theorem traceable_ge33 (connected : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : 33 ≤ G.secondSmallestDegree) (three : G.vertexConnectivity=3) :
-    ∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_cases prev : 37 ≤ G.secondSmallestDegree
   · exact traceable_ge37 connected cap prev three
@@ -40234,7 +40252,7 @@ private theorem count (hc : G.Connected) (X Y S : Finset V)
 theorem with_columns (hc : G.Connected) {A B S X Y : Finset V}
     (sides : Graph189CutSides.CutSides G A B S) (lX : X⊆A) (rY : Y⊆B)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (highX : ∀ x∈X, G.secondSmallestDegree ≤ G.degree x)
     (highY : ∀ y∈Y, G.secondSmallestDegree ≤ G.degree y) :
     X.card*Y.card+X.card*S.card ≤ X.card*G.secondSmallestDegree+
@@ -40269,7 +40287,7 @@ namespace Graph189ThreeColumns
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S X Y : Finset V}
 theorem nonport_second (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (xs : X⊆A) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (many : G.secondSmallestDegree < X.card) {b : V} (hb : b∈B)
     (bh : G.secondSmallestDegree ≤ G.degree b) (np : ∀ i∈S,¬G.Adj i b) :
@@ -40289,7 +40307,7 @@ theorem nonport_second (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B
     (show G.distEven b ≤ G.secondSmallestDegree+1 by have h := cap b; omega))
   omega
 theorem concentration_general (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
-    (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b)
     (many : G.secondSmallestDegree < X.card) {v : ℕ}
@@ -40364,7 +40382,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S X Y : Finset V}
 theorem alternatives_general (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b) (many : G.secondSmallestDegree < X.card)
     {u v : ℕ} (rank : u ≤ v)
@@ -40426,7 +40444,7 @@ theorem alternatives_general (hc : G.Connected) (cut : Graph189CutSides.CutSides
     omega
 theorem alternatives (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b) (many : G.secondSmallestDegree < X.card)
     (three : S.card=3) {u v : ℕ} (rank : u ≤ v)
@@ -40613,7 +40631,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S X Y : Finset V}
 theorem population (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b) (many : G.secondSmallestDegree < X.card)
     {i : V} (hi : i∈S) (sat : G.secondSmallestDegree≤(Y.filter (G.Adj i)).card) :
@@ -40760,7 +40778,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S X Y : Finset V}
 theorem first_column (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (three : S.card=3) (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (three : S.card=3) (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b) {i : V} (hi : i∈S) :
     (X.filter (G.Adj i)).card ≤ level G.secondSmallestDegree X.card Y.card := by
@@ -40794,7 +40812,7 @@ theorem first_column (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S
         (fun v hv => (mem_filter.mp hv).2.symm) bb bi cp
 theorem population_data (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card=G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (orient : (A.filter (fun a => G.secondSmallestDegree ≤ G.degree a)).card≤
       (B.filter (fun b => G.secondSmallestDegree ≤ G.degree b)).card) :
     let k := G.secondSmallestDegree
@@ -40827,7 +40845,7 @@ theorem population_data (hc : G.Connected) (cut : Graph189CutSides.CutSides G A 
       (level_order (k:=k) orient) sa sb⟩
 theorem quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card=G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (lo : 25 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤36)
     (order : 5*G.secondSmallestDegree ≤ Fintype.card V+11)
     (orient : (A.filter (fun a => G.secondSmallestDegree ≤ G.degree a)).card≤
@@ -40875,7 +40893,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S X Y : Finset V}
 theorem excludes_boundary {g : ℕ} (sizes : g=20 ∨ g=22) (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (three : S.card=3) (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (three : S.card=3) (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b)
     (degree : G.secondSmallestDegree=(g+2)) (xsize : X.card=(3*g/2)) (ysize : Y.card=(3*(g+2))) : False := by
@@ -41005,7 +41023,7 @@ theorem excludes_boundary {g : ℕ} (sizes : g=20 ∨ g=22) (hc : G.Connected) (
     · exact Or.inr h
 theorem excludes_population (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (three : S.card=3) (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (three : S.card=3) (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b)
     (k24 : G.secondSmallestDegree=24) (x33 : X.card=33) (y72 : Y.card=72) : False :=
@@ -41053,7 +41071,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card=G.vertexConnectivity) (three : S.card=3)
-    (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (lo : 24 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤36)
     (order : 5*G.secondSmallestDegree ≤ Fintype.card V+11)
     (orient : (A.filter (fun a => G.secondSmallestDegree ≤ G.degree a)).card≤
@@ -41094,9 +41112,9 @@ open SimpleGraph Finset OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture18
 namespace Graph189ThreeConnectivity
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_ge24 (connected : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : 24 ≤ G.secondSmallestDegree) (three : G.vertexConnectivity=3) :
-    ∃ a b, ∃ p : G.Walk a b,p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_cases prev : 33 ≤ G.secondSmallestDegree
   · exact Graph189ThreeConnectivity.traceable_ge33 connected cap prev three
@@ -41193,7 +41211,7 @@ private theorem quotas {k x y : ℕ} (lo : 9 ≤ k) (hi : k≤23) (xy : x ≤ y)
   exact hy base charge
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (conn : G.vertexConnectivity=3) (lo : 9 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤23)
     (order : cutoff G.secondSmallestDegree ≤ Fintype.card V) : ∃a b,∃p : G.Walk a b,p.IsHamiltonian := by
   classical
@@ -41254,7 +41272,7 @@ open SimpleGraph Finset OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture18
 namespace Graph189ThreeConnectivity
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_ge22 (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (lo : 22 ≤ G.secondSmallestDegree) (three : G.vertexConnectivity=3) :
     ∃a b,∃p : G.Walk a b,p.IsHamiltonian := by
   by_cases high : 24 ≤ G.secondSmallestDegree
@@ -41404,8 +41422,8 @@ private theorem narrow {k n e w : ℤ} (lo : 31 ≤ k) (hi : k≤32) (floor : 6*
   clear width budget floor b n
   interval_cases k <;> norm_num at em reduced witness ⊢ <;> interval_cases e <;> omega
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem max_degree (hc : G.Connected) (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
-    (bad : ¬∃ a b,∃ p : G.Walk a b,p.IsHamiltonian) (lo : 31 ≤ G.secondSmallestDegree)
+theorem max_degree (hc : G.Connected) (cap : MaxEvenBound G)
+    (bad : ¬Traceable G) (lo : 31 ≤ G.secondSmallestDegree)
     (hi : G.secondSmallestDegree≤32) (floor : 6*G.secondSmallestDegree ≤ Fintype.card V+19) :
     G.maxDegree ≤ maxDeg G.secondSmallestDegree := by
   obtain ⟨ep,_,_,width,budget⟩ := Graph189ActualScalarWidth.bounds hc cap bad (by omega)
@@ -41426,7 +41444,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S X Y : Finset V}
 theorem first_column (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (smaller : ∀ T : Finset V, T.card < S.card → (G.induce {v : V | v∉T}).Connected)
-    (four : S.card=4) (cap : ∀ v,G.distEven v≤1+G.secondSmallestDegree)
+    (four : S.card=4) (cap : EvenBound G)
     (xs : X⊆A) (ys : Y⊆B) (xh : ∀ a∈X,G.secondSmallestDegree ≤ G.degree a)
     (yh : ∀ b∈Y,G.secondSmallestDegree ≤ G.degree b) {i : V} (hi : i∈S) :
     (X.filter (G.Adj i)).card ≤ level G.secondSmallestDegree X.card Y.card := by
@@ -41460,7 +41478,7 @@ theorem first_column (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S
         (fun v hv => (mem_filter.mp hv).2.symm) bb bi cp
 theorem population_data (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card=G.vertexConnectivity) (four : S.card=4)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (orient : (A.filter (fun a => G.secondSmallestDegree ≤ G.degree a)).card≤
       (B.filter (fun b => G.secondSmallestDegree ≤ G.degree b)).card) :
     let k := G.secondSmallestDegree
@@ -41494,7 +41512,7 @@ theorem population_data (hc : G.Connected) (cut : Graph189CutSides.CutSides G A 
   simpa [four,Charge,k] using h
 theorem quotas (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (minimum : S.card=G.vertexConnectivity) (four : S.card=4)
-    (cap : ∀ v, G.distEven v≤1+G.secondSmallestDegree)
+    (cap : EvenBound G)
     (lo : 33 ≤ G.secondSmallestDegree) (hi : G.secondSmallestDegree≤35)
     (order : 6*G.secondSmallestDegree ≤ Fintype.card V+19)
     (orient : (A.filter (fun a => G.secondSmallestDegree ≤ G.degree a)).card≤
@@ -41705,7 +41723,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
 theorem two_common_extended (hc : G.Connected) (cut : Graph189CutSides.CutSides G A B S)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (minimum : S.card = G.vertexConnectivity) (four : S.card = 4)
-    (cap : ∀ v, G.distEven v ≤ 1 + G.secondSmallestDegree)
+    (cap : EvenBound G)
     (orient : (A.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card ≤
       (B.filter (fun v => G.secondSmallestDegree ≤ G.degree v)).card)
     (region : ExtendedRange G.secondSmallestDegree (Fintype.card V) G.maxDegree) :
@@ -41824,7 +41842,7 @@ section
 open Finset SimpleGraph
 namespace Graph189FourCut
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-theorem exclude_extended (hc : G.Connected) (cap : ∀ v, G.distEven v ≤ 1+G.secondSmallestDegree)
+theorem exclude_extended (hc : G.Connected) (cap : EvenBound G)
     (deletion : ∀ z : V, (G.induce {v : V | v ≠ z}).Connected)
     (four : G.vertexConnectivity=4)
     (region : ExtendedRange G.secondSmallestDegree (Fintype.card V) G.maxDegree) : False := by
@@ -41921,9 +41939,9 @@ namespace Graph189FourCut
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_31 (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (four : G.vertexConnectivity=4) (large : 31 ≤ G.secondSmallestDegree) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨z,hz⟩ := G.exists_minimal_degree_vertex
   have least : G.degree z=G.minDegree := hz.symm
@@ -41965,7 +41983,7 @@ open Finset SimpleGraph
 namespace Graph189AllHighOrders
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (large : 22 ≤ G.secondSmallestDegree) :
     ∃a b,∃r : G.Walk a b,r.IsHamiltonian := by
   classical
@@ -41997,7 +42015,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 omit [Nontrivial V] in
 theorem hamiltonian_of_chain (L : List V) (hn : L ≠ []) (hc : L.IsChain G.Adj)
     (hd : L.Nodup) (hlen : L.length = Fintype.card V) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   let p := Walk.ofSupport L hn hc
   have hs : p.support = L := Walk.support_ofSupport hn hc
   refine ⟨_,_,p,Walk.isHamiltonian_iff_isPath_and_length_eq.mpr ⟨Walk.IsPath.mk' ?_,?_⟩⟩
@@ -42174,7 +42192,7 @@ theorem layer_bounds (h : G.Connected) (hd : G.diam ≤ 3)
   change W.card + R.card + 3 = Fintype.card V ∧ R.card ≤ 2
   exact ⟨by omega,hR⟩
 theorem distance_two_cap [Nontrivial V]
-    (hσ : (Finset.univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (hσ : MaxEvenBound G)
     (hs : G.secondSmallestDegree = 2) :
     ∀ x, (Finset.univ.filter (fun v => G.dist x v = 2)).card ≤ 2 := by
   intro x
@@ -42213,7 +42231,7 @@ theorem traceable_of_degree_two_of_cap (h : G.Connected) (hd : G.diam ≤ 3)
     (hmin : ∀ x, 2 ≤ G.degree x) (hlarge : 6 ≤ Fintype.card V)
     (hcap : ∀ x, (Finset.univ.filter (fun v => G.dist x v = 2)).card ≤ 2)
     (z : V) (hz : G.degree z = 2) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have := h.nonempty
   let W := Finset.univ.filter (fun v => G.dist z v = 2)
@@ -42262,7 +42280,7 @@ theorem traceable_of_degree_two_of_cap (h : G.Connected) (hd : G.diam ≤ 3)
     exact ⟨x,Finset.ne_of_mem_erase hx,(G.mem_neighborFinset v x).mp (Finset.mem_of_mem_erase hx)⟩
   have build (L : List V) (hlen : L.length = Fintype.card V)
       (hc : L.IsChain G.Adj) (hcover : ∀ x, x ∈ L) :
-      ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+      Traceable G := by
     have hne : L ≠ [] := List.ne_nil_of_mem (hcover z)
     have huniv : L.toFinset = Finset.univ := by ext x; simp [hcover]
     have hL : (L : Multiset V).Nodup := Multiset.toFinset_card_eq_card_iff_nodup.mp (by
@@ -42272,7 +42290,7 @@ theorem traceable_of_degree_two_of_cap (h : G.Connected) (hd : G.diam ≤ 3)
   have attach (w : V) (hw : w ∈ W) (T : List V) (hh : T.head? = some w)
       (hc : T.IsChain G.Adj) (hl : T.length = W.card + R.card)
       (hcov : ∀ x, x ∈ W ∨ x ∈ R → x ∈ T) :
-      ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+      Traceable G := by
     obtain ⟨a,ha,haw⟩ := reachA w hw
     obtain ⟨b,hb,_,heA⟩ := other_of_card_two ha hA
     have hca : (a :: T).IsChain G.Adj := hc.cons (by simpa [hh] using haw)
@@ -42406,8 +42424,8 @@ theorem traceable_of_degree_two_of_cap (h : G.Connected) (hd : G.diam ≤ 3)
 theorem traceable_min_two_sigma_two [Nontrivial V] (h : G.Connected) (hd : G.diam ≤ 3)
     (hsmall : G.minDegree = 2) (hsecond : G.secondSmallestDegree = 2)
     (hgap : G.minDegree + G.secondSmallestDegree + 1 < Fintype.card V)
-    (hσ : (Finset.univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    (hσ : MaxEvenBound G) :
+    Traceable G := by
   obtain ⟨z,hz⟩ := G.exists_minimal_degree_vertex
   exact traceable_of_degree_two_of_cap h hd
     (fun x => hsmall ▸ G.minDegree_le_degree x) (by omega) (distance_two_cap hσ hsecond)
@@ -42421,7 +42439,7 @@ open Finset SimpleGraph
 open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 theorem two_in_layer (hc : G.Connected)
-    (uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected)
+    (uncut : ConnectedAfterDeletion G)
     {x y : V} {l : ℕ} (pos : 0 < l) (far : l < G.dist x y) :
     2 ≤ (univ.filter (fun v => G.dist x v = l)).card := by
   classical
@@ -42457,7 +42475,7 @@ theorem two_in_layer (hc : G.Connected)
   have hZ : z ∈ L := mem_filter.mpr ⟨mem_univ _,hz⟩
   exact d.snd.property (card_le_one.mp lone _ hL _ hZ)
 theorem diam_le_three (hc : G.Connected)
-    (uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected)
+    (uncut : ConnectedAfterDeletion G)
     (cap : ∀ v, G.distEven v ≤ 3) : G.diam ≤ 3 := by
   classical
   let : Nonempty V := hc.nonempty
@@ -42491,11 +42509,11 @@ theorem diam_le_three (hc : G.Connected)
   omega
 variable [Nontrivial V] [DecidableRel G.Adj]
 theorem low_degree_residual (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
-    (uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected)
+    (hcap : MaxEvenBound G)
+    (uncut : ConnectedAfterDeletion G)
     (hlarge : 2*G.secondSmallestDegree+3 ≤ Fintype.card V)
     (hk : G.secondSmallestDegree ≤ 2) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   let ds := G.degreeSequence
   have len : 1 < ds.length := by simpa [ds,degreeSequence] using Fintype.one_lt_card (α := V)
@@ -42533,14 +42551,14 @@ namespace Graph189LowDegreeResidual
 open Finset SimpleGraph
 theorem traceable_low_degree {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hc : G.Connected)
-    (hcap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
-    (hk : G.secondSmallestDegree ≤ 2) : ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    (hcap : MaxEvenBound G)
+    (hk : G.secondSmallestDegree ≤ 2) : Traceable G := by
   classical
   have cap (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans hcap
   by_cases small : Fintype.card V ≤ 2*G.secondSmallestDegree + 2
   · exact OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2.theorem_C hc cap small
-  by_cases uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected
+  by_cases uncut : ConnectedAfterDeletion G
   · exact low_degree_residual hc hcap uncut (by omega) hk
   · push Not at uncut
     exact Graph189CutH1.cut_vertex_case G hc cap (by omega) uncut
@@ -42739,11 +42757,11 @@ open SimpleGraph Finset Graph189ExteriorGap Graph189ThreeSmallExterior
 namespace Graph189ThreeLowMinimum
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_ten (hc : G.Connected)
-    (uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected)
+    (uncut : ConnectedAfterDeletion G)
     (degree : ∀ v, 2 ≤ G.degree v) (highPair : ∀ u v : V, u ≠ v → 3 ≤ G.degree u ∨ 3 ≤ G.degree v)
     (quota : ∀ v, (univ.filter (fun z => G.dist v z=2)).card ≤ 3)
     (small : Fintype.card V ≤ 10) :
-    ∃ x y : V, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨z⟩ := hc.nonempty
   obtain ⟨x,y,p,hp,longest⟩ := Graph189ThreeRegularMinimum.longest_path (G:=G) z
@@ -42873,15 +42891,15 @@ namespace Graph189ThreeOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_three (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (hk : G.secondSmallestDegree = 3) :
-    ∃ x y : V, ∃ p : G.Walk x y, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have localCap (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
   by_cases short : Fintype.card V ≤ 2*G.secondSmallestDegree + 2
   · exact OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2.theorem_C hc localCap short
-  by_cases uncut : ∀ z : V, (G.induce {v | v ≠ z}).Connected
+  by_cases uncut : ConnectedAfterDeletion G
   · have minimum := Graph189CutBounds.two_le_degree hc localCap (by omega)
     have pair (u v : V) (ne : u ≠ v) : 3 ≤ G.degree u ∨ 3 ≤ G.degree v := by
       rw [←hk]
@@ -43364,9 +43382,9 @@ open Finset SimpleGraph Graph189ExteriorGap
 namespace Graph189FourTiedOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_tied_four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (least : G.minDegree=4) (degree : G.secondSmallestDegree=4) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have localCap (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -43820,7 +43838,7 @@ variable [DecidableRel G.Adj] {a b : V}
 private theorem uniform (Q : G.Walk a b) (hQ : Q.IsPath) (t : Fin Q.support.length)
     (maximal : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → Q.support[t.val] ∈ r.support → r.length ≤ Q.length)
     (low : G.degree Q.support[t.val] < G.secondSmallestDegree) (k4 : G.secondSmallestDegree=4)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (order : Fintype.card V ≤ 14)
+    (cap : EvenBoundRight G) (order : Fintype.card V ≤ 14)
     (size : (Q.support.toFinsetᶜ : Finset V).card=3) :
     let E := (Q.support.toFinsetᶜ : Finset V)
     (∀ x y : E, x≠y → ∃ q : (G.induce (E : Set V)).Walk x y, q.IsHamiltonian) ∧
@@ -43854,9 +43872,9 @@ private theorem uniform (Q : G.Walk a b) (hQ : Q.IsPath) (t : Fin Q.support.leng
   rw [size] at d
   omega
 theorem traceable_of_two_deletion (hc : G.Connected) (z : V) (zdeg : G.degree z=2)
-    (k4 : G.secondSmallestDegree=4) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (k4 : G.secondSmallestDegree=4) (cap : EvenBoundRight G)
     {c d : {v : V | v≠z}} (P : (G.induce {v : V | v≠z}).Walk c d) (hP : P.IsHamiltonian) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_contra nontrace
   have order : Fintype.card V ≤ 13 := by
@@ -44109,9 +44127,9 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189FourOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 private theorem three_deletion (z : V) (zdeg : G.degree z=3) (k4 : G.secondSmallestDegree=4)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (order : Fintype.card V ≤ 14)
+    (cap : EvenBoundRight G) (order : Fintype.card V ≤ 14)
     {c d : {v : V | v≠z}} (P : (G.induce {v : V | v≠z}).Walk c d) (hP : P.IsHamiltonian) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨a,b,p,hp,t,eq,longest⟩ := exists_longest_through G z
   refine ⟨a,b,p,hp.isHamiltonian_of_mem (fun x => ?_)⟩
@@ -44133,10 +44151,10 @@ private theorem three_deletion (z : V) (zdeg : G.degree z=3) (k4 : G.secondSmall
   omega
 private theorem low_traceable (hc : G.Connected)
     (cuts : ∀ U : Finset V, U.card<2 → (G.induce {v : V | v∉U}).Connected)
-    (k4 : G.secondSmallestDegree=4) (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (k4 : G.secondSmallestDegree=4) (cap : EvenBoundRight G)
     (quota : ∀ v, (univ.filter (fun w => G.dist v w=2)).card ≤ 4)
     (z : V) (zdeg : G.degree z=2 ∨ G.degree z=3) (high : ∀ w, w≠z → 4 ≤ G.degree w) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have order : Fintype.card V ≤ 11+G.degree z := by
     have bound := Graph189QuadraticOrder.rooted hc z 4 (fun v => by simpa only [k4] using cap v)
@@ -44190,8 +44208,8 @@ private theorem low_traceable (hc : G.Connected)
   · exact Graph189FourProtected.traceable_of_two_deletion hc z two k4 cap q hq
   · exact three_deletion z three k4 cap (by omega) q hq
 theorem traceable_four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
-    (k4 : G.secondSmallestDegree=4) : ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    (cap : MaxEvenBound G)
+    (k4 : G.secondSmallestDegree=4) : Traceable G := by
   classical
   have localCap (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -44753,9 +44771,9 @@ open Finset SimpleGraph Graph189ExteriorGap
 namespace Graph189FiveTiedOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_tied_five (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (least : G.minDegree=5) (degree : G.secondSmallestDegree=5) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have localCap (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -45393,7 +45411,7 @@ theorem low_traceable
     (cuts : ∀ U : Finset V, U.card<2 → (G.induce {v : V | v∉U}).Connected)
     (z : V) (low : 3 ≤ G.degree z) (high : ∀ w, w≠z → 5 ≤ G.degree w)
     (quota : ∀ w, (univ.filter (fun t => G.dist w t=2)).card ≤ 5) (order : Fintype.card V ≤ 19) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨a,b,p,hp,longest⟩ := Graph189ThreeRegularMinimum.longest_path (G:=G) z
   have uniq (u v : V) (hu : G.degree u<5) (hv : G.degree v<5) : u=v := by
@@ -45441,9 +45459,9 @@ theorem low_traceable
     by_contra absent
     exact other ⟨w,((G.mem_neighborFinset _ _).mp hw).ne.symm,absent⟩
 theorem traceable (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (k5 : G.secondSmallestDegree=5) (three : 3 ≤ G.minDegree) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have localCap (v : V) : G.distEven v ≤ 1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -45496,7 +45514,7 @@ section Aux
 open SimpleGraph OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 lemma h11 [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hH : EvenBound G)
     (hn : 2 * secondSmallestDegree G + 3 ≤ Fintype.card V) : ∀ v, 2 ≤ G.degree v := by
   classical
   intro v
@@ -45874,7 +45892,7 @@ lemma lemma5abx [DecidableRel G.Adj] (hconn : G.Connected) (l : List V) (hne : l
         exact hadj.symm
 lemma exists_longest_x0 [DecidableRel G.Adj] (x₀ : V) :
     ∃ l : List V, l ≠ [] ∧ l.Nodup ∧ l.IsChain G.Adj ∧ x₀ ∈ l ∧
-      ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length := by
+      LongestThrough G x₀ l := by
   classical
   let PP : ℕ → Prop := fun k => ∃ l : List V, (l.Nodup ∧ l.IsChain G.Adj ∧ x₀ ∈ l) ∧ l.length = k
   have h1 : PP 1 := ⟨[x₀], ⟨by simp, List.isChain_singleton _, by simp⟩, rfl⟩
@@ -45889,7 +45907,7 @@ lemma chain_rev {l : List V} (h : l.IsChain G.Adj) : l.reverse.IsChain G.Adj := 
   exact h.imp (fun a b h => h.symm)
 lemma rot_head [DecidableRel G.Adj] (x₀ : V) (hδ : ∀ v, 2 ≤ G.degree v) (l : List V)
     (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj) (hx : x₀ ∈ l)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hh : l.head hne = x₀) :
     ∃ l' : List V, ∃ h : l' ≠ [], l'.Nodup ∧ l'.IsChain G.Adj ∧ x₀ ∈ l' ∧
       l'.length = l.length ∧ l'.head h ≠ x₀ ∧ l'.getLast h ≠ x₀ := by
@@ -45973,7 +45991,7 @@ lemma h18 [DecidableRel G.Adj] (hconn : G.Connected) (x₀ : V) (hδ : ∀ v, 2 
     (hlt : ∀ l : List V, l.Nodup → l.IsChain G.Adj → x₀ ∈ l → l.length < Fintype.card V) :
     ∃ l : List V, ∃ h : l ≠ [], l.Nodup ∧ l.IsChain G.Adj ∧ x₀ ∈ l ∧
       l.head h ≠ x₀ ∧ l.getLast h ≠ x₀ ∧
-      (∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length) := by
+      (LongestThrough G x₀ l) := by
   obtain ⟨l, hne, hnd, hch, hx, hmax⟩ := exists_longest_x0 (G := G) x₀
   by_cases h1 : l.head hne = x₀
   · obtain ⟨l', h', hnd', hch', hx', hlen, h2, h3⟩ :=
@@ -45991,27 +46009,22 @@ lemma h18 [DecidableRel G.Adj] (hconn : G.Connected) (x₀ : V) (hδ : ∀ v, 2 
         (List.mem_reverse.mpr hx) hmaxr hhead
     exact ⟨l', h', hnd', hch', hx', h3, h4, fun l'' a b c => (hmaxr l'' a b c).trans hlen.ge⟩
   · exact ⟨l, hne, hnd, hch, hx, h1, h2, hmax⟩
-lemma Cadre.hmax_sup [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V) :
+    (hmax : LongestThrough G x₀ l)
+    (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.hmax_sup :
     ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → (∀ v ∈ l, v ∈ l') → l'.length ≤ l.length := by
   intro l' h1 h2 h3
   exact hmax l' h1 h2 (h3 x₀ hmem)
-lemma Cadre.reverse [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V) :
+lemma Cadre.reverse :
     ∃ hne' : l.reverse ≠ [], l.reverse.Nodup ∧ l.reverse.IsChain G.Adj ∧ x₀ ∈ l.reverse ∧
       l.reverse.head hne' ≠ x₀ ∧ l.reverse.getLast hne' ≠ x₀ ∧
       (∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.reverse.length) ∧
@@ -46022,19 +46035,20 @@ lemma Cadre.reverse [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   · rw [List.getLast_reverse]; exact hhd
   · intro l' a b c; rw [List.length_reverse]; exact hmax l' a b c
   · rw [List.length_reverse]; exact hlt
+end
 lemma Cadre.getD_reverse (l : List V) (d : V) {i : ℕ} (hi : i < l.length) :
     l.reverse.getD i d = l.getD (l.length - 1 - i) d := by
   have h1 : l.length - 1 - i < l.length := by omega
   rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ h1,
     List.getElem_reverse]
 lemma Cadre.exists_cadre [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hH : EvenBound G)
     (hn : 2 * secondSmallestDegree G + 3 ≤ Fintype.card V) {x₀ : V}
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v) :
-    (∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian) ∨
+    (Traceable G) ∨
       ∃ l : List V, ∃ hne : l ≠ [], l.Nodup ∧ l.IsChain G.Adj ∧ x₀ ∈ l ∧
         l.head hne ≠ x₀ ∧ l.getLast hne ≠ x₀ ∧
-        (∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length) ∧
+        (LongestThrough G x₀ l) ∧
         l.length < Fintype.card V := by
   classical
   have hδ := h11 hconn hH hn
@@ -46061,7 +46075,7 @@ lemma deg_x0_le [Nontrivial V] [DecidableRel G.Adj] {x₀ : V}
   obtain ⟨v, -, hv⟩ := hmem
   rw [← hv]; exact hmin v
 lemma card_le_gamma [DecidableRel G.Adj] (hconn : G.Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G) (v : V) (S : Finset V)
+    (hH : EvenBound G) (v : V) (S : Finset V)
     (hS : ∀ w ∈ S, G.dist v w = 2) : S.card ≤ secondSmallestDegree G := by
   classical
   have hsub : S ⊆ (Finset.univ.filter fun w => Even (G.dist v w)).erase v := by
@@ -46077,7 +46091,7 @@ lemma card_le_gamma [DecidableRel G.Adj] (hconn : G.Connected)
   have h3 := hH v
   unfold distEven at h3
   omega
-lemma cut_closed (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected) (c : V) (S : Finset V)
+lemma cut_closed (hb : ConnectedAfterDeletion G) (c : V) (S : Finset V)
     (hc : c ∉ S) (hS : S.Nonempty) (hcl : ∀ v ∈ S, ∀ w, G.Adj v w → w ≠ c → w ∈ S)
     (hout : ∃ w, w ≠ c ∧ w ∉ S) : False := by
   classical
@@ -46088,13 +46102,13 @@ lemma cut_closed (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected) (c : V) (S
   obtain ⟨d, -, hd1, hd2⟩ := p.exists_boundary_dart {x | x.1 ∈ S} hs hwS
   exact hd2 (hcl _ hd1 _ d.adj d.snd.2)
 lemma Cadre.no_longer [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
     (l' : List V) (h1 : l'.Nodup) (h2 : l'.IsChain G.Adj) (h3 : x₀ ∈ l')
     (h4 : l.length < l'.length) : False := by
@@ -46139,15 +46153,18 @@ lemma b5_nodup_td {l : List V} (hnd : l.Nodup) {A B : ℕ} (hAB : A ≤ B) :
     rw [h1]
     simpa using h2
   exact hsub.nodup hnd
-lemma Cadre.no_mid [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.no_mid
     (s : List V) (hs : s ≠ []) (snd : s.Nodup) (sch : s.IsChain G.Adj) (sl : ∀ v ∈ s, v ∉ l) (a b : ℕ) (hab : a < b) (hb' : b < l.length)
     (h1 : G.Adj (l.getD a x₀) (s.head hs)) (h2 : G.Adj (s.getLast hs) (l.getD b x₀))
     (hx : ∀ i, a < i → i < b → l.getD i x₀ ≠ x₀) (hlen : b - a - 1 < s.length) : False := by
@@ -46187,15 +46204,7 @@ lemma Cadre.no_mid [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     · simp [h]
   · simp only [List.length_append, hT, hD]
     omega
-lemma Cadre.no_pre [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.no_pre
     (s : List V) (hs : s ≠ []) (snd : s.Nodup) (sch : s.IsChain G.Adj) (sl : ∀ v ∈ s, v ∉ l) (a : ℕ) (ha : a < l.length) (h : G.Adj (s.getLast hs) (l.getD a x₀))
     (hx : ∀ i, i < a → l.getD i x₀ ≠ x₀) (hlen : a < s.length) : False := by
   refine Cadre.no_longer hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
@@ -46219,15 +46228,7 @@ lemma Cadre.no_pre [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     · simp [h]
   · simp only [List.length_append, List.length_drop]
     omega
-lemma Cadre.no_suf [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.no_suf
     (s : List V) (hs : s ≠ []) (snd : s.Nodup) (sch : s.IsChain G.Adj) (sl : ∀ v ∈ s, v ∉ l) (b : ℕ) (hb' : b < l.length) (h : G.Adj (l.getD b x₀) (s.head hs))
     (hx : ∀ i, b < i → i < l.length → l.getD i x₀ ≠ x₀) (hlen : l.length - 1 - b < s.length) :
     False := by
@@ -46252,15 +46253,7 @@ lemma Cadre.no_suf [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     · simp at h
   · simp only [List.length_append, List.length_take]
     omega
-lemma Cadre.endE [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.endE
     (s : List V) (hs : s ≠ []) (snd : s.Nodup) (sch : s.IsChain G.Adj) (sl : ∀ v ∈ s, v ∉ l) (a j : ℕ) (haj : a < j) (hj : j < l.length)
     (h1 : G.Adj (l.getD 0 x₀) (l.getD j x₀)) (h2 : G.Adj (s.getLast hs) (l.getD a x₀))
     (hx : ∃ i, (i ≤ a ∨ j ≤ i) ∧ i < l.length ∧ l.getD i x₀ = x₀) (hlen : j - a ≤ s.length) :
@@ -46302,15 +46295,7 @@ lemma Cadre.endE [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     · simp [h]
   · simp only [List.length_append, List.length_reverse, hT, List.length_drop]
     omega
-lemma Cadre.endE_last [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.endE_last
     (s : List V) (hs : s ≠ []) (snd : s.Nodup) (sch : s.IsChain G.Adj) (sl : ∀ v ∈ s, v ∉ l) (a j : ℕ) (hja : j < a) (ha : a < l.length)
     (h1 : G.Adj (l.getD (l.length - 1) x₀) (l.getD j x₀)) (h2 : G.Adj (s.head hs) (l.getD a x₀))
     (hx : ∃ i, (a ≤ i ∨ i ≤ j) ∧ i < l.length ∧ l.getD i x₀ = x₀) (hlen : a - j ≤ s.length) :
@@ -46350,6 +46335,7 @@ lemma Cadre.endE_last [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V
     · simp [List.mem_reverse, h]
   · simp only [List.length_append, List.length_reverse, hT, List.length_take]
     omega
+end
 lemma ring_card (J : Finset ℕ) (h0 : 0 ∉ J) :
     (J.image (· + 1) ∪ J.image (· - 1)).card + (J.filter (fun j => j + 2 ∈ J)).card =
       2 * J.card := by
@@ -46428,15 +46414,18 @@ lemma prog (J : Finset ℕ) (hJ : J.Nonempty)
     simp only [Finset.mem_image, Finset.mem_filter] at this
     obtain ⟨i, ⟨hi, _⟩, rfl⟩ := this
     exact ⟨by omega, by simpa using hi⟩
-lemma Cadre.J_bounds [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.J_bounds
     {y : V} (hy : y ∉ l) {j : ℕ} (hj : j ∈ ((Finset.range l.length).filter (fun i => G.Adj y (l.getD i x₀)))) : 0 < j ∧ j + 1 < l.length := by
   rw [Finset.mem_filter, Finset.mem_range] at hj
   obtain ⟨hjl, hadj⟩ := hj
@@ -46445,15 +46434,7 @@ lemma Cadre.J_bounds [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     rw [List.getD_eq_getElem _ _ hjl, List.getD_eq_getElem _ _ hjl]
   have := lemma5abx hconn l hne hnd hch hhs y hy j hjl (by rw [hgd]; exact hadj)
   exact ⟨this.1, this.2.1⟩
-lemma Cadre.dset_dist [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.dset_dist
     {y : V} (hy : y ∉ l) {i : ℕ} (hi : i ∈ (((Finset.range l.length).filter (fun i => G.Adj y (l.getD i x₀))).image (· + 1) ∪ ((Finset.range l.length).filter (fun i => G.Adj y (l.getD i x₀))).image (· - 1))) :
     i < l.length ∧ G.dist y (l.getD i x₀) = 2 := by
   have hhs := Cadre.hmax_sup hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
@@ -46490,15 +46471,7 @@ lemma Cadre.dset_dist [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V
   · exact ⟨(key j hjl hadj).1.1, (key j hjl hadj).1.2⟩
   · have := (key j hjl hadj).2
     exact ⟨by omega, this.2⟩
-lemma Cadre.degree_split [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.degree_split
     {y : V} (hy : y ∉ l) :
     G.degree y = (((Finset.range l.length).filter (fun i => G.Adj y (l.getD i x₀)))).card + ((Finset.univ.filter (fun t => t ∉ l)).filter (G.Adj y)).card := by
   classical
@@ -46534,15 +46507,7 @@ lemma Cadre.degree_split [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : Lis
   simp only at hij
   rw [List.getD_eq_getElem _ _ hi.1, List.getD_eq_getElem _ _ hj.1] at hij
   exact (List.Nodup.getElem_inj_iff hnd).mp hij
-lemma Cadre.count_Q2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.count_Q2
     (y : V) (hy : y ∉ l) (Bp K2 : Finset V)
     (hB : ∀ w ∈ Bp, w ∈ l ∧ ¬ G.Adj y w ∧ ∃ z, z ∉ l ∧ G.Adj y z ∧ G.Adj z w)
     (hK : ∀ w ∈ K2, w ∉ l ∧ w ≠ y ∧ ¬ G.Adj y w ∧ ∃ z, G.Adj y z ∧ G.Adj z w) :
@@ -46595,6 +46560,7 @@ lemma Cadre.count_Q2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   rw [Finset.card_union_of_disjoint hdisjK, Finset.card_union_of_disjoint hdisjDB,
     Finset.card_image_of_injOn hinj] at hcard
   exact hcard
+end
 lemma b15_adj {l : List V} (d : V) (hch : l.IsChain G.Adj) {i : ℕ} (hi : i + 1 < l.length) :
     G.Adj (l.getD i d) (l.getD (i + 1) d) := by
   rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hi]
@@ -46629,7 +46595,7 @@ lemma b17_decomp (l : List V) (d : V) {i : ℕ} (hi : i + 1 < l.length) :
   exact h.symm
 lemma b17_long {x₀ : V} {l s c : List V} (hnd : l.Nodup) (sl : ∀ v ∈ s, v ∉ l)
     (snd : s.Nodup) (hs : s ≠ []) (hmem : x₀ ∈ l)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hc : c.Perm (s ++ l)) (hch : c.IsChain G.Adj) : False := by
   have hnd' : (s ++ l).Nodup :=
     List.nodup_append.2 ⟨snd, hnd, (fun a ha b hb h => sl a ha (h ▸ hb))⟩
@@ -46658,15 +46624,18 @@ lemma b17_last_take {l : List V} (d : V) {p : ℕ} (hp : 1 ≤ p) (hpl : p ≤ l
 lemma b17_head_drop {l : List V} (d : V) {n : ℕ} (hn : n < l.length) :
     (l.drop n).head? = some (l.getD n d) := by
   rw [List.head?_drop, List.getD_eq_getElem _ _ hn, List.getElem?_eq_getElem hn]
-lemma Cadre.hole_x0 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.hole_x0
     (S : Finset V) (hS : ∀ y ∈ S, y ∉ l) (p : ℕ) (hp : 1 ≤ p) (hp3 : p + 3 < l.length)
     (hx : l.getD (p + 1) x₀ = x₀)
     (hSA : ∀ y ∈ S, G.Adj y (l.getD p x₀) ∨ G.Adj y (l.getD (p + 2) x₀))
@@ -46783,15 +46752,7 @@ lemma Cadre.hole_x0 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   rw [Finset.card_insert_of_notMem (by rw [Finset.mem_insert]; rintro (h | h); exacts [hab h, hAS h]),
     Finset.card_insert_of_notMem hBS] at hc
   omega
-lemma b10_side [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma b10_side
     (y z : V) (hy : y ∉ l) (hz : z ∉ l) (hyz : G.Adj y z)
     (hNy : ∀ w, w ∉ l → G.Adj y w → w = z) :
     (∀ i, i < l.length → G.Adj z (l.getD i x₀) → G.Adj y (l.getD i x₀)) ∧
@@ -46842,15 +46803,7 @@ lemma b10_side [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem _
   rw [Finset.card_eq_zero.mp hBp0] at hmemBp
   simp at hmemBp
-lemma Cadre.no_edge_comp [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.no_edge_comp
     (y z : V) (hy : y ∉ l) (hz : z ∉ l) (hyz : G.Adj y z)
     (hNy : ∀ w, w ∉ l → G.Adj y w → w = z) (hNz : ∀ w, w ∉ l → G.Adj z w → w = y) : False := by
   classical
@@ -46958,15 +46911,7 @@ lemma Cadre.no_edge_comp [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : Lis
       (by simpa using hjadj.symm) (by simpa using hs2 (j + 2) hj2l hj2adj)
     rw [Finset.card_pair (G.ne_of_adj hyz)] at hres
     omega
-lemma Cadre.Rdeg2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.Rdeg2
     (y : V) (hy : y ∉ l) : 2 ≤ ((Finset.univ.filter (fun t => t ∉ l)).filter (G.Adj y)).card := by
   classical
   by_contra hlt2
@@ -47019,15 +46964,7 @@ lemma Cadre.Rdeg2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     · push Not at hex
       exact Cadre.no_edge_comp hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt y z hy hzmem.1 hzmem.2 hNy
         hex
-lemma Cadre.m_ge [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V) :
+lemma Cadre.m_ge :
     2 * secondSmallestDegree G + 2 ≤ l.length := by
   classical
   by_contra hcon
@@ -47256,15 +47193,7 @@ lemma Cadre.m_ge [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   · intro h
     simp only [hR₀, hRs, Finset.mem_filter, Finset.mem_univ, true_and] at h
     exact h.1 (List.head_mem hne)
-lemma Cadre.two_attach [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V) :
+lemma Cadre.two_attach :
     ∃ a b, a < b ∧ b < l.length ∧ (∃ y ∈ (Finset.univ.filter (fun t => t ∉ l)), G.Adj y (l.getD a x₀)) ∧
       (∃ y ∈ (Finset.univ.filter (fun t => t ∉ l)), G.Adj y (l.getD b x₀)) := by
   classical
@@ -47298,21 +47227,25 @@ lemma Cadre.two_attach [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List 
         omega
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not]
         rw [hga 0 (by omega)]; exact List.getElem_mem _
+end
 lemma b14_rcard {l : List V} (hnd : l.Nodup) (hlt : l.length < Fintype.card V) :
     ((Finset.univ.filter (fun t => t ∉ l))).card + l.length = Fintype.card V := by
   have h : Finset.univ.filter (fun t => t ∉ l) = (l.toFinset)ᶜ := by
     ext t; simp
   rw [h, Finset.card_compl, List.toFinset_card_of_nodup hnd]
   omega
-lemma Cadre.R_ge3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V) :
+    (hmax : LongestThrough G x₀ l)
+    (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.R_ge3 :
     3 ≤ ((Finset.univ.filter (fun t => t ∉ l))).card := by
   classical
   have hc := b14_rcard hnd hlt
@@ -47328,17 +47261,10 @@ lemma Cadre.R_ge3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have := Finset.card_le_card hsub
   rw [Finset.card_erase_of_mem hy] at this
   omega
-lemma Cadre.R_card [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V) :
+lemma Cadre.R_card :
     ((Finset.univ.filter (fun t => t ∉ l))).card + l.length = Fintype.card V := by
   exact b14_rcard hnd hlt
+end
 lemma b14_two [DecidableRel G.Adj] {l : List V} {x c d : V}
     (hx : 2 ≤ ((Finset.univ.filter (fun t => t ∉ l)).filter (G.Adj x)).card)
     (hE : ∀ w, w ∉ l → G.Adj x w → w = c ∨ w = d) (hcd : c ≠ d) : G.Adj x c ∧ G.Adj x d := by
@@ -47353,13 +47279,13 @@ lemma b14_two [DecidableRel G.Adj] {l : List V} {x c d : V}
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc hd
   exact ⟨hc.2, hd.2⟩
 lemma Cadre.R3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
     (h : ((Finset.univ.filter (fun t => t ∉ l))).card = 3) :
     ∃ u v w : V, (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w} ∧ u ≠ v ∧ v ≠ w ∧ u ≠ w ∧
@@ -47416,15 +47342,18 @@ lemma b14_right [DecidableRel G.Adj] {l : List V}
     · exact Or.inl h
     · exact Or.inr h) h6
   exact ⟨p, p', a, b, hset, h1, h2, h3, h4, h5, h6, hn, e1.1, e1.2, e2.1, e2.2⟩
-lemma Cadre.R4 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.R4
     (h : ((Finset.univ.filter (fun t => t ∉ l))).card = 4) :
     (∃ a b c d : V, (Finset.univ.filter (fun t => t ∉ l)) = {a, b, c, d} ∧ a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       G.Adj a b ∧ G.Adj a c ∧ G.Adj a d ∧ G.Adj b c ∧ G.Adj b d ∧ G.Adj c d) ∨
@@ -47447,15 +47376,7 @@ lemma Cadre.R4 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     · exact b14_right hR2 y z x w (by rw [hR]; ext t; simp only [Finset.mem_insert, Finset.mem_singleton]; constructor <;> intro hh <;> rcases hh with hh | hh | hh | hh <;> simp [hh]) hyz hxy.symm hyw hxz.symm hzw hxw hn
     · exact b14_right hR2 y w x z (by rw [hR]; ext t; simp only [Finset.mem_insert, Finset.mem_singleton]; constructor <;> intro hh <;> rcases hh with hh | hh | hh | hh <;> simp [hh]) hyw hxy.symm hyz hxw.symm hzw.symm hxz hn
     · exact b14_right hR2 z w x y (by rw [hR]; ext t; simp only [Finset.mem_insert, Finset.mem_singleton]; constructor <;> intro hh <;> rcases hh with hh | hh | hh | hh <;> simp [hh]) hzw hxz.symm hyz.symm hxw.symm hyw.symm hxy hn
-lemma Cadre.small_sigma [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.small_sigma
     (hham : ∀ y ∈ (Finset.univ.filter (fun t => t ∉ l)), ∃ s : List V, s.Nodup ∧ s.IsChain G.Adj ∧ s.toFinset = (Finset.univ.filter (fun t => t ∉ l)) ∧
       s.getLast? = some y)
     (hd2 : ∀ y ∈ (Finset.univ.filter (fun t => t ∉ l)), ∀ y' ∈ (Finset.univ.filter (fun t => t ∉ l)), y ≠ y' →
@@ -47538,6 +47459,7 @@ lemma Cadre.small_sigma [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List
           (by simpa using hya.symm) (by simpa using hyb) (fun i h1 h2 => absurd h2 (by omega))
           (by simp; omega)
   omega
+end
 lemma b16_inv (E : Finset ℕ) (K i₀ : ℕ) (s : Finset ℕ) :
     (∀ x ∈ s, 1 ≤ x) → ((∀ x ∈ s, K + 1 ≤ x) ∨ (∀ x ∈ s, i₀ < x)) →
     (∀ a ∈ s, ∀ b ∈ s, a < b → (∀ c ∈ s, ¬ (a < c ∧ c < b)) →
@@ -47624,13 +47546,13 @@ lemma pack (A E : Finset ℕ) (m k i₀ : ℕ) (hk : 1 ≤ k) (hA : A.Nonempty) 
     simp only [mul_add, mul_zero, add_zero] at hinv ⊢
     nlinarith
 lemma Cadre.x0_attach [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
     (S : Finset V) (hS : ∀ y ∈ S, y ∉ l) (p : ℕ) (hp : 1 ≤ p) (hp1 : p + 1 < l.length)
     (hx : l.getD p x₀ = x₀) (hSA : ∀ y ∈ S, G.Adj y x₀) :
@@ -47681,15 +47603,18 @@ lemma b19_seghead (l : List V) (d : V) {p q : ℕ} (hpq : p + 3 ≤ q) (hq : q <
     ((l.drop (p + 1)).take (q - p)).head? = some (l.getD (p + 1) d) := by
   rw [List.head?_take, if_neg (by omega), List.head?_drop, List.getElem?_eq_getElem (by omega),
     List.getD_eq_getElem _ _ (by omega)]
-lemma Cadre.walk_x0 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.walk_x0
     (s : List V) (hs : s ≠ []) (snd : s.Nodup) (sch : s.IsChain G.Adj) (sl : ∀ v ∈ s, v ∉ l)
     (p q : ℕ) (hp : 1 ≤ p) (hpq : p + 3 ≤ q) (hq : q + 1 < l.length) (hx : l.getD (p + 1) x₀ = x₀)
     (hsp : ∀ y ∈ s, G.Adj y (l.getD p x₀)) (hsq : ∀ y ∈ s, G.Adj y (l.getD q x₀))
@@ -47820,15 +47745,7 @@ lemma Cadre.walk_x0 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   rw [e1] at hsplit
   rw [← hsplit] at hperm
   exact b17_long hnd sl snd hs hmem hmax hperm hc4
-lemma Cadre.head_deg_le [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.head_deg_le
     (C : Finset ℕ)
     (hex : ∀ j, 0 < j → j < l.length → j ∉ C → ¬ G.Adj (l.getD 0 x₀) (l.getD j x₀)) :
     G.degree (l.getD 0 x₀) ≤ C.card := by
@@ -47847,15 +47764,7 @@ lemma Cadre.head_deg_le [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List
     rwa [e, b15_dflt (l := l) (i := j + 1) (by omega) (l.getD 0 x₀) x₀] at this
   · intro a _ b _ h
     simpa using h
-lemma Cadre.head_forced [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.head_forced
     (C : Finset ℕ) (hCr : ∀ j ∈ C, 0 < j ∧ j < l.length)
     (hex : ∀ j, 0 < j → j < l.length → j ∉ C → ¬ G.Adj (l.getD 0 x₀) (l.getD j x₀))
     (hdeg : C.card ≤ G.degree (l.getD 0 x₀)) :
@@ -47871,15 +47780,7 @@ lemma Cadre.head_forced [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List
   rw [Finset.card_erase_of_mem hj] at h
   have := Finset.card_pos.2 ⟨j, hj⟩
   omega
-lemma Cadre.last_deg_le [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.last_deg_le
     (C : Finset ℕ)
     (hex : ∀ j, j + 1 < l.length → j ∉ C →
       ¬ G.Adj (l.getD j x₀) (l.getD (l.length - 1) x₀)) :
@@ -47896,15 +47797,7 @@ lemma Cadre.last_deg_le [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List
   apply hex j (by omega) hC'
   have := hj.2
   rwa [e, b15_dflt (l := l) (i := j) (by omega) (l.head hne) x₀] at this
-lemma b22_E [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma b22_E
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w)
     (huw : u ≠ w) (h1 : G.Adj u v) (h2 : G.Adj v w)
     (a j : ℕ) (hA : G.Adj w (l.getD a x₀)) (haj : a < j) (hj : j < l.length) (hja : j ≤ a + 3)
@@ -47920,15 +47813,7 @@ lemma b22_E [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     simpa using this
   exact Cadre.endE hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt [u, v, w] hs snd sch sl a j haj hj h (by simpa using hA) hx
     (by simp; omega)
-lemma b22_gam [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma b22_gam
     (y : V) (hy : y ∉ l) (P : Finset ℕ)
     (hP : ∀ a ∈ P, 2 ≤ a ∧ a + 1 < l.length ∧ G.Adj y (l.getD a x₀)) :
     ∀ a ∈ P, secondSmallestDegree G < (P.image (· + 1) ∪ P.image (· - 1)).card + 1 →
@@ -47979,19 +47864,23 @@ lemma b22_gam [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     exact (hmemI i hi).2)
   rw [Finset.card_image_of_injOn hinj, hcardI] at hle
   omega
+end
 lemma b22_h0 {l : List V} {x₀ : V} (hne : l ≠ []) (hhd : l.head hne ≠ x₀) : l.getD 0 x₀ ≠ x₀ := by
   cases l with
   | nil => exact absurd rfl hne
   | cons a t => simpa using hhd
-lemma Cadre.C1 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.C1
     (hσ : secondSmallestDegree G = 4) (hm : l.length = 10)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48024,15 +47913,7 @@ lemma Cadre.C1 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have h4 := hx0 _ (b22_h0 hne hhd)
   have hc : ({1} : Finset ℕ).card < 4 := by decide
   omega
-lemma Cadre.C3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.C3
     (hσ : secondSmallestDegree G = 4) (hm : l.length = 11)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48066,15 +47947,7 @@ lemma Cadre.C3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have h4 := hx0 _ (b22_h0 hne hhd)
   have hc : ({1, 10} : Finset ℕ).card < 4 := by decide
   omega
-lemma Cadre.C4 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.C4
     (hσ : secondSmallestDegree G = 4) (hm : l.length = 11)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48108,15 +47981,7 @@ lemma Cadre.C4 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have h4 := hx0 _ (b22_h0 hne hhd)
   have hc : ({1, 6} : Finset ℕ).card < 4 := by decide
   omega
-lemma Cadre.C5 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.C5
     (hσ : secondSmallestDegree G = 4) (hm : l.length = 11)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48150,15 +48015,7 @@ lemma Cadre.C5 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have h4 := hx0 _ (b22_h0 hne hhd)
   have hc : ({1, 2} : Finset ℕ).card < 4 := by decide
   omega
-lemma Cadre.C9 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.C9
     (hσ : secondSmallestDegree G = 4) (hm : l.length = 11)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48192,15 +48049,7 @@ lemma Cadre.C9 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have h4 := hx0 _ (b22_h0 hne hhd)
   have hc : ({1, 2, 6} : Finset ℕ).card < 4 := by decide
   omega
-lemma Cadre.C10 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.C10
     (hσ : secondSmallestDegree G = 5) (hm : l.length = 13)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48237,6 +48086,7 @@ lemma Cadre.C10 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
   have h4 := hx0 _ (b22_h0 hne hhd)
   have hc : ({1, 2} : Finset ℕ).card < 5 := by decide
   omega
+end
 lemma b21_clq {u v w : V} (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w) :
     ∀ a ∈ ({u, v, w} : Finset V), ∀ b ∈ ({u, v, w} : Finset V), a ≠ b → G.Adj a b := by
@@ -48303,13 +48153,13 @@ lemma b21_Dcard (J : Finset ℕ) (hJ : J.Nonempty) (hb : ∀ j ∈ J, 0 < j) :
   have := Finset.card_le_card hsub
   rw [Finset.card_insert_of_notMem hnot, Finset.card_image_of_injective _ (add_left_injective 1)] at this
   exact this
-lemma b21_a [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+lemma b21_a [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V) (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w) (A : Finset ℕ)
     (hA : ∀ i, i ∈ A ↔ i < l.length ∧ ∃ z ∈ ({u, v, w} : Finset V), G.Adj z (l.getD i x₀)) :
@@ -48400,13 +48250,13 @@ lemma b21_other {u v w : V} (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w) (y :
     ∃ y' ∈ ({u, v, w} : Finset V), y' ≠ y := by
   have hcard : ({u, v, w} : Finset V).card = 3 := Finset.card_eq_three.mpr ⟨u, v, w, huv, huw, hvw, rfl⟩
   exact Finset.exists_mem_ne (by omega) y
-lemma b21_c [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+lemma b21_c [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V) (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w) (A : Finset ℕ)
     (hA : ∀ i, i ∈ A ↔ i < l.length ∧ ∃ z ∈ ({u, v, w} : Finset V), G.Adj z (l.getD i x₀))
@@ -48503,13 +48353,13 @@ lemma b21_pack (A : Finset ℕ) {m i₀ : ℕ} (hS2 : 2 ≤ A.card)
       omega)
   simpa using this
 set_option maxHeartbeats 2000000 in
-lemma b21_core [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+lemma b21_core [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V) (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w) (P Q i₀ : ℕ) (hs : (secondSmallestDegree G = 3 ∧ l.length = 9) ∨ (secondSmallestDegree G = 4 ∧ l.length = 10) ∨
       (secondSmallestDegree G = 4 ∧ l.length = 11))
@@ -48579,13 +48429,13 @@ lemma b21_core [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hcon
     obtain ⟨rfl, rfl, rfl⟩ := e
     exact Cadre.C9 hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt hσ hm u v w hR huv hvw huw h1 h2 h3 (fun y hy => hAll (by omega) y hy) hi₀
 set_option maxHeartbeats 2000000 in
-lemma b21_fin2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+lemma b21_fin2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V) (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w) (P Q i₀ : ℕ) (hs : (secondSmallestDegree G = 3 ∧ l.length = 9) ∨ (secondSmallestDegree G = 4 ∧ l.length = 10) ∨
       (secondSmallestDegree G = 4 ∧ l.length = 11))
@@ -48622,13 +48472,13 @@ lemma b21_fin2 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hcon
         exact ⟨y2, hy2, y1, hy1, Ne.symm hne2, by rw [hrev Q (by omega)]; exact hb2,
           by rw [hrev P (by omega)]; exact ha⟩)
       (by (try simp only [List.length_reverse]); omega)
-lemma b21_fin3r [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+lemma b21_fin3r [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V) (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w) (hσ : secondSmallestDegree G = 5) (hm : l.length = 13)
     (hA : ∀ y ∈ ({u, v, w} : Finset V), G.Adj y (l.getD 3 x₀) ∧ G.Adj y (l.getD 5 x₀) ∧ G.Adj y (l.getD 9 x₀))
@@ -48657,13 +48507,13 @@ lemma b21_fin3r [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hco
     (by rw [e8]; exact hx)
 set_option maxHeartbeats 4000000 in
 lemma Cadre.K3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
     (u v w : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {u, v, w}) (huv : u ≠ v) (hvw : v ≠ w) (huw : u ≠ w)
     (h1 : G.Adj u v) (h2 : G.Adj v w) (h3 : G.Adj u w)
@@ -48832,15 +48682,18 @@ lemma b23_gamma (P : ℕ → Prop) (m : ℕ) (Jz Ja : Finset ℕ) (hJ : Jz.Nonem
   have := Finset.card_le_card hsub3
   have h4 := Finset.card_le_two (a := Jz.min' hJ) (b := Jz.min' hJ + 2)
   omega
-lemma Cadre.R4_nonclique [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+section
+variable [verticesNontrivial : Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
+    (hconn : G.Connected) (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
     (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
     (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
     (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
+    (hmax : LongestThrough G x₀ l)
     (hlt : l.length < Fintype.card V)
+include verticesNontrivial hconn hb hH hmin hx0 hδ hne hnd hch hmem hhd hlast hmax hlt
+lemma Cadre.R4_nonclique
     (z z' a b : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {z, z', a, b}) (hd : z ≠ z' ∧ z ≠ a ∧ z ≠ b ∧ z' ≠ a ∧ z' ≠ b ∧ a ≠ b)
     (hzz : ¬ G.Adj z z') (h1 : G.Adj z a) (h2 : G.Adj z b) (h3 : G.Adj z' a) (h4 : G.Adj z' b)
     (hm : l.length = 2 * secondSmallestDegree G + 2) : False := by
@@ -49069,15 +48922,7 @@ lemma Cadre.R4_nonclique [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : Lis
     · intro i hi hi2 he
       have := hinj i (p + 1) hi2 (by omega) he hP
       omega
-lemma b24_c11 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma b24_c11
     (hσ : secondSmallestDegree G = 5) (hm : l.length = 12)
     (a b c d : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {a, b, c, d}) (hd : a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d)
     (hadj : G.Adj a b ∧ G.Adj a c ∧ G.Adj a d ∧ G.Adj b c ∧ G.Adj b d ∧ G.Adj c d)
@@ -49280,15 +49125,7 @@ lemma b24_c11 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     rw [e11, ← hlastv]; exact hlast
   have hdegL : 5 ≤ G.degree (l.getD (l.length - 1) x₀) := by rw [← hσ]; exact hx0 _ hneL
   omega
-lemma b24_core [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma b24_core
     (a b c d : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {a, b, c, d}) (hd : a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d)
     (hadj : G.Adj a b ∧ G.Adj a c ∧ G.Adj a d ∧ G.Adj b c ∧ G.Adj b d ∧ G.Adj c d)
     (hm : l.length = 2 * secondSmallestDegree G + 2)
@@ -49726,15 +49563,7 @@ lemma b24_core [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     have hfl := hfull (by omega)
     have hE0 := hEempty (fun y hy i hi' => by rw [hfl y hy]; exact hi')
     omega
-lemma Cadre.R4_clique [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
-    (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
-    (hmin : ∀ v, G.degree x₀ ≤ G.degree v)
-    (hx0 : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v)
-    (hδ : ∀ v, 2 ≤ G.degree v) (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
-    (hmem : x₀ ∈ l) (hhd : l.head hne ≠ x₀) (hlast : l.getLast hne ≠ x₀)
-    (hmax : ∀ l' : List V, l'.Nodup → l'.IsChain G.Adj → x₀ ∈ l' → l'.length ≤ l.length)
-    (hlt : l.length < Fintype.card V)
+lemma Cadre.R4_clique
     (a b c d : V) (hR : (Finset.univ.filter (fun t => t ∉ l)) = {a, b, c, d}) (hd : a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d)
     (hadj : G.Adj a b ∧ G.Adj a c ∧ G.Adj a d ∧ G.Adj b c ∧ G.Adj b d ∧ G.Adj c d)
     (hm : l.length = 2 * secondSmallestDegree G + 2) : False := by
@@ -49755,6 +49584,7 @@ lemma Cadre.R4_clique [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V
       obtain ⟨j, hj, hjx, hbad⟩ := hwl
       have := b23_getD_inj hnd x₀ (by omega) hj (he.trans hjx.symm)
       omega
+end
 lemma b25_hx0 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V}
     (hmin : ∀ v, G.degree x₀ ≤ G.degree v) : ∀ v, v ≠ x₀ → secondSmallestDegree G ≤ G.degree v := by
   intro v hv
@@ -49810,11 +49640,11 @@ lemma b25_hx0 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V}
     simpa [Function.comp_def] using this
   omega
 lemma thm_D_all [Nontrivial V] [DecidableRel G.Adj] (hconn : G.Connected)
-    (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
-    (hH : ∀ x, distEven G x ≤ 1 + secondSmallestDegree G)
+    (hb : ConnectedAfterDeletion G)
+    (hH : EvenBound G)
     (hn1 : 2 * secondSmallestDegree G + 3 ≤ Fintype.card V)
     (hn2 : Fintype.card V ≤ 2 * secondSmallestDegree G + 6) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨x₀, hx₀⟩ := G.exists_minimal_degree_vertex
   have hmin : ∀ v, G.degree x₀ ≤ G.degree v := fun v => by
@@ -49850,9 +49680,9 @@ open Finset SimpleGraph
 namespace Graph189FiveShortOrder
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_two (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (k5 : G.secondSmallestDegree=5) (z : V) (degree : G.degree z=2) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have upper (v : V) : G.distEven v≤1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -49874,9 +49704,9 @@ open SimpleGraph Finset
 namespace Graph189FiveOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_five (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (k5 : G.secondSmallestDegree=5) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   by_cases minimum : 3 ≤ G.minDegree
   · exact Graph189FiveHighMinimum.traceable hc cap k5 minimum
@@ -50435,7 +50265,7 @@ theorem minimum (p : G.Walk a b) (hp : p.IsPath)
     (longest : ∀ {u v}, ∀ r : G.Walk u v, r.IsPath → p.support[t.val] ∈ r.support → r.length ≤ p.length)
     (positive : 0 < G.secondSmallestDegree)
     (high : ∀ {v : V}, v∉p.support → G.secondSmallestDegree ≤ G.degree v)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1) (x : (p.support.toFinsetᶜ : Finset V)) :
+    (cap : EvenBoundRight G) (x : (p.support.toFinsetᶜ : Finset V)) :
     G.secondSmallestDegree / 2 ≤ (G.induce ((p.support.toFinsetᶜ : Finset V) : Set V)).degree x := by
   classical
   let P := p.support.toFinset
@@ -50497,7 +50327,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 private theorem data {a b : V} (p : G.Walk a b) (hp : p.IsPath) (t : Fin p.support.length)
     (mx : ∀ {i j}, ∀ q : G.Walk i j, q.IsPath → p.support[t.val]∈q.support → q.length ≤ p.length)
     (high : ∀ {v : V}, v∉p.support → G.secondSmallestDegree ≤ G.degree v)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (m s : ℕ) (size : (p.support.toFinsetᶜ : Finset V).card=m)
     (sum : m+s=G.secondSmallestDegree+1) (three : 3 ≤ s) (less : s < m)
     (order : Fintype.card V<(s+2)*m+(s+1)) :
@@ -50534,7 +50364,7 @@ private theorem data {a b : V} (p : G.Walk a b) (hp : p.IsPath) (t : Fin p.suppo
 theorem exclude {a b : V} (p : G.Walk a b) (path : p.IsPath) (t : Fin p.support.length)
     (mx : ∀ {i j}, ∀ q : G.Walk i j, q.IsPath → p.support[t.val]∈q.support → q.length ≤ p.length)
     (high : ∀ v, v≠p.support[t.val] → G.secondSmallestDegree ≤ G.degree v)
-    (cap : ∀ v, G.distEven v ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (m s : ℕ) (size : (p.support.toFinsetᶜ : Finset V).card=m)
     (sum : m+s=G.secondSmallestDegree+1) (three : 3 ≤ s) (less : s < m)
     (order : Fintype.card V<(s+2)*m+(s+1)) (room : p.support.length ≤ s*m+2*s) : False := by
@@ -50618,9 +50448,9 @@ namespace Graph189SixProtected
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable (z : V) (three : 3 ≤ G.degree z) (six : G.secondSmallestDegree=6)
     (high : ∀ w, w≠z → G.secondSmallestDegree ≤ G.degree w)
-    (cap : ∀ w, G.distEven w ≤ G.secondSmallestDegree+1) (order : Fintype.card V≤22)
+    (cap : EvenBoundRight G) (order : Fintype.card V≤22)
     {a b : {w : V | w≠z}} (P : (G.induce {w : V | w≠z}).Walk a b) (hP : P.IsHamiltonian) :
-    ∃ u v : V, ∃ p : G.Walk u v, p.IsHamiltonian := by
+    Traceable G := by
   classical
   obtain ⟨u,v,p,hp,t,atZ,longest⟩ := exists_longest_through G z
   let E := (p.support.toFinsetᶜ : Finset V)
@@ -50659,10 +50489,10 @@ open SimpleGraph Finset
 namespace Graph189SixThreeConnected
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_of_four (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (six : G.secondSmallestDegree=6) (min : ∀ v, 3 ≤ G.degree v)
     {u v : V} (r : G.Walk u v) (hr : r.IsPath) (near : Fintype.card V ≤ r.support.length+4) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have point (v : V) : G.distEven v ≤ G.secondSmallestDegree+1 := by
     have bound := (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -51104,7 +50934,7 @@ theorem seven {a b r : V} (p : G.Walk a b) (hp : p.IsPath)
   change p.support.length+E.card=Fintype.card V at pop
   omega
 theorem five_bound (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity)
     {a b r : V} (p : G.Walk a b) (hp : p.IsPath)
     (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
@@ -51186,7 +51016,7 @@ theorem covers {r : V} (C : G.Walk r r) (hc : C.IsCycle) (five : C.length=5) :
   · rw [card_map,card_univ,Fintype.card_fin,Graph189SixCycleExtra.cycle_card C hc,five]
 variable [Fintype V] [Nontrivial V] [DecidableRel G.Adj]
 theorem outside_neighbors (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity)
     {a b r : V} (p : G.Walk a b) (hp : p.IsPath)
     (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
@@ -51683,7 +51513,7 @@ theorem two_marks (p : G.Walk a b) (hp : p.IsPath)
   · exact Or.inl (Graph189CycleEdgeMarks.positions p hp mx C hc off uv (show I < K from before) l h)
   · exact Or.inr (Graph189CycleEdgeMarks.positions p hp mx C hc off (Sym2.eq_swap ▸ uv) (show K < I from after) h l)
 theorem data (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity) (minimum : ∀ v, 3 ≤ G.degree v)
     (p : G.Walk a b) (hp : p.IsPath) (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
     (C : G.Walk r r) (hc : C.IsCycle) (five : C.length=5) (off : ∀ v∈C.support,v∉p.support)
@@ -51789,7 +51619,7 @@ open Finset SimpleGraph Graph189ExteriorGap
 namespace Graph189FiveCycleIsolated
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem excluded (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity) (minimum : ∀ v, 3 ≤ G.degree v)
     {a b r : V} (p : G.Walk a b) (hp : p.IsPath) (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
     (C : G.Walk r r) (hc : C.IsCycle) (five : C.length=5) (off : ∀ v∈C.support,v∉p.support)
@@ -51864,7 +51694,7 @@ theorem finite_rows [DecidableRel G.Adj] (p : G.Walk a b) (u : V) :
   rw [←eq,card_image_of_injective _ Fin.val_injective]
 variable [Fintype V] [Nontrivial V] [DecidableRel G.Adj]
 theorem excluded (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity) (minimum : ∀ v, 3 ≤ G.degree v)
     {r : V} (p : G.Walk a b) (hp : p.IsPath) (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
     (C : G.Walk r r) (hc : C.IsCycle) (five : C.length=5) (off : ∀ v∈C.support,v∉p.support)
@@ -52204,7 +52034,7 @@ open Finset SimpleGraph Graph189ExteriorGap
 namespace Graph189FiveCycleLarge
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem excluded (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity) (minimum : ∀ v, 3 ≤ G.degree v)
     {a b r : V} (p : G.Walk a b) (hp : p.IsPath) (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
     (C : G.Walk r r) (hc : C.IsCycle) (five : C.length=5) (off : ∀ v∈C.support,v∉p.support)
@@ -52362,7 +52192,7 @@ open Finset SimpleGraph Graph189ExteriorGap
 namespace Graph189SixAllConnected
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem exterior_four (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity) (minimum : ∀ v, 3 ≤ G.degree v)
     {a b r : V} (p : G.Walk a b) (hp : p.IsPath) (mx : ∀ {u v}, ∀ q : G.Walk u v, q.IsPath → q.length ≤ p.length)
     (C : G.Walk r r) (hc : C.IsCycle) (off : ∀ v∈C.support,v∉p.support) : C.length≤4 := by
@@ -52384,9 +52214,9 @@ theorem exterior_four (hcG : G.Connected)
   · exact Graph189FiveCycleAttached.excluded hcG cap degree conn minimum p hp mx C hc five off six
   exact Graph189FiveCycleSpanning.excluded hcG degree point minimum p hp mx C hc five off (by change E.card=5; omega)
 theorem traceable (hcG : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (conn : 2 ≤ G.vertexConnectivity) (minimum : ∀ v, 3 ≤ G.degree v) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have point (v : V) : G.distEven v≤7 := by
     have h := (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -52426,9 +52256,9 @@ theorem traceable (hcG : G.Connected)
   change p.support.length+E.card=Fintype.card V at pop
   exact Graph189SixThreeConnected.traceable_of_four hcG cap degree minimum p hp (by omega)
 theorem large (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (degree : G.secondSmallestDegree=6) (order : 20 ≤ Fintype.card V) :
-    ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have point (v : V) : G.distEven v≤1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans cap
@@ -52497,7 +52327,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph
 theorem data {u v : V} (p : G.Walk u v) (hp : p.IsPath) (t : Fin p.support.length)
     (mx : ∀ {a b}, ∀ q : G.Walk a b, q.IsPath → p.support[t.val]∈q.support → q.length ≤ p.length)
     (six : G.secondSmallestDegree=6) (order : Fintype.card V≤19)
-    (cap : ∀ w, G.distEven w ≤ G.secondSmallestDegree+1)
+    (cap : EvenBoundRight G)
     (high : ∀ {w : V}, w∉p.support → G.secondSmallestDegree ≤ G.degree w)
     (present : (p.support.toFinsetᶜ : Finset V).Nonempty)
     (small : (p.support.toFinsetᶜ : Finset V).card≤5) :
@@ -52554,10 +52384,10 @@ open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R2
 namespace Graph189SixOrder
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem of_deletions (hc : G.Connected)
-    (bound : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (bound : MaxEvenBound G)
     (six : G.secondSmallestDegree=6) (order : Fintype.card V≤19)
     (hn : 2*G.secondSmallestDegree+3 ≤ Fintype.card V) (uncut : ∀ c : V, (G.induce {v : V | v≠c}).Connected) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have upper (v : V) : G.distEven v≤1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans bound
@@ -52613,9 +52443,9 @@ theorem of_deletions (hc : G.Connected)
   exact two_mark_exchange p hp t mx E (by omega) (fun {v} h => by simpa [E] using h)
     routes M sz links common (by omega) (by intro v _; have := cap v; omega)
 theorem traceable (hc : G.Connected)
-    (bound : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (bound : MaxEvenBound G)
     (six : G.secondSmallestDegree=6) (order : Fintype.card V≤19) :
-    ∃ a b : V, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    Traceable G := by
   classical
   have upper (v : V) : G.distEven v≤1+G.secondSmallestDegree :=
     (le_max' _ _ (mem_image_of_mem _ (mem_univ v))).trans bound
@@ -52635,8 +52465,8 @@ open Finset SimpleGraph
 namespace Graph189SixOriginal
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_six (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
-    (degree : G.secondSmallestDegree=6) : ∃ a b, ∃ p : G.Walk a b, p.IsHamiltonian := by
+    (cap : MaxEvenBound G)
+    (degree : G.secondSmallestDegree=6) : Traceable G := by
   classical
   by_cases small : Fintype.card V≤19
   · exact Graph189SixOrder.traceable hc cap degree small
@@ -52649,7 +52479,7 @@ open SimpleGraph Finset
 namespace Graph189SmallOrderWindow
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem necessary (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp)≤1+G.secondSmallestDegree)
+    (cap : MaxEvenBound G)
     (bad : ¬∃a b,∃p : G.Walk a b,p.IsHamiltonian) :
     let k := G.secondSmallestDegree
     let n := Fintype.card V
@@ -52697,8 +52527,8 @@ namespace Graph189ExteriorLeaf
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem traceable_three_connected (hc : G.Connected)
-    (cap : (univ.image (distEven G)).max' (by simp) ≤ 1 + G.secondSmallestDegree)
-    (conn : 3 ≤ G.vertexConnectivity) : ∃ a b, ∃ Q : G.Walk a b, Q.IsHamiltonian := by
+    (cap : MaxEvenBound G)
+    (conn : 3 ≤ G.vertexConnectivity) : Traceable G := by
   classical
   by_contra bad
   obtain ⟨lo, hi, _, upper, minimum, _⟩ := Graph189SmallOrderWindow.necessary hc cap bad
