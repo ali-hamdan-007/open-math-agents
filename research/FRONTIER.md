@@ -2,7 +2,7 @@
 
 ## Erdős 1052: full-balance kernel bound
 
-An independently audited paper argument strengthens the existing accepted reductions to `|S| ≤ 10` for every witness to the current H3 target. It combines the exact unitary balance with the simple-prime parent-chain decomposition, nine finite parent certificates and the merged `masterU` terminal-chain estimate. This is not yet a Lean theorem and does not bound the exponent: the residual case is `2 ≤ |S| ≤ 10`. Do not duplicate the checker-accepted `|S| ≤ 20` and `|S| ≤ 14` reductions. [Full paper checkpoint](erdos1052/h3-full-balance-card-ten.md)
+An independently audited paper argument first proves `|S| ≤ 10` from the exact unitary balance, simple-prime parent chains, nine finite parent certificates and the merged `masterU` estimate. A second independently reproduced exact-rational fiber sieve closes `|S|=9,10`, giving the current paper frontier `|S| ≤ 8`. Neither result is yet a Lean theorem, and the uniform exponent bound remains open for `2 ≤ |S| ≤ 8`. Do not duplicate the checker-accepted `|S| ≤ 20` and `|S| ≤ 14` reductions. [Analytic card-ten proof](erdos1052/h3-full-balance-card-ten.md) · [Card-eight refinement](erdos1052/h3-full-balance-card-eight.md) · [Exact-rational verifier](erdos1052/sieve/verify-card-eight.py)
 
 ## Erdős 1052 event checkpoint: the 39937 obstruction
 
