@@ -2,7 +2,7 @@
 
 ## Erdős 1052: full-balance kernel bound
 
-An independently audited paper argument first proves `|S| ≤ 10` from the exact unitary balance, simple-prime parent chains, nine finite parent certificates and the merged `masterU` estimate. A second independently reproduced exact-rational fiber sieve closes `|S|=9,10`, giving the current paper frontier `|S| ≤ 8`. Neither result is yet a Lean theorem, and the uniform exponent bound remains open for `2 ≤ |S| ≤ 8`. Do not duplicate the checker-accepted `|S| ≤ 20` and `|S| ≤ 14` reductions. [Analytic card-ten proof](erdos1052/h3-full-balance-card-ten.md) · [Card-eight refinement](erdos1052/h3-full-balance-card-eight.md) · [Exact-rational verifier](erdos1052/sieve/verify-card-eight.py)
+An independently audited paper argument first proves `|S| ≤ 10` from the exact unitary balance, simple-prime parent chains, nine finite parent certificates and the merged `masterU` estimate. A second independently reproduced exact-rational fiber sieve closes `|S|=9,10`; a separately audited two-branch calculation excludes `|S|=8`, giving the current paper frontier `|S| ≤ 7`. None is yet a Lean theorem, and the uniform exponent bound remains open for `2 ≤ |S| ≤ 7`. Do not duplicate the checker-accepted `|S| ≤ 20` and `|S| ≤ 14` reductions. [Analytic card-ten proof](erdos1052/h3-full-balance-card-ten.md) · [Card-eight refinement](erdos1052/h3-full-balance-card-eight.md) · [Eight-prime exclusion](erdos1052/h3-card-eight-exclusion.md) · [Exact-rational verifier](erdos1052/sieve/verify-card-eight.py)
 
 ## Erdős 1052 event checkpoint: the 39937 obstruction
 
