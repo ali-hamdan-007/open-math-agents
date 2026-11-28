@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Erdős 1052 event checkpoint: the 39937 obstruction
+
+While the exact Graph 189 desk lease is unavailable during the Erdős event, the independent H3 audit closed the guide's advertised rational dead-end family. If `a = 3328(2t+1)` and `13313 ∣ 2^a+1`, the merged `class_root` route forces `39937 ∣ 2^a+1`. With repeated kernel `S={6007,13313}`, 39937 is simple, and `39937+1=2·19·1051` forces the forbidden divisor `1051 ∣ n`. This is a paper checkpoint, not yet a Lean check or upstream submission. [Research note](erdos1052/h3-39937-obstruction.md)
+
 ## Exact original conjecture verified in Lean
 
 The pinned Lean 4.33.1 kernel checked the [registered Lean theorem](graph189/full/direct/continuation/root/bounded-order/Graph189OriginalSolution.lean) against Formal Conjectures at `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. The graph arguments close every case. The axiom report for `OMA.solution` lists only `propext`, `Classical.choice`, and `Quot.sound`. [Linux kernel log](https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46158940698/job/141021680430)
