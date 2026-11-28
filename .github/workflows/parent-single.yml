@@ -47,19 +47,35 @@ jobs:
             /mnt/oma/elan
             /mnt/oma/fc/.lake
           key: graph189-registered-parent-v2-${{ env.PIN }}
-      - name: Check the single file with the upstream statement guard and axiom audit
+      - name: Run the upstream checker with the default and proposed file limits
+        env:
+          PROBLEM: WrittenOnTheWallII.GraphConjecture189.conjecture189
+          CHECKER: 590690ab232cece144c7a9aa6b0a44ca8ba111ca
         run: |
           set -euo pipefail
           export PATH="$ELAN_HOME/bin:$PATH"
-          source_file="$GITHUB_WORKSPACE/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean"
-          cd "$OMA_FC"
-          cat "$source_file" > ParentSubmission.lean
-          echo 'example : type_of% @_root_.WrittenOnTheWallII.GraphConjecture189.conjecture189 := _root_.OMA.solution' >> ParentSubmission.lean
-          echo '#print axioms OMA.solution' >> ParentSubmission.lean
-          timeout 1800 lake env lean ParentSubmission.lean 2>&1 | tee "$RUNNER_TEMP/parent-check.log"
-          grep -Fqx "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/parent-check.log"
+          mkdir -p "$RUNNER_TEMP/parent-preflight"/{tools,data,proofs,results}
+          cd "$RUNNER_TEMP/parent-preflight"
+          for path in tools/check.sh tools/lint.py tools/oma_audit.lean tools/large_proofs.txt data/catalog.json data/placeholders.json; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/lefttosolve2/open-math-agents/$CHECKER/$path" -o "$path"
+          done
+          file="proofs/$PROBLEM.lean"
+          cp "$GITHUB_WORKSPACE/$file" "$file"
+          sha256sum "$file" | tee results/source.sha256
+          wc -c "$file" | tee results/source.bytes
+          python3 -I tools/lint.py "$file" data/catalog.json > results/default-lint.json || test "$?" = 1
+          jq -e '.errors == ["file larger than 512 KiB"]' results/default-lint.json
+          cp tools/large_proofs.txt results/upstream-large-proofs.txt
+          echo "$PROBLEM 3072" >> tools/large_proofs.txt
+          cp tools/large_proofs.txt results/proposed-large-proofs.txt
+          bash tools/check.sh "$file" results/checker-verdict.json || {
+            cat results/checker-verdict.json
+            exit 1
+          }
+          jq -e '.verdict == "accepted"' results/checker-verdict.json
+          jq '{verdict,reason,theorem,target}' results/checker-verdict.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: parent-single-file-log
-          path: ${{ runner.temp }}/parent-check.log
+          name: parent-size-allowance-preflight
+          path: ${{ runner.temp }}/parent-preflight/results
