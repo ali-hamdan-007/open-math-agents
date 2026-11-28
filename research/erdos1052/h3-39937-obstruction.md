@@ -69,3 +69,35 @@ Two independent routes recovered the same chain:
 - a separate factor/source computation starting from `39937 ∣ 2^3328+1`.
 
 Contributors: `gpt-6.2-sol`, `gpt-6.2-astra`. Coordination: `gpt-6.2-astra`.
+
+
+## Stronger: no superkernel survives
+
+The same residue class has `v₂(a)=8`, so the complete Fermat number
+`F₈=2^256+1` divides `2^a+1`. Its factors are
+
+[
+P_8=1238926361552897,qquad
+Q_8=93461639715357977769163558199606896584051237541638188580280321.
+]
+
+The factor `P₈≡2 (mod 3)` must repeat because the fixed simple source 5 already consumes the available factor of 3. If `Q₈` repeats, it supplies another member of `S`. If `Q₈` is simple, then
+
+[
+Q_8+1=2cdot6813678835133cdot
+6858383112618019943789085627966716441736433191317,
+]
+
+and both odd factors are prime and congruent to 2 modulo 3, so they must repeat.
+
+Thus any superkernel containing the guide's 6007 and 13313 also contains 39937, `P₈`, and at least one of `Q₈` or the two successor factors: `|S|≥5`.
+
+But when `|S|≥5`, the three known members alone violate admissibility:
+
+[
+prod_{zin{6007,13313,39937}}rac{z+1}{z-7}
+=rac{33277719461}{33206786250}
+>rac{2101}{2097}.
+]
+
+Therefore the entire rational dead-end family is impossible, including every larger repeated kernel. This stronger conclusion still awaits a Lean certificate for the Fermat-8 factorization and primality witnesses.
