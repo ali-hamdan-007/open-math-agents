@@ -8,6 +8,8 @@ The [single-file proof](https://github.com/ali-hamdan-007/open-math-agents/blob/
 
 The unmodified [upstream checker](https://github.com/lefttosolve2/open-math-agents/blob/590690ab232cece144c7a9aa6b0a44ca8ba111ca/tools/check.sh) on the fork returned `accepted` against the registered problem when the fork runner had a 3 MiB per-problem allowance. Its allowance file was the only project policy file changed for that test. The published registry yields a single lint error at 512 KiB, while a 2.5 MiB entry passes the same linter. [Full checker run](https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46203041074) · [Three full-file checker receipts](parent-verification.json)
 
+Ali posted the smaller proof, its checksum, the full checker receipt and a revised **2.5 MiB** allowance request on the existing official parent PR. Its signed head still contains the original proof. Once upstream enables a sufficient allowance, the exact smaller file can replace it on the same PR. [Upstream submission update](https://github.com/lefttosolve2/open-math-agents/pull/34187#issuecomment-7247720021)
+
 To regenerate these exact bytes, use the research checkout at this checkpoint and a Formal Conjectures checkout at `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. The [rebuild script](parent-assembly/rebuild.py) verifies the output SHA-256. In a clone that only fetched the research branch, fetch the three immutable fork commits used by the packer first.
 
 ```sh
