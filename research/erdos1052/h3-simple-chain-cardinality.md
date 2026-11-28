@@ -1,4 +1,4 @@
-# H3 simple-prime chains force at least eleven repeated odd primes
+# H3 simple-prime chains force at least thirteen repeated odd primes
 
 Write `S` for the repeated odd prime support in the exact live H3 branch and
 `P` for its simple odd prime support.  The branch assumptions give `5 ∈ S`, a
@@ -33,15 +33,23 @@ The independently reproduced run gives:
 | 8 | 411 | 1.999969 |
 | 9 | 1,440 | 1.999883 |
 | 10 | 5,517 | 1.999997 |
+| 11 | 22,342 | 1.999998808842 |
+| 12 | 95,620 | 1.999999946147 |
 
-Thus the exact H3 assumptions force `|S| ≥ 11`.  The estimate is not, by
-itself, a uniform exponent bound: a fixed support of size fourteen already
-escapes this estimator.  The result is a paper-and-exact-computation
-certificate, not yet a Lean theorem or official checker verdict.
+Thus the exact H3 assumptions force `|S| ≥ 13`.  Sizes through ten use the
+direct exact checker.  For sizes eleven and twelve the accelerated checker
+floors every nonnegative discount to a multiple of `2^-64`; it therefore
+subtracts no more than the exact formula and remains a rigorous upper bound.
+Its recursion is unchanged and exhaustive.  The estimate is not, by itself,
+a uniform exponent bound: a fixed support of size fourteen already escapes
+this estimator.  The result is a paper-and-exact-computation certificate,
+not yet a Lean theorem or official checker verdict.
 
 Run:
 
 ```text
 python -u research/erdos1052/sieve/verify-h3-simple-chains.py
+python -u research/erdos1052/sieve/verify-h3-simple-chains-conservative.py 11 12
 ```
+
 
