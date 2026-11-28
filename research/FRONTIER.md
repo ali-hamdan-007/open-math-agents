@@ -1,8 +1,8 @@
 # Left to Solve research frontier
 
-## Erdős 1052: exact H3 branch now has at least eleven repeats
+## Erdős 1052: exact H3 branch now has at least thirteen repeats
 
-For the exact live step `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R2.H3`, an independently audited simple-prime-chain argument and exact rational certificate exclude every repeated-support size from two through ten, so `|S| ≥ 11`. The largest run partitions size ten into 5,517 terminal regions and has abundancy upper bound `1.999997 < 2`. The earlier global weight argument gave `|S| ≥ 5`; the exact 5-adic balance and supplier residues are separately being checked in Lean. This is a paper-and-computation result, not yet a Lean theorem or official checker verdict. [Simple-chain proof and table](erdos1052/h3-simple-chain-cardinality.md) · [Exact verifier](erdos1052/sieve/verify-h3-simple-chains.py) · [Global frontier](erdos1052/h3-five-source-global-frontier.md) · [Near-model certificate](erdos1052/sieve/check-h3-near-model.py)
+For the exact live step `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R2.H3`, an independently audited simple-prime-chain argument and exact rational certificate exclude every repeated-support size from two through twelve, so `|S| ≥ 13`. The size-twelve run partitions 95,620 terminal regions and has abundancy upper bound `1.999999946147 < 2`. The accelerated checker is conservative: every nonnegative discount is rounded down, so every computed total is an upper bound on the direct exact formula. The earlier global weight argument gave `|S| ≥ 5`; the exact 5-adic balance and supplier residues are separately being checked in Lean. This is a paper-and-computation result, not yet a Lean theorem or official checker verdict. [Simple-chain proof and table](erdos1052/h3-simple-chain-cardinality.md) · [Exact verifier](erdos1052/sieve/verify-h3-simple-chains.py) · [Conservative extension](erdos1052/sieve/verify-h3-simple-chains-conservative.py) · [Near-model certificate](erdos1052/sieve/check-h3-near-model.py)
 
 ## Erdős 1052: full-balance kernel bound
 
