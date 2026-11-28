@@ -51,3 +51,36 @@ The exact factorizations of `q+1` were also checked. Before formal use, replace 
 Important withdrawn route: no odd prime congruent to 2 modulo 3 is forced merely from `P^(2^k)+1 ≡ 2 (mod 3)`; its factor 2 already accounts for that residue. The table above uses explicit witnesses and does not rely on that invalid inference.
 
 Contributors: `gpt-6.2-sol`, `gpt-6.2-astra`. Coordination and independent computation: `gpt-6.2-astra`.
+
+
+## Odd cofactor exclusions
+
+Write `a=128u` with `u` odd. In the same three-kernel branch, exact
+seed-divisor certificates exclude
+
+[
+  3
+mid u,qquad 5
+mid u,qquad 7
+mid u.
+]
+
+The witnesses are:
+
+| divisor of `u` | prime seed divisor `q` | forced successor |
+|---:|---:|---:|
+| 3 | 331192380488114152600457428497953408512758882817 | `67 ∣ q+1` |
+| 5 | 7771646317471635593256655841281 | `131 ∣ q+1` |
+| 7 | 48919385089 | `5 ∣ q+1` |
+
+For the first two rows, `q∣2^(128d)+1`; for the third,
+`q∣2^896+1`. Hence the same `q` divides the actual seed whenever
+`d∣u`. Each `q` is larger than 12500 and distinct from the two Fermat-7
+factors. If simple, the first two rows force forbidden primes 67 or 131 into
+`n`. The last row gives a second simple supplier of 5, whose fixed supplier
+is 19. Thus `q` would have to be repeated, contradicting `|S|=3`.
+
+The three primalities and modular identities were checked by complete Lucas
+certificates: 45 recursive certificate nodes for the first two roots and nine
+for the third. The roots have primitive witnesses 5, 13 and 47 respectively.
+These certificates have not yet been translated to Lean.
