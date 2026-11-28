@@ -2,7 +2,7 @@
 
 ## Erdős 1052 event checkpoint: the 39937 obstruction
 
-While the exact Graph 189 desk lease is unavailable during the Erdős event, the independent H3 audit closed the guide's advertised rational dead-end family. If `a = 3328(2t+1)` and `13313 ∣ 2^a+1`, the merged `class_root` route forces `39937 ∣ 2^a+1`. With repeated kernel `S={6007,13313}`, 39937 is simple, and `39937+1=2·19·1051` forces the forbidden divisor `1051 ∣ n`. This is a paper checkpoint, not yet a Lean check or upstream submission. [Research note](erdos1052/h3-39937-obstruction.md)
+While the exact Graph 189 desk lease is unavailable during the Erdős event, the independent H3 audit closed the guide's advertised rational dead-end family. If `a = 3328(2t+1)` and `13313 ∣ 2^a+1`, the merged `class_root` route forces `39937 ∣ 2^a+1`. With repeated kernel `S={6007,13313}`, 39937 is simple, and `39937+1=2·19·1051` forces the forbidden divisor `1051 ∣ n`. This is a paper checkpoint, not yet a Lean check or upstream submission. [39937 obstruction](erdos1052/h3-39937-obstruction.md) · [Why the exact balance is essential](erdos1052/h3-balance-essential.md) · [Fermat-7 dyadic witnesses](erdos1052/h3-f7-dyadic-witnesses.md) · [Odd-cofactor exclusions](erdos1052/h3-a-odd-cofactor-exclusions.md)
 
 ## Exact original conjecture verified in Lean
 
