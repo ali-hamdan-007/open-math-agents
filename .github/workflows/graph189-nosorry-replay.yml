@@ -1,0 +1,58 @@
+name: Replay the Graph 189 nosorry proof
+on:
+  push:
+    branches: ['research/graph189-nosorry-*']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      NV: /opt/nv
+      PACKAGE_URL: https://github.com/ali-hamdan-007/graph189-nosorry
+      PACKAGE_COMMIT: b0ca5b78ac8c9559f677af4d0218d142d737629b
+      TARGET: WrittenOnTheWallII.GraphConjecture189.conjecture189
+      VERIFIER_PIN: 0a6c6f99ece4eface8a7e6488cb53e4caab86925
+      FORMAL_PIN: f9b3868d5ca994a7bf95039bcec05338c0c21e2f
+    steps:
+      - name: Prepare the official verifier and reference
+        run: |
+          set -euo pipefail
+          sudo mkdir -p "$NV"
+          sudo chown "$(id -u):$(id -g)" "$NV"
+          mkdir -p "$NV/in" "$NV/out"
+          git init -q "$NV/base"
+          git -C "$NV/base" fetch -q --depth 1 https://github.com/nosorry-maths/nosorry-verify "$VERIFIER_PIN"
+          git -C "$NV/base" checkout -q --detach FETCH_HEAD
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/$FORMAL_PIN/FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean" -o "$NV/in/Challenge.lean"
+          echo "45121063d4d0e1045b51625b09a70bfdc91ff92f905f0d9acab92a657147ef6b  $NV/in/Challenge.lean" | sha256sum --check
+          jq -n --arg url "$PACKAGE_URL" --arg commit "$PACKAGE_COMMIT" --arg target "$TARGET" --arg nonce "$(openssl rand -hex 16)" '{kind:"proof",$target,$nonce,repo:{$url,$commit,module:"Graph189"}}' > "$NV/in/plan.json"
+      - name: Resolve dependencies and build the reference imports
+        run: |
+          set -euo pipefail
+          node "$NV/base/scripts/setup-repo.mjs"
+          if [[ -s "$NV/out/setup-error.txt" ]]; then cat "$NV/out/setup-error.txt"; exit 1; fi
+      - name: Independent repository build and kernel replay
+        run: |
+          set -euo pipefail
+          avail=$(df -m --output=avail /mnt | awk 'NR==2 {print $1}')
+          mb=$((avail - 8192))
+          if (( mb > 12288 )); then mb=12288; fi
+          if (( mb >= 2048 )); then
+            sudo fallocate -l "${mb}M" /mnt/nv-swap
+            sudo chmod 600 /mnt/nv-swap
+            sudo mkswap -q /mnt/nv-swap
+            sudo swapon /mnt/nv-swap
+          fi
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin outsider
+          node "$NV/base/verifier/run-plan.mjs"
+          jq -e '(.stages | [.sub.code,.ref.code,.compare.code,.kernel.code]) == [0,0,0,0]' "$NV/out/result.json"
+          jq -er '.stages.compare.out | split("\n") | map(select(length > 0)) | last | fromjson' "$NV/out/result.json" > "$NV/out/compare.json"
+          jq -e --arg target "$TARGET" '.ok and (.target == $target) and .is_theorem and .type_matches and .levels_match and (.has_sorry == false) and (.definition_mismatches == []) and (.forbidden_axioms == []) and (.open_lemmas == []) and ((.axioms | sort) == ["Classical.choice","Quot.sound","propext"]) and .replay.ok and (.replay.checked > 0)' "$NV/out/compare.json"
+          jq '{target,type_matches,levels_match,axioms,has_sorry,replay}' "$NV/out/compare.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph189-nosorry-replay
+          path: /opt/nv/out
