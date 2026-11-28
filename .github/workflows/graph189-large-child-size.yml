@@ -1,0 +1,73 @@
+name: Check the size-limited Graph 189 large-order proof files
+on:
+  push:
+    branches: [research/graph189-large-child-size-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      PIN: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+      CHECKER: 10395e3c391a69aea23bee0dedf61fb9786b34b6
+      OMA_FC: /mnt/oma/fc
+      ELAN_HOME: /mnt/oma/elan
+      CHILD: WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned tools and formal statement
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" fetch -q --depth 1 https://github.com/google-deepmind/formal-conjectures "$PIN"
+          git -C "$OMA_FC" checkout -q FETCH_HEAD
+          cd "$GITHUB_WORKSPACE/large-child"
+          mkdir -p tools data results
+          for path in tools/check.sh tools/lint.py tools/oma_audit.lean tools/large_proofs.txt data/catalog.json data/placeholders.json; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/lefttosolve2/open-math-agents/$CHECKER/$path" -o "$path"
+          done
+      - uses: actions/cache/restore@v4
+        id: warm
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: graph189-registered-parent-v2-${{ env.PIN }}
+      - name: Install the pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          if [[ ! -x "$ELAN_HOME/bin/lake" ]]; then
+            curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+            sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          fi
+          export PATH="$ELAN_HOME/bin:$PATH"
+          cd "$OMA_FC"
+          if [[ "${{ steps.warm.outputs.cache-hit }}" != true ]]; then lake exe cache get; fi
+          lake build FormalConjectures.WrittenOnTheWallII.GraphConjecture189
+      - uses: actions/cache/save@v4
+        if: steps.warm.outputs.cache-hit != 'true'
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: graph189-registered-parent-v2-${{ env.PIN }}
+      - name: Run the upstream checker on the split and three proposed proofs
+        run: |
+          set -euo pipefail
+          export PATH="$ELAN_HOME/bin:$PATH"
+          cd "$GITHUB_WORKSPACE/large-child"
+          rc=0
+          for file in "reductions/$CHILD.lean" "proofs/$CHILD.H1.lean" "proofs/$CHILD.H2.lean" "proofs/$CHILD.H3.lean"; do
+            result="results/$(basename "$file" .lean).json"
+            bash tools/check.sh "$file" "$result" || rc=1
+            if [[ -f "$result" ]]; then jq '{status,reason,axioms}' "$result"; fi
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: large-child-verdicts
+          path: large-child/results
