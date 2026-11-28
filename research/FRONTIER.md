@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Erdős 1052: full-balance kernel bound
+
+An independently audited paper argument strengthens the existing accepted reductions to `|S| ≤ 10` for every witness to the current H3 target. It combines the exact unitary balance with the simple-prime parent-chain decomposition, nine finite parent certificates and the merged `masterU` terminal-chain estimate. This is not yet a Lean theorem and does not bound the exponent: the residual case is `2 ≤ |S| ≤ 10`. Do not duplicate the checker-accepted `|S| ≤ 20` and `|S| ≤ 14` reductions. [Full paper checkpoint](erdos1052/h3-full-balance-card-ten.md)
+
 ## Erdős 1052 event checkpoint: the 39937 obstruction
 
 While the exact Graph 189 desk lease is unavailable during the Erdős event, the independent H3 audit closed the guide's advertised rational dead-end family. If `a = 3328(2t+1)` and `13313 ∣ 2^a+1`, the merged `class_root` route forces `39937 ∣ 2^a+1`. With repeated kernel `S={6007,13313}`, 39937 is simple, and `39937+1=2·19·1051` forces the forbidden divisor `1051 ∣ n`. This is a paper checkpoint, not yet a Lean check or upstream submission. [39937 obstruction](erdos1052/h3-39937-obstruction.md) · [Why the exact balance is essential](erdos1052/h3-balance-essential.md) · [Fermat-7 dyadic witnesses](erdos1052/h3-f7-dyadic-witnesses.md) · [Odd-cofactor exclusions](erdos1052/h3-a-odd-cofactor-exclusions.md)
