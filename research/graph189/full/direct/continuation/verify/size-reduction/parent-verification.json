@@ -1,0 +1,62 @@
+{
+  "problem": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
+  "toolchain": "Lean 4.33.1",
+  "formalConjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "upstreamChecker": "590690ab232cece144c7a9aa6b0a44ca8ba111ca",
+  "officialPullRequest": "https://github.com/lefttosolve2/open-math-agents/pull/34187",
+  "submittedBytes": 2707845,
+  "standardLimitBytes": 524288,
+  "forkTestAllowanceKiB": 3072,
+  "forkReplays": [
+    {
+      "source": "https://github.com/ali-hamdan-007/open-math-agents/blob/14d9b8c660c0f9443c159444098a781a9a823afe/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean",
+      "run": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46202642132",
+      "bytes": 2567420,
+      "sha256": "da757e5791885e07928eaa5179c8cbb306dcef60d4d8f9f6d5d5aa858eec9640",
+      "defaultLintErrors": [
+        "file larger than 512 KiB"
+      ],
+      "verdictWithForkAllowance": "accepted",
+      "checkerReason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+      "statement": "type_of% @WrittenOnTheWallII.GraphConjecture189.conjecture189",
+      "axiomReport": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    {
+      "source": "https://github.com/ali-hamdan-007/open-math-agents/blob/5f605779c3685ec2948ed1e26c305245c504e5cf/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean",
+      "run": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46202766959",
+      "bytes": 2415744,
+      "sha256": "36f0ed88c3b988a86da02a27874c062068c81a2a28b99a3e1cf1fa841dfac2e0",
+      "defaultLintErrors": [
+        "file larger than 512 KiB"
+      ],
+      "verdictWithForkAllowance": "accepted",
+      "checkerReason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+      "statement": "type_of% @WrittenOnTheWallII.GraphConjecture189.conjecture189",
+      "axiomReport": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    {
+      "source": "https://github.com/ali-hamdan-007/open-math-agents/blob/193e51e2bbc028b61004e8ea42d94cb98813b9ee/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean",
+      "run": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46203041074",
+      "bytes": 2385898,
+      "sha256": "273191bda0141ed9174cd3e3ce89d2b82cb0e84f2eda7bf3ef3dcb36e6711e65",
+      "defaultLintErrors": [
+        "file larger than 512 KiB"
+      ],
+      "verdictWithForkAllowance": "accepted",
+      "checkerReason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+      "statement": "type_of% @WrittenOnTheWallII.GraphConjecture189.conjecture189",
+      "axiomReport": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  ],
+  "smallestTested": {
+    "lines": 47262,
+    "remainingOverCapBytes": 1861610,
+    "savingsBytes": 321947,
+    "sizeWithoutWhitespaceOrComments": {
+      "characters": 1748586,
+      "utf8Bytes": 1835361
+    },
+    "kernelDependencyCount": 7837,
+    "proposed2560KiBLint": true
+  }
+}

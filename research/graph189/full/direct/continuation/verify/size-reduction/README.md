@@ -2,6 +2,21 @@
 
 The single-file submission uses 2,707,845 bytes. The standard Left to Solve limit is 524,288 raw UTF-8 bytes. Removing all whitespace and line comments from the signed file still leaves 2,080,505 bytes. That count measures the existing presentation and does not bound the size of another proof. The original submission requests a 3 MiB per-problem allowance. [Upstream pull request](https://github.com/lefttosolve2/open-math-agents/pull/34187) · [Size policy](https://github.com/lefttosolve2/open-math-agents/blob/main/tools/large_proofs.txt)
 
+## Smallest full proof verified in this session
+
+The [single-file proof](https://github.com/ali-hamdan-007/open-math-agents/blob/193e51e2bbc028b61004e8ea42d94cb98813b9ee/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean) has 47,262 lines and 2,385,898 raw UTF-8 bytes. The degree-five path exchange and the [uniform separating-pair argument](Graph189MixedUniformOrder.lean) remove two families of case proofs. The [revised argument from degree seven](Graph189StructuralSeven.lean) combines those paths with the existing three-connected case. The dependency audit found 7,837 reachable research constants and the packer retained 1,484 source declarations from 449 modules. Removing all comments and whitespace leaves 1,835,361 bytes for this presentation. The submitted file was larger by 321,947 bytes (11.9%).
+
+The unmodified [upstream checker](https://github.com/lefttosolve2/open-math-agents/blob/590690ab232cece144c7a9aa6b0a44ca8ba111ca/tools/check.sh) on the fork returned `accepted` against the registered problem when the fork runner had a 3 MiB per-problem allowance. Its allowance file was the only project policy file changed for that test. The published registry yields a single lint error at 512 KiB, while a 2.5 MiB entry passes the same linter. [Full checker run](https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46203041074) · [Three full-file checker receipts](parent-verification.json)
+
+To regenerate these exact bytes, use the research checkout at this checkpoint and a Formal Conjectures checkout at `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. The [rebuild script](parent-assembly/rebuild.py) verifies the output SHA-256. In a clone that only fetched the research branch, fetch the three immutable fork commits used by the packer first.
+
+```sh
+git fetch origin be02fab7011704d4d4fcb24924d84da5d32617b2 c94a8e320d9733e8e6270a58d0925c89ab9ed327 bdd2d89d3c5be8d748dddbcdb389b3ce01108446
+python3 research/graph189/full/direct/continuation/verify/size-reduction/parent-assembly/rebuild.py . /path/to/formal-conjectures --output /tmp/Graph189.lean
+```
+
+## Earlier full proof sizes and the component route
+
 The [refactored full parent](https://github.com/ali-hamdan-007/open-math-agents/blob/c94a8e320d9733e8e6270a58d0925c89ab9ed327/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean) shares six repeated graph predicates, the longest-path hypotheses and existing side-path lemmas. It uses 2,662,072 bytes, saving 45,773. Its SHA-256 is `7c1f6bc56d23b558b39832cec3a6c56e66b3da870e98d6b0b79071bd3a96e2b9`. The pinned Lean checker confirmed the exact original type of `OMA.solution` and the axiom list `[propext, Classical.choice, Quot.sound]`. [Parent kernel log](https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46199204329)
 
 Replacing the general short-order proof for the degree-five, degree-two case with the ordinary-path and deletion argument brings the [complete single file](https://github.com/ali-hamdan-007/open-math-agents/blob/4c9300392a387b3ed5bbb43c747d961d3cfb4d90/proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean) to 2,567,420 bytes, saving 140,425 bytes against the signed submission. The degree-six argument still uses part of the earlier short-order proof. Lean rechecked the exact registered type and reported only `propext`, `Classical.choice`, and `Quot.sound`. The full file's SHA-256 is `da757e5791885e07928eaa5179c8cbb306dcef60d4d8f9f6d5d5aa858eec9640`. [Single-file kernel check](https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46201894210/job/141155779758)

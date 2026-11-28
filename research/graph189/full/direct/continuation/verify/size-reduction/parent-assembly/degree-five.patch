@@ -1,0 +1,227 @@
+--- a/Graph189FiveFourExterior.lean
++++ b/Graph189FiveFourExterior.lean
+@@ -93,0 +94 @@
++  change ∀ x y : E, x ≠ y → ∃ q : H.Walk x y, q.IsHamiltonian
+@@ -107 +108 @@
+-  let W := insert c {a.val,b.val}
++  let W : Finset V := insert c {a.val,b.val}
+@@ -116 +117 @@
+-  let f : W ↪ E := ⟨fun u => ⟨u.val,inc u.property⟩,fun _ _ h => Subtype.ext (congrArg Subtype.val h)⟩
++  let f : W ↪ E := ⟨fun u => ⟨u.val,inc u.property⟩,fun _ _ h => Subtype.ext (congrArg (fun w : E => w.val) h)⟩
+@@ -150 +151,4 @@
+-      exact route_of_induced_hamilton p E out hq.reverse
++      have reverse : q.reverse.IsHamiltonian := by
++        intro w
++        simpa only [Walk.support_reverse, List.count_reverse] using hq w
++      exact route_of_induced_hamilton p E out reverse
+--- a/Graph189FiveLeafNeighbors.lean
++++ b/Graph189FiveLeafNeighbors.lean
+@@ -67 +67 @@
+-      have hr : r.IsPath := Walk.IsPath.mk' (by simp [r,xz,yx.symm,zy.ne,yd.ne,dz.symm,dx.symm])
++      have hr : r.IsPath := Walk.IsPath.mk' (by simp [r,xz,yx.symm,zy.ne,yd.ne,Ne.symm dz,dx.symm])
+--- a/Graph189FiveOriginal.lean
++++ b/Graph189FiveOriginal.lean
+@@ -2 +2,3 @@
+-import Graph189FiveShortOrder
++import Graph189FiveTwoOrdinary
++import Graph189FiveTwoDeletion
++import Graph189LayerCutoff
+@@ -4,0 +7 @@
++open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
+@@ -8,2 +11 @@
+-/-- The exact registered conjecture holds whenever the second entry of the
+-nondecreasing degree sequence equals five. -/
++/-- The exact registered conjecture for second-smallest degree five. -/
+@@ -18,0 +21,2 @@
++  have point (v : V) : G.distEven v ≤ G.secondSmallestDegree+1 := by
++    simpa only [Nat.add_comm] using localCap v
+@@ -21,3 +25,39 @@
+-  obtain ⟨z,eq⟩ := G.exists_minimal_degree_vertex
+-  have two := Graph189CutBounds.two_le_degree hc localCap (by omega) z
+-  exact Graph189FiveShortOrder.traceable_two hc cap k5 z (by omega)
++  by_cases uncut : ∀ z : V, (G.induce {v : V | v≠z}).Connected
++  · obtain ⟨z,e⟩ := G.exists_minimal_degree_vertex
++    have lb := Graph189CutBounds.two_le_degree hc localCap (by omega) z
++    have degree : G.degree z=2 := by omega
++    have high (w : V) (ne : w≠z) : 5 ≤ G.degree w := by
++      have pair := degree_pair (G:=G) w z ne
++      omega
++    have cuts (U : Finset V) (small : U.card < 2) : (G.induce {v : V | v∉U}).Connected := by
++      by_cases empty : U=∅
++      · subst U
++        rw [show {v : V | v∉(∅ : Finset V)}=Set.univ by ext; simp]
++        exact hc.map G.induceUnivIso.symm.toHom G.induceUnivIso.symm.surjective
++      obtain ⟨v,rfl⟩ := card_eq_one.mp (show U.card=1 by have := card_pos.mpr (nonempty_iff_ne_empty.mpr empty); omega)
++      rw [show {t : V | t∉({v} : Finset V)}={t : V | t≠v} by ext; simp]
++      exact uncut v
++    have limit : Fintype.card V ≤ 16 := by
++      have bound := Graph189LayerCutoff.order_of_small_degree G hc z 5
++        (fun v => by simpa only [k5] using point v) (by rw [degree]; decide)
++      rw [degree] at bound
++      exact bound
++    have quota (v : V) : (univ.filter (fun t => G.dist v t=2)).card ≤ 5 := by
++      let T := univ.filter (fun t => G.dist v t=2)
++      have self : v∉T := by simp [T]
++      have sub : insert v T ⊆ univ.filter (fun t => Even (G.dist v t)) := by
++        intro t ht
++        rcases mem_insert.mp ht with rfl|h
++        · simp
++        · exact mem_filter.mpr ⟨mem_univ _,by rw [(mem_filter.mp h).2]; decide⟩
++      have bd := card_le_card sub
++      rw [card_insert_of_notMem self] at bd
++      change T.card+1 ≤ G.distEven v at bd
++      have := localCap v
++      change T.card ≤ 5
++      omega
++    rcases Graph189FiveTwoOrdinary.traceable_or_deletion cuts z degree high quota limit with path|⟨a,b,q,hq⟩
++    · exact path
++    · exact Graph189FiveTwoDeletion.traceable hc z degree point k5 q hq
++  · push Not at uncut
++    exact Graph189CutH1.cut_vertex_case G hc localCap (by omega) uncut
+--- /dev/null
++++ b/Graph189FiveTriangleExchange.lean
+@@ -0,0 +1,134 @@
++import Graph189FiveTriangleLayout
++import Graph189GapExchange
++
++open Finset SimpleGraph Graph189ExteriorGap Graph189FiveTripleMatching
++namespace Graph189FiveTriangleExchange
++variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
++variable {u v : V}
++
++private def start (t : ℕ) := if t=0 then 10 else 0
++private def slots (t : ℕ) := Ico (start t) (start t+3) ∪
++  ((marks t).image (fun i => i-1) ∪ (marks t).image (fun i => i+1))
++
++/-- The only four triangle layouts each have six distinct witnesses
++after one protected tail exchange. -/
++theorem exclude (p : G.Walk u v) (hp : p.IsPath) (t : Fin p.support.length)
++    (mx : ∀ {a b}, ∀ q : G.Walk a b, q.IsPath → p.support[t.val]∈q.support → q.length≤p.length)
++    (low : G.degree p.support[t.val]<G.secondSmallestDegree)
++    (cap : ∀ v, G.distEven v≤G.secondSmallestDegree+1)
++    (k5 : G.secondSmallestDegree=5) (order : Fintype.card V≤16)
++    (size : (p.support.toFinsetᶜ : Finset V).card=3) : False := by
++  classical
++  let E := (p.support.toFinsetᶜ : Finset V)
++  change E.card=3 at size
++  obtain ⟨length,pos,paths,links⟩ := Graph189FiveTriangleLayout.data p hp t mx low cap k5 order size
++  obtain ⟨x,hx,y,hy,ne⟩ := one_lt_card.mp (show 1<E.card by omega)
++  let X : E := ⟨x,hx⟩
++  let Y : E := ⟨y,hy⟩
++  obtain ⟨s,hs⟩ := paths X Y (fun e => ne (congrArg Subtype.val e))
++  let f := (Embedding.induce (G:=G) (E : Set V)).toHom
++  let q := s.map f
++  have hq := hs.isPath.map Subtype.val_injective (f:=f)
++  have dis : List.Disjoint q.support p.support := by
++    apply List.disjoint_left.mpr
++    intro w hw
++    rw [show q.support=s.support.map f from Walk.support_map _ _] at hw
++    obtain ⟨w,_,rfl⟩ := List.mem_map.mp hw
++    have := w.property
++    simpa [E,f] using this
++  have qlen : q.support.length=3 := by
++    change (s.map f).support.length=3
++    rw [Walk.support_map,List.length_map,hs.length_support]
++    exact (Fintype.card_coe E).trans size
++  let M := (univ : Finset (Fin p.support.length)).filter (fun i => i.val∈marks t.val)
++  have touch (i : Fin p.support.length) (hi : i∈M) : G.Adj p.support[i.val] x ∧ G.Adj p.support[i.val] y := by
++    have get (w : V) (hw : w∈E) : G.Adj p.support[i.val] w := by
++      have mark : i.val∈contactPositions p w := (links w hw).symm ▸ (mem_filter.mp hi).2
++      simpa [get_at] using ((mem_contactPositions p w _).mp mark).2
++    exact ⟨get x hx,get y hy⟩
++  have common {i j} (r : G.Walk i j) (hr : r.IsPath) (on : p.support[t.val]∈r.support)
++      (len : r.length=p.length) (w : V) (hw : w∈r.support) (a : V) (ha : a∉r.support)
++      (b : V) (hb : b∉r.support) (wa : G.Adj w a) : G.Adj w b := by
++    have rl : r.support.length=p.support.length := by rw [r.length_support,len,←p.length_support]
++    have total := card_add_card_compl r.support.toFinset
++    have original := card_add_card_compl p.support.toFinset
++    rw [List.toFinset_card_of_nodup hr.support_nodup,rl] at total
++    rw [List.toFinset_card_of_nodup hp.support_nodup] at original
++    change p.support.length+E.card=Fintype.card V at original
++    obtain ⟨l,hl,atZ⟩ := List.mem_iff_getElem.mp on
++    let T : Fin r.support.length := ⟨l,hl⟩
++    have z : r.support[T.val]=p.support[t.val] := atZ
++    have mx' : ∀ {a b}, ∀ s : G.Walk a b, s.IsPath → r.support[T.val]∈s.support → s.length≤r.length := by
++      intro _ _ s hs on
++      rw [len]; exact mx s hs (z ▸ on)
++    obtain ⟨_,_,_,rows⟩ := Graph189FiveTriangleLayout.data r hr T mx' (z ▸ low) cap k5 order
++      (by omega)
++    obtain ⟨h,hh,atW⟩ := List.mem_iff_getElem.mp hw
++    have mark := (mem_contactPositions r a h).mpr ⟨hh,by simpa [←get_at r hh,atW] using wa⟩
++    rw [rows a (by simpa using ha),←rows b (by simpa using hb)] at mark
++    simpa [←get_at r hh,atW] using ((mem_contactPositions r b h).mp mark).2
++  let lo := start t.val
++  have numeric : lo+3≤13 ∧ (t.val<lo ∨ lo+3≤t.val) ∧
++      (lo=0 ∨ lo-1∈marks t.val ∧ lo-1+1=lo) ∧
++      (lo+3=13 ∨ lo+3∈marks t.val) ∧ (0 < lo ∨ lo+3<13) ∧
++      6≤(slots t.val).card ∧ (∀ i∈slots t.val, i<13 ∧ i∉marks t.val) ∧
++      (∀ i∈marks t.val, 0 < i ∧ i+1<13) := by
++    dsimp only [lo]
++    rcases pos with h|h|h|h <;> rw [h] <;> decide
++  obtain ⟨fits,safe,lb,ub,one,many,valid,interior⟩ := numeric
++  have witness := interval_exchange_witnesses p hp t M (x:=x) (y:=y) q hq dis touch common
++    (lo:=lo) (hi:=lo+3) (by omega) (by omega) ((show lo+3-lo=3 by omega).trans qlen.symm) safe (by
++      rcases lb with zero|⟨mem,eq⟩
++      · exact Or.inl zero
++      · exact Or.inr ⟨⟨lo-1,by omega⟩,mem_filter.mpr ⟨mem_univ _,mem⟩,eq⟩)
++    (by rcases ub with fin|mem
++        · exact Or.inl (by omega)
++        · exact Or.inr ⟨⟨lo+3,by have := interior _ mem; omega⟩,mem_filter.mpr ⟨mem_univ _,mem⟩,rfl⟩)
++    (by omega)
++  have contact {j : ℕ} (inM : j∈marks t.val) : G.Adj x (p.getVert j) :=
++    ((mem_contactPositions p x j).mp ((links x hx).symm ▸ inM)).2.symm
++  have charged (j : ℕ) (mem : j∈slots t.val) : G.dist x (p.getVert j)=2 := by
++    obtain ⟨range,miss⟩ := valid _ mem
++    have different : x≠p.getVert j := fun eq => (mem_compl.mp hx) (List.mem_toFinset.mpr (eq ▸ p.getVert_mem_support _))
++    have no : ¬G.Adj x (p.getVert j) := fun e => miss ((links x hx) ▸
++      (mem_contactPositions p x j).mpr ⟨by omega,e.symm⟩)
++    suffices ∃ w, G.Adj x w ∧ G.Adj (p.getVert j) w by
++      obtain ⟨w,wx,wj⟩ := this
++      exact two_step_metric different no wx wj
++    rcases mem_union.mp mem with gap|shifts
++    · exact witness j gap
++    rcases mem_union.mp shifts with prev|next
++    · obtain ⟨i,inside,rfl⟩ := mem_image.mp prev
++      have hi := interior i inside
++      have lim := p.length_support
++      have e := p.adj_getVert_succ (i:=i-1) (by omega)
++      rw [show i-1+1=i by omega] at e
++      exact ⟨p.getVert i,contact inside,e⟩
++    · obtain ⟨i,inside,rfl⟩ := mem_image.mp next
++      have hi := interior i inside
++      have lim := p.length_support
++      exact ⟨p.getVert i,contact inside,(p.adj_getVert_succ (i:=i) (by omega)).symm⟩
++  let D := (slots t.val).image p.getVert
++  have inj : Set.InjOn p.getVert (slots t.val : Set ℕ) := by
++    intro i hi j hj eq
++    have ilt := (valid _ hi).1
++    have jlt := (valid _ hj).1
++    have plen := p.length_support
++    exact hp.getVert_injOn (show i ≤ p.length by omega) (show j ≤ p.length by omega) eq
++  have no : x∉D := by
++    intro h
++    obtain ⟨i,hi,eq⟩ := mem_image.mp h
++    have H := charged _ hi
++    simp [eq] at H
++  have sub : insert x D⊆univ.filter (fun w => Even (G.dist x w)) := by
++    intro w hw
++    rcases mem_insert.mp hw with rfl|h
++    · simp
++    · obtain ⟨i,hi,rfl⟩ := mem_image.mp h
++      exact mem_filter.mpr ⟨mem_univ _,by rw [charged _ hi]; decide⟩
++  have bd := (card_le_card sub).trans (cap x)
++  rw [card_insert_of_notMem no,show D.card=(slots t.val).card from card_image_of_injOn inj,k5] at bd
++  omega
++
++#print axioms exclude
++end Graph189FiveTriangleExchange
+--- a/Graph189FiveTwoDeletion.lean
++++ b/Graph189FiveTwoDeletion.lean
+@@ -26 +26 @@
+-  have routes := Graph189FiveFourExterior.paths p hp t mx low cap k5 order (by omega)
++  have routes := Graph189FiveFourExterior.paths p hp t mx low cap k5 order (by change E.card = 4; omega)
+--- a/Graph189FiveTwoOrdinary.lean
++++ b/Graph189FiveTwoOrdinary.lean
+@@ -91 +91 @@
+-  apply Or.inr ⟨_,_,q,path.isHamiltonian_of_mem ?_⟩
++  refine Or.inr ⟨_,_,q,path.isHamiltonian_of_mem ?_⟩
