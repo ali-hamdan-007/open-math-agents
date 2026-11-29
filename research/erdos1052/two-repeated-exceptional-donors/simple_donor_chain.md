@@ -1,0 +1,7 @@
+# A second simple supplier under even partner exponent
+
+Use the notation and hypotheses of `general_donor_parity.md`, and suppose $f=v_w(n)$ is even. Every odd prime dividing one of $2^a+1,z^e+1,w^f+1$ is $1\pmod4$, since all three exponents are even and $-1$ is a square modulo that prime.
+
+If $w\equiv1\pmod3$, take a simple $p$ with $v_z(p+1)$ odd, as guaranteed by the general theorem. It satisfies $p\ge2z-1>19$. Thus $p\equiv1\pmod3$, and $3,5$ do not divide $p+1$ because their respective single copies came from $5+1$ and $19+1$. Within its odd part, only the prime $z$ can be $2\pmod3$. Since $p+1\equiv2\pmod3$, it follows that $v_2(p+1)$ is even. In particular $p\equiv3\pmod4$; it is excluded from all three seed factors. Its one required copy must be supplied by a simple prime $r$ with $p\mid r+1$. The quotient is positive even, so $r\ge2p-1\ge4z-3$.
+
+If $w\equiv2\pmod3$, $f$ is automatically even. The odd part of $z^e+1$ is $1\pmod3$ because $e$ is even, and its only possible odd prime factor $2\pmod3$ is $w$. Thus $v_w(z^e+1)$ is even. As $w$ does not divide the 2-seed and cannot divide its own component, the total simple donation to $w$ is even. The total simple donation to $z$ is odd. Therefore some simple $p$ has $v_z(p+1)+v_w(p+1)$ odd. It satisfies $p\ge2w-1>19$ and the odd part of $p+1$ is $2\pmod3$. As before $v_2(p+1)$ is even and $p$ must be supplied by a larger simple $r$. This yields $r\ge2p-1\ge4w-3$. The argument in this case allows $p$ to donate to $w$ alone, so it does not give the stronger bound in terms of $z$.
