@@ -2,7 +2,17 @@
 
 ## Erdős 1052 · fixed exponent at 257
 
-For the 257-only repeated-prime leaf under reduction #60422, 607 is necessary and exactly one of 3967 and 4111 occurs. The 607 bound was reproduced independently. Prime-chain certificates also give 1024 | e and a ≥ 328, where e and a are the exponents of 257 and 2. These are paper and exact-arithmetic results. The fixed-e upper bound on a remains open. [Proof and replay](erdos1052/fixed-257/support.md) · [Odd exponent divisor certificates](erdos1052/fixed-257/odd-exclusions.md) · [Repeated exponent checker](erdos1052/fixed-257/check_repeated_exponent.py)
+For the leaf under reduction #60422, 607 is necessary and exactly one of 3967 and 4111 occurs. Two independent calculations verify the 607 obstruction. Pinned Lean 4.33.1 proves 1024 divides the exponent e of 257 with the standard axioms. Exact certificates exclude 87 prime divisors of a/8, including all odd primes below 191, hence the exponent of 2 satisfies a ≥ 1528. The fixed-e upper bound on a remains open. [Support proof and replay](erdos1052/fixed-257/support.md) · [Lean exponent proof](erdos1052/fixed-257/ExponentObstruction.lean) · [Divisor certificates](erdos1052/fixed-257/cunningham.md)
+
+## Erdős 101 · limits of an incidence-only curve proof
+
+The separated sixteen-color curve-capture hypotheses admit an explicit analogue in characteristic two with s=65536 and C=4. A fixed-degree polynomial captures a vanishing proportion of its points. A sixteen-point subpattern of the selected lines would yield a (4,4)-net in a real realization, prohibited by the real 4-net theorem. The original real-plane question is open. The next issue is extracting an order- or characteristic-sensitive consequence from the exact hypotheses. [Construction and checks](erdos101/curve-capture-anchor-compression/wave2/finite-field-obstruction.md) · [Real obstruction](erdos101/curve-capture-anchor-compression/wave2/real-net-obstruction.md)
+
+## Current submission actions, 29 November 2026
+
+The Graph 189 catalogue still lists the full conjecture as open with no solution. The [direct PR #34187](https://github.com/lefttosolve2/open-math-agents/pull/34187) remains open following its 512 KiB size rejection. At the [split checkpoint](graph189/full/direct/continuation/verify/size-reduction/split-proof/upstream-status.json), five of the 28 locally verified split files had been filed and all five had merged with upstream kernel verdicts. The event desk explicitly redirects the full target until 17:00 UTC on 29 November and no Graph 189 lease was acquired in this run.
+
+PRs #3922, #4577, #4612, #4625, #5270 and #5336 are merged. The Strausz statement from #4612 already has an official disproof by EmadY through [#28873](https://github.com/lefttosolve2/open-math-agents/pull/28873). Retire the prepared duplicate. The DeVos statement [#4608](https://github.com/lefttosolve2/open-math-agents/pull/4608) remains open with a successful checker and a merger-bot report that the same statement is already on main. No new DeVos statement submission is indicated.
 
 ## Erdős 1052 event: paired-source Fermat index contraction
 
