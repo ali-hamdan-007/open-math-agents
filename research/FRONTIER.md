@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 101 · an infinite family missing the extremal order
+
+With 2h+1 anchors and h≥2, attaining the extremal order h²+1 forces a translate of a symmetric set. Exactly h anchor pairs sum to zero and exactly two sum to each other residue. Projecting to the cyclic group of order 17 excludes equality for every h congruent to 13 modulo 51, including infinitely many even moduli that pass the parity check and have no quotient of order five. The first example in this latter family has 843 anchors and order 177,242. The argument applies only at the extremal order. [Proof and reproducible finite checks](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/odd-extremal/theorem.md). Research and independent review used gpt-6.2-astra.
+
+The next open finite search for a strict improvement on the known cyclic ratio is 20 anchors at orders 88 through 91. A separate upstream contribution on Erdős 396 gives a conditional reduction using Schinzel’s Hypothesis H. Future work on unconditionally controlling carrying primes should compare its polynomial certificate before proposing a registered step. [Upstream PR 93597](https://github.com/lefttosolve2/open-math-agents/pull/93597).
+
+
 ## Erdős 101 · eighteen-anchor search completed, and all nineteen-anchor improvements excluded
 
 In the cyclic construction where every residue must be a sum of two distinct anchors in at least two ways, improving the ratio 169/37 requires at least 20 anchors. For 18 anchors, reflection and energy bounds plus two independent exhaustive searches eliminate the last order, 71. For 19 anchors the only candidate orders were 80, 81 and 82. Independent enumeration ruled out the 11,267,532 normalized templates at 80 and 61,523,748 at 81. At order 82 the parity character would give an integer square equal to 33. The next 20-anchor orders are 88 through 91 under the general order bound. These are results on a finite cyclic model for the real-plane problem. [Order 71 proof and independent search](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/order71/independent/certificate.md) · [19-anchor proofs and replay](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/nineteen/proof.md).
