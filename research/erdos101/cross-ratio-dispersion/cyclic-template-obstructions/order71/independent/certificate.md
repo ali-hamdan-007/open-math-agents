@@ -1,0 +1,9 @@
+# Exclusion at (18,71)
+
+Let r_t be the unordered restricted sum count, e_t=r_t-2, and b_t the indicator of t/2 in A. Assuming all e_t nonnegative, their sum is 11. Let d_u=|A intersect (A+u)| and H=sum e_t(e_t+b_t). Comparing energies yields D=sum_{u!=0}(d_u-4)(d_u-5)=4H-204. For example expanding the ordered sum energy gives 16*71+16*11+9*18+4H, while expanding difference energy gives 18²+D+9*18*17-20*70. Every term of D is nonnegative by integrality.
+
+The overlap of A and t-A has size L_t=4+2e_t+b_t, at most 18. For s!=t, intersect their reflected sets inside A to get d_{t-s}>=L_t+L_s-18. Both signs contribute to D. Enumerate integer partitions of 11 with parts at most 7, marking each part by b in {0,1}. Discard if any L>18, H<51, or any pair has 2(v-4)(v-5)>D with v=max(5,L_t+L_s-18). At largest part below 7 the only surviving partition is (6,1,1,1,1,1) with all marks equal to 1. This elementary enumeration is implemented in patterns.py.
+
+In the exceptional partition H=52 and D=4. Each of five distinct nonzero differences from the largest part to a smaller part has d>=17+7-18=6. They cover at least three distinct classes modulo sign, each contributing at least 4, contradiction.
+
+Thus some sum represents nine disjoint pairs and reflection in that target preserves all 18 elements. Translation by minus its half centers the set and dilation fixes the orbit {1,-1}. The remaining eight orbits are chosen from 34, giving 18,156,204 templates. In full.cpp the once and twice bitmasks indicate sums attained at least once and twice. Adding the opposite pair ±j contributes the two translates of the previous anchors by ±j and one pair of sum zero. The mask recurrence performs these three insertions including coincidences, and checks every leaf for a full twice mask. Its output gives 18,156,204 templates and 0 solutions.

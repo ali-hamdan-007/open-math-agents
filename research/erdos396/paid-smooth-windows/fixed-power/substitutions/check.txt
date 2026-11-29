@@ -1,0 +1,12 @@
+Unanchored 4*s^1-1: gcd=1, degrees=[1]
+Unanchored 4*s^2-1: gcd=2, degrees=[1, 1]
+Unanchored 4*s^3-1: gcd=1, degrees=[3]
+Unanchored 4*s^4-1: gcd=2, degrees=[2, 2]
+Unanchored 4*s^6-1: gcd=2, degrees=[3, 3]
+Anchored multiplier 1: gcds=[2, 1, 1, 1], degrees=[[1, 1], [2], [2], [1]]
+Anchored multiplier 2: gcds=[2, 1, 1, 1], degrees=[[2, 2], [4], [4], [2]]
+Anchored multiplier 3: gcds=[2, 1, 1, 1], degrees=[[3, 3], [6], [6], [3]]
+Anchored multiplier 4: gcds=[2, 1, 1, 1], degrees=[[4, 4], [8], [8], [4]]
+Verified two isolated offsets for each width 2 through 500.
+Scaled fixture creates target degrees [5, 7, 11, 26].
+Shared new degree 5 at offsets 1 and 2 fails the valuation CRT.

@@ -186,4 +186,146 @@ theorem excludes_level_19_two_primes {n u : ℕ} {S : Finset ℕ}
 
 #print axioms excludes_level_19_two_primes
 
+set_option maxRecDepth 4096
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 41. -/
+theorem excludes_level_41 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^41*u) (hu : Odd u) : False := by
+  have hseed : 96757023244289 ∣ 5^(2^41)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 96757023244289 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_41
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 45. -/
+theorem excludes_level_45 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^45*u) (hu : Odd u) : False := by
+  have hseed : 9147936743096321 ∣ 5^(2^45)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 9147936743096321 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_45
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 53. -/
+theorem excludes_level_53 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^53*u) (hu : Odd u) : False := by
+  have hseed : 180143985094819841 ∣ 5^(2^53)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 180143985094819841 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_53
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 73. -/
+theorem excludes_level_73 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^73*u) (hu : Odd u) : False := by
+  have hseed : 188894659314785808547841 ∣ 5^(2^73)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 188894659314785808547841 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_73
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 82. -/
+theorem excludes_level_82 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^82*u) (hu : Odd u) : False := by
+  have hseed : 193428131138340667952988161 ∣ 5^(2^82)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 193428131138340667952988161 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_82
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 99. -/
+theorem excludes_level_99 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^99*u) (hu : Odd u) : False := by
+  have hseed : 457621866682390813940309857140737 ∣ 5^(2^99)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 457621866682390813940309857140737 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_99
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 125. -/
+theorem excludes_level_125 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^125*u) (hu : Odd u) : False := by
+  have hseed : 850705917302346158658436518579420528641 ∣ 5^(2^125)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 850705917302346158658436518579420528641 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_125
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 146. -/
+theorem excludes_level_146 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^146*u) (hu : Odd u) : False := by
+  have hseed : 3032901347000164747248857685080177164813336577 ∣ 5^(2^146)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 3032901347000164747248857685080177164813336577 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_146
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 171. -/
+theorem excludes_level_171 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^171*u) (hu : Odd u) : False := by
+  have hseed : 167616699782206593882944206094565066958299591488831489 ∣ 5^(2^171)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 167616699782206593882944206094565066958299591488831489 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_171
+
+/-- The two-adic valuation of the exponent of 5 cannot equal 212. -/
+theorem excludes_level_212 {n u : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hsim : ∀ p ∈ n.primeFactors, p ≠ 2 → n.factorization p = 1 → p % 3 ≠ 2)
+    (hfive : 5 ∈ S) (hcard : S.card = 2)
+    (he : n.factorization 5 = 2^212*u) (hu : Odd u) : False := by
+  have hseed : 1763980885448332877190126963701479741341492847959197613509708873729 ∣ 5^(2^212)+1 := dvd_of_sqMod (by decide +kernel)
+  have hprime : Nat.Prime 1763980885448332877190126963701479741341492847959197613509708873729 := prime_of_anchor (by decide) (by decide) (by decide) hseed
+  exact exclude_anchor hn hs hsim hfive hcard he hu hprime (by decide) (by decide)
+    (by decide) hseed (not_dvd_of_sqMod (by decide +kernel))
+
+#print axioms excludes_level_212
+
 end RepeatedComponent

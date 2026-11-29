@@ -62,7 +62,7 @@ The separate certificate `large_levels.py` checks $q=1+2^{t+1}k$ for $41\le t\le
 
 ## Lean replay
 
-`lean/Anchors.lean` formalizes the exclusions at $t=19,23,24,32,36,40$, using [Generic.lean](../Generic.lean) for propagation, uniqueness and layer parity. The separate two-prime theorem at $t=19$ derives the exclusion from uniqueness directly. The modular certificates use kernel-checked repeated squaring, and primality follows from the order of 5 at a potential prime divisor.
+`lean/Anchors.lean` formalizes all sixteen exclusions at $t=19,23,24,32,36,40,41,45,53,73,82,99,125,146,171,212$, using [Generic.lean](../Generic.lean) for propagation, uniqueness and layer parity. The separate two-prime theorem at $t=19$ derives the exclusion from uniqueness directly. The modular certificates use kernel-checked repeated squaring, and primality follows from the order of 5 at a potential prime divisor.
 
 With Lean 4.33.1 and Lake on PATH, a formal-conjectures checkout at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Mathlib cache installed, and an open-math-agents checkout containing commit `44777e946122b39c3918cafb7ca17e07e31057e4`, run:
 
