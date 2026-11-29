@@ -1,5 +1,10 @@
 # Left to Solve research frontier
 
+## Erdős 1052 event: the exceptional Fermat-23 seed has no repeated cross-donor
+
+For the exact leased two-repeated-prime target `Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H3.R2.H1`, the inherited Fermat-seed reduction leaves the exceptional seed `z=167772161`. An independently audited exact certificate eliminates every possible repeated cross-donor in both directions. It checks all dyadic order classes `s=1,…,13`, the sole residual order case at `s=11`, and all 25,084 possible reverse lifts. Consequently the exceptional branch either disappears under the cross-donor premise or requires at least two simple-donor valuation units into the smaller repeated prime and positive odd simple donation into `z`. The uniform bound on `v₂(n)` remains open. This checkpoint is exact Python verification; a separate Lean certificate is still being prepared. [Proof note](erdos1052/two-repeated-exceptional-donors/exceptional_two_donors.md) · [Exact checker](erdos1052/two-repeated-exceptional-donors/check_exceptional.py) · [Output](erdos1052/two-repeated-exceptional-donors/exceptional_output.txt)
+
+
 ## Erdős 1052 event: the saturated 3/5 branch has at least five repeated odd primes
 
 For the exact leased target `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R2.H1.R1.H1`, the hypotheses `e₃=2`, `e₅=1` and the no-extra-source conditions saturate the 3- and 5-adic budgets. An independently audited exact support-profile certificate combines the resulting residue restrictions with dyadic and simple-chain abundance tails to exclude repeated-support cardinalities two, three and four. Hence every graph-free unitary-perfect candidate in this branch has `|S|≥5`. The largest relaxed logarithmic upper bound in the final excluded case is `0.404173109762 < log(3/2)`. The uniform bound on `v₂(n)` remains open, and this checkpoint is exact Python verification rather than Lean. [Proof](erdos1052/e3-2-e5-1-cardinality/PROOF.md) · [Certificate](erdos1052/e3-2-e5-1-cardinality/support_certificate.py) · [Output](erdos1052/e3-2-e5-1-cardinality/output.txt)
