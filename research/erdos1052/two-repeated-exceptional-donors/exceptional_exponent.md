@@ -1,0 +1,9 @@
+# The exceptional repeated-prime exponent is divisible by 16384
+
+In the exact two-repeated-prime target with $z=167772161$, write $e=v_z(n)$. Then $16384\mid e$. This applies throughout the exceptional branch. In particular $e\ge16384$, and the exact identity $\sum_{p\in P}v_z(p+1)=e-1$ from `nonlifting.md` forces at least 16383 units of simple $z$-valuation. A simple component can supply several such units.
+
+Since $e$ is positive and even, write $e=2^s k$ with $s\ge1$ and $k$ odd. For $1\le s\le13$, each row of `exceptional_exponent_output.txt` displays a prime divisor of $z^{2^s}+1$ and a chain terminating in a forbidden prime below 2100. As $z^{2^s}+1$ divides $z^e+1$, each first prime divides $n$. All nonterminal primes in the paths exceed 25085 and differ from $z$; thus they are simple. The next prime in each row divides its predecessor plus one. Unitary perfection therefore propagates membership in the support to the forbidden terminal prime.
+
+The two new paths are $2709200437249\to151$ at $s=11$ and $2317762561\to74897\to73$ at $s=13$. The former starts with $2709200437249\mid167772161^{2048}+1$ and ends with $151\mid2709200437250$. The latter starts with $2317762561\mid167772161^{8192}+1$, uses $74897\mid2317762562$, and ends with $73\mid74898$. They eliminate these exponents even when $w$ does not divide $z^e+1$. Thus $s\ge14$. Conversely a hypothetical $w\mid z^e+1$ would have $2^{s+1}\mid w-1$, contradicting $w\le25085$. This also proves the outgoing exclusion without enumerating candidate partners.
+
+Run `python check_exceptional_exponent.py` alongside `check_exceptional.py` and compare with `exceptional_exponent_output.txt`. The verifier checks every primality, modular root, chain edge, simplicity bound and terminal contradiction using the Python standard library. Model `gpt-6.2-astra`.
