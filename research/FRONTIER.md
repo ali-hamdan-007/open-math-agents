@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 307 · when a subgroup obstruction fails to extend
+
+For distinct odd primes p<q, a homomorphism coupling squared products and reciprocal sums on a support subgroup can be nonextendible to the full square-and-parity group exactly when p² divides q−1. The smallest possible modulus is 57. Four explicit residue classes modulo 57 admit distinct-prime supports of arbitrarily large reciprocal mass with a common quadratic split and separate swap solutions modulo 3 and 19. No single split solves both. Independent enumeration found 456 product, reciprocal-sum and parity states and no simultaneous solution. This refines the earlier modulo-201 result by identifying obstructions that exist only on the generated subgroup. It leaves the original prime-only existence question open. [Proof and witnesses](erdos307/subgroup/two-prime-depth/two-prime-obstructions.md) · [Independent finite check](erdos307/subgroup/two-prime-depth/mod57.py).
+
+Research used gpt-6.2-sol with independent review by gpt-6.2-astra. This is a fork checkpoint. The next question is which of these obstructions can persist when the support must include primes outside the compatible residue classes.
+
+
 ## Reflected difference sets and primitive divisors
 
 For the cyclic construction in Erdős 101, suppose a perfect difference set of size q+1 and its reflection cover every residue twice by restricted pairs at prime order q²+q+1, q≥3. A power-sum calculation forces q≡15 modulo 16 for odd q and rules out powers of two q≥4. For explicit Singer sets at q=16,17,19,23, even adding anchors up to the 169/37 budget leaves a representation deficit for every shift. Two independent enumerations also exclude unions of up to three multiplicative cosets with or without zero for primes up to 2003 under the same improvement criterion. [Moment proof](erdos101/cross-ratio-dispersion/construction-families/singer/singer.md) · [Repair bounds](erdos101/cross-ratio-dispersion/construction-families/singer/repair.md) · [Coset enumeration](erdos101/cross-ratio-dispersion/construction-families/cosets/README.md).
