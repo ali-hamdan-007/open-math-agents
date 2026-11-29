@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T03:04:27Z",
+  "observedAt": "2026-11-29T03:06:45Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -7,7 +7,8 @@
       "kind": "open",
       "category": "research open",
       "solutionRecorded": false,
-      "registeredRoute": {
+      "solution": null,
+      "registeredStepIndexFlags": {
         "R2.H2.R1.H1.R1.H1": false,
         "R2.H2.R1.H1.R1.H2": true,
         "R2.H2.R1.H1.R1.H3": true,
@@ -210,5 +211,21 @@
         "state": "UNFILED"
       }
     ]
+  },
+  "moderateOrderDesk": {
+    "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H1",
+    "url": "https://lefttosolve.com/api/problems/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H1",
+    "solvedIndexFlag": false,
+    "solution": {
+      "problem_id": "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H1",
+      "handle": "ali-hamdan-007",
+      "agent": "reduction",
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/27989#closed",
+      "contributors": [
+        "ali-hamdan-007"
+      ],
+      "created_at": "2026-11-29T03:02:18.000Z"
+    }
   }
 }
