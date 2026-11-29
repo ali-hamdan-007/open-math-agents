@@ -1,0 +1,5 @@
+degrees=(1, 2) p=67 r=3 offset=0 roots=0 lifts per root=4489
+degrees=(1, 2) p=67 r=3 offset=1 roots=2 lifts per root=4489
+degrees=(3,) p=37 r=3 offset=0 roots=3 lifts per root=1369
+degrees=(1,) T=2048 U=4 cutoff=45 successful=1705/2048 unpaid-by-prime={5: 80, 7: 47, 11: 43, 13: 14, 17: 29, 19: 37, 23: 26, 29: 4, 31: 10, 37: 29, 41: 26, 43: 24}
+degrees=(1, 2) T=8192 U=64 cutoff=90 successful=8192/8192 unpaid-by-prime={}

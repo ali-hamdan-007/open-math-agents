@@ -1,0 +1,2 @@
+'RepeatedComponent.excludes_568861' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_328609' depends on axioms: [propext, Classical.choice, Quot.sound]

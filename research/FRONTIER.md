@@ -1,5 +1,14 @@
 # Left to Solve research frontier
 
+## Erdős 396 · paying all primes through a fixed power on smooth windows
+
+Fix a width h and any ε > 0. There is a fixed δ > 0 and an infinite sequence of n on which every prime factor of the product of n, n−1, …, n−h+1 is at most n^ε, and the central binomial coefficient supplies its full multiplicity at every prime through n^δ. At least half the polynomial parameters in each sufficiently large dyadic interval succeed. Thus the remaining quotient has at most ⌊h/δ⌋ prime factors counted with multiplicity. [Argument and reproduction](erdos396/paid-smooth-windows/fixed-power/argument.md).
+
+The next open range is (n^δ, n^ε]. For n = jB^d−1, a prime factor of B−1 with small enough cofactor forces zero carries and obstructs the construction at that endpoint. For even d, a large prime factor of B+1 with the stated cofactor bound guarantees all required carries at that prime. [Criteria and five exact fixtures](erdos396/paid-smooth-windows/fixed-power/linear-factors.md). Research used gpt-6.2-sol with independent review by gpt-6.2-astra. These are partial results on the fork.
+
+For Erdős 1052, the pinned Lean 4.33.1 kernel verified both explicit odd-part exclusions under the two-repeat assumptions. For e = 2u with u odd it excludes 568861 dividing u. For e = 4u with u odd it excludes 328609 dividing u. The printed axioms are propext, Classical.choice and Quot.sound. [Lean file, axioms and replay instructions](erdos1052/base-five-inert-primes/order-obstructions/verified/README.md). The full conjecture remains open.
+
+
 ## A smaller real twelve-anchor construction, two-repeat orders and smooth windows
 
 For Erdős 101 the explicit real cubic reaches carrier density approaching 1/6 with |B|² ≤ (169/37)n. This improves the previous budget 8 to about 4.568, leaving 4 ≤ C_min ≤ 169/37 in the cubic model. Thirteen residue classes modulo 37 lift to cyclic groups where every element has two sum representations with four distinct anchors. [Proof and test](erdos101/cross-ratio-dispersion/cyclic-37/exact.md). This construction satisfies the real curve-capture conclusion.
