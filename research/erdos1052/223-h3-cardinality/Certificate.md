@@ -1,6 +1,6 @@
-# Erdős 1052, thick 223 branch with 128 dividing the dyadic exponent
+# Erdős 1052, cardinality in the thick 223 branch
 
-This is an exact-arithmetic partial result for `Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R2.H2.R1.H3`. It reduces the full $128\mid a$ branch to $2\le |S|\le9$. Under the additional residue $a\equiv128\pmod{256}$, it gives $|S|\ge3$, and at $|S|=3$ the only remaining pairs $(r,\text{7927 simple})$ are $(3181,\mathrm{false})$, $(3181,\mathrm{true})$, $(3331,\mathrm{true})$, $(3391,\mathrm{true})$, $(3709,\mathrm{true})$, and $(3769,\mathrm{true})$. The bounds use exact rational arithmetic with a reproducible finite sieve. They are not a Lean proof and do not resolve boundedness of $a$ for the remaining cases. Model `gpt-6.2-sol`.
+This is an exact-arithmetic partial result for `Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R2.H2.R1.H3`. It reduces the full target to $2\le |S|\le9$. The universal bounds use only $a\ge48$ and even $a$ for the dyadic exponent. Under the additional residue $a\equiv128\pmod{256}$, it gives $|S|\ge3$, and at $|S|=3$ the only remaining pairs $(r,\text{7927 simple})$ are $(3181,\mathrm{false})$, $(3181,\mathrm{true})$, $(3331,\mathrm{true})$, $(3391,\mathrm{true})$, $(3709,\mathrm{true})$, and $(3769,\mathrm{true})$. The bounds use exact rational arithmetic with a reproducible finite sieve. They are not a Lean proof and do not resolve boundedness of $a$ for the remaining cases. Model `gpt-6.2-sol`.
 
 ## Valuation accounting and forced factors
 
@@ -24,7 +24,7 @@ If a chain starts at $q$, every next node $p$ satisfies $p-1\ge2(q-1)$. Thus its
 
 The sieve starts with primes $q\equiv1\pmod6$ above 1899 and the known small simple primes. It removes any large $q$ with $q+1$ divisible by an occupied valuation. For each odd prime $p<m_3$, in increasing order, it removes every large $q$ with $p^2\mid q+1$, and also every large $q$ with $p\mid q+1$ if $p$ is already known impossible as a simple prime. These eliminations are sound because $p$ cannot be repeated and $p<q$. All untouched addresses are treated as possible, not as mandatory.
 
-For $u=1$, the only possible chain starts above 1899 below $2^{31}-1$ are $8191,131071,524287$. The program checks every omitted Mersenne exponent from 11 through 30 by trial division. The rest have combined weight at most $2^{-28}$ by summing $2/(2^j-2)\le2^{2-j}$ for $j\ge31$. The three optional fixed continuations, the Mersenne chains, and the dyadic abundance contribution $2^{-a}$ have total reciprocal weight at most $355459470/10^{12}$.
+For $u=1$, the only possible chain starts above 1899 below $2^{31}-1$ are $8191,131071,524287$. The program checks every omitted Mersenne exponent from 11 through 30 by trial division. The rest have combined weight at most $2^{-28}$ by summing $2/(2^j-2)\le2^{2-j}$ for $j\ge31$. The three optional fixed continuations, the Mersenne chains, and the dyadic abundance contribution $2^{-a}\le2^{-48}$ have total reciprocal weight at most $355459470/10^{12}$.
 
 For any $u>1$, the parity of $j$ is fixed by $q\equiv1\pmod3$. Put $k_s=m_s/(m_s-1)$ and $C_s=(4/3)k_s$. The total chain weight over the eligible powers of two for $u$ is at most $C_s/u$, using
 
@@ -45,7 +45,7 @@ At $s=10,11$, split on whether 7927 is simple. If it is simple, $7927+1=8\cdot99
 | No | 431181961 | 417924101 |
 | Yes | 517386926 | 504129066 |
 
-Each entry is an upper numerator for $W$ over $10^{12}$. They are all strictly below the gap. Thus $s\le9$ in the full $128\mid a$ branch.
+Each entry is an upper numerator for $W$ over $10^{12}$. They are all strictly below the gap. Thus $s\le9$ for the full target.
 
 ## Three repeated primes
 
@@ -60,4 +60,4 @@ python chain_certificate.py
 python fixed_support.py
 ```
 
-The cutoff at $L$ is solely for the sieve. Every calculation includes tails to infinity. The six three-prime pairs and the cardinalities from four through nine remain open in the $a\equiv128\pmod{256}$ subroute. For $256\mid a$, the universal cardinality bounds give $2\le s\le9$.
+The cutoff at $L$ is solely for the sieve. Every calculation includes tails to infinity. The six three-prime pairs and the cardinalities from four through nine remain open in the $a\equiv128\pmod{256}$ subroute. For the other allowed residue classes, the universal cardinality bounds give $2\le s\le9$.
