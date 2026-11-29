@@ -50,14 +50,16 @@ def possible_simple(prime):
 
 
 def make_weights(allowed):
+    limit = len(allowed)-1
+
     @cache
     def tail(q):
         assert q % 6 == 1
         first = 2 * q - 1
         step = 6 * q
-        next_outside = first + step * max(0, (LIMIT - first) // step + 1)
+        next_outside = first + step * max(0, (limit - first) // step + 1)
         bound = Q(2, next_outside - 1)
-        for parent in range(first, LIMIT + 1, step):
+        for parent in range(first, limit + 1, step):
             if allowed[parent]:
                 if Q(2, parent - 1) <= bound:
                     break
@@ -67,7 +69,7 @@ def make_weights(allowed):
     def singleton(z):
         d = (2 if z % 3 == 1 else 4) * z
         bound = Q(0)
-        while d - 1 <= LIMIT:
+        while d - 1 <= limit:
             if allowed[d - 1]:
                 bound += Q(1, d - 1) + tail(d - 1)
             d *= 4
@@ -147,7 +149,10 @@ def main():
         scoped_fixed += Q(1, 2**28) + Q(1, 2**48)
         scoped_profiles = {p: scoped_singleton(p) for p in range(MIN_REPEATED, PRIME_LIMIT)
                            if prime[p] and (p != 7927 or not simple_7927)}
-        for s, dual in ((10, Q(114, 100)), (11, Q(111, 100))):
+        rows = ((10, Q(114, 100)), (11, Q(111, 100)))
+        if not simple_7927:
+            rows = ((9, Q(114, 100)), *rows)
+        for s, dual in rows:
             cap, minimum, coefficient, residual = kernel_terms(s)
             high = max(0, coefficient - dual) / PRIME_LIMIT
             penalties = nlargest(s, [max(high, w - dual / p) for p, w in scoped_profiles.items()
@@ -155,6 +160,27 @@ def main():
             upper = scoped_fixed + residual + dual * cap + sum(penalties)
             assert upper < GAP
             print(simple_7927, s, ceil_scaled(upper, 10**12))
+
+        if simple_7927:
+            cap, minimum, coefficient, residual = kernel_terms(9)
+            dual = Q(111, 100)
+            larger_limit = 500_000
+            high = max(0, coefficient - dual) / larger_limit
+            penalties = nlargest(9, [max(high, scoped_singleton(p) - dual / p)
+                                     for p in range(minimum, larger_limit)
+                                     if prime[p] and p not in (6841, 7927)] + [high] * 9)
+            upper = scoped_fixed + residual + dual * cap + sum(penalties)
+            assert upper < GAP
+            print(True, '9 (6841 outside S)', ceil_scaled(upper, 10**12))
+
+            fine = possible_simple(primes_through(8_000_000))
+            erase_successors(fine, 991)
+            fine[7927] = 1
+            _, refined_singleton = make_weights(fine)
+            upper = (scoped_fixed + residual + refined_singleton(6841)
+                     + coefficient * (cap - Q(1, 6841)))
+            assert upper < GAP
+            print(True, '9 (6841 in S)', ceil_scaled(upper, 10**12))
 
     profiles = {p: singleton(p) for p in range(MIN_REPEATED, PRIME_LIMIT) if prime[p]}
     cap, minimum, coefficient, residual = kernel_terms(3)
