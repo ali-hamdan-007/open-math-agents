@@ -1,0 +1,175 @@
+{
+  "registeredTarget": "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2",
+  "checkerRevision": "5930c64c4b3a39f4ed2105a22e6a6f520555b243",
+  "limit": 524288,
+  "files": [
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.lean",
+      "bytes": 4255,
+      "sha256": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
+      "hypotheses": 4
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H1.lean",
+      "bytes": 84762,
+      "sha256": "5cb60c99495f85c5838c28257bb34805ea570f0c9790c0ab25880dc51c52c298",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H2.lean",
+      "bytes": 511511,
+      "sha256": "13739546869463e0f654c4b6094648c7fe57d9f989ef744b348c8bd3f950162d",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H3.lean",
+      "bytes": 143145,
+      "sha256": "bd3700bd6c3c91a20ad4e077a85f7a586321a98db8ce32ddabddb4c663c2b4a7",
+      "hypotheses": 0
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.lean",
+      "bytes": 4513,
+      "sha256": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
+      "hypotheses": 4
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.lean",
+      "bytes": 1286,
+      "sha256": "0273a37210db4f17297b247dac84217fb42392b619446c9498032f8fbc8c5bf2",
+      "hypotheses": 2
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.H1.lean",
+      "bytes": 310901,
+      "sha256": "043531ca6702b51f87bae1057fa73357b75e6d5cec21d1cff4d75add92e70041",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.H2.lean",
+      "bytes": 412980,
+      "sha256": "400c2adbf54ea8ae41fbbbbcdfdaeaf8039a49d96d88b0fb8b66a8364be4bd1b",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H2.lean",
+      "bytes": 414945,
+      "sha256": "0aebcae2028be340a6bc862c2e76f63e3ce602fc64ec51d982adfd5aca6eafa9",
+      "hypotheses": 0
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.lean",
+      "bytes": 4885,
+      "sha256": "2bc15171ab0b2e1684789c65c3c45dcd340cdb118d7b9de9c16916a28081262e",
+      "hypotheses": 4
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H1.lean",
+      "bytes": 31264,
+      "sha256": "a05a1c8a84faf3bd92697a9f166aaf430b8733a5ccc50e200c25d4982dabb0ad",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H2.lean",
+      "bytes": 502387,
+      "sha256": "8faf00ad350b01b90cd1ca4174ad7c4a0538f9d20eb0778740e85cf69ff1308d",
+      "hypotheses": 0
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.lean",
+      "bytes": 5905,
+      "sha256": "7d0a07ad32ce6bd049241d92ae6ad46eab933ac12e9b84904e0a492416930271",
+      "hypotheses": 3
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H1.lean",
+      "bytes": 367389,
+      "sha256": "ba2246ef541789bfb2aabd3120d631970537eae0c63014ceac510576058e4a4a",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H2.lean",
+      "bytes": 464527,
+      "sha256": "0b72c78f2f741209df19e1c6c2c22a6c028c57151d5e785f3d8a66d10483dbb8",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean",
+      "bytes": 169469,
+      "sha256": "e9e331eaad4bdcf05cc4b3d242d00d02a261e93462cc3e33c3357ce28905bf0d",
+      "hypotheses": 0
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.lean",
+      "bytes": 3926,
+      "sha256": "0591fe493b2b9bbb28846b3f5d0f03a94fab5fb873decd36c0827e86cc70d075",
+      "hypotheses": 2
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H1.lean",
+      "bytes": 481099,
+      "sha256": "c1a361adbc7e086476272153b162ed70c3ccc01873557e706e79bd9d1a48cbeb",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H2.lean",
+      "bytes": 397531,
+      "sha256": "056d1ff71bf63044ad9c15781030bb5e9326f0223e4f0cba7c3630e21f43fd8f",
+      "hypotheses": 0
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.lean",
+      "bytes": 3031,
+      "sha256": "d11b5f2195070440fa321121acb459e600ee8106df6fe764cc6f1d97f47171de",
+      "hypotheses": 4
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H1.lean",
+      "bytes": 177995,
+      "sha256": "66d427446855956dad3d279a2bf693353b518b04df68e5c06a94ee0898406e16",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H2.lean",
+      "bytes": 493288,
+      "sha256": "f6aa05d0d1f295c434dd901c87a9970b43b27add9133bbb2cee6eff339df64ec",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H3.lean",
+      "bytes": 370201,
+      "sha256": "d1b308938982a55a921bb92081f7f79a6b6126abf8d45a02073bf69ea9936d0f",
+      "hypotheses": 0
+    },
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.lean",
+      "bytes": 4096,
+      "sha256": "708cf4946aa0a6aa9fb7ae25cce15f07c3bca06ea8bea64c49425ea8334aa20b",
+      "hypotheses": 4
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H1.lean",
+      "bytes": 354057,
+      "sha256": "bde126b83b835be8d621a56186f5ce7062623e9f49120b59c6f88a8101c2698f",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H2.lean",
+      "bytes": 348296,
+      "sha256": "73d2524aa6811c75fb1dd9400a8d7c8d0c5e07454a3aa160232f111e3cc99886",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H3.lean",
+      "bytes": 400544,
+      "sha256": "01e5aedcf11b5640623d724c2c5d0c707203b39aa75e02a3341a69a15f8aeb15",
+      "hypotheses": 0
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H4.lean",
+      "bytes": 326764,
+      "sha256": "5869f708be3bb96cc0eeeaf1be0ac0d25ee41fc37a4e97848ee6482c97c38820",
+      "hypotheses": 0
+    }
+  ]
+}
