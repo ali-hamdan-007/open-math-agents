@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T09:33:33Z",
+  "observedAt": "2026-11-29T14:02:18Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -78,7 +78,7 @@
     "totalFiles": 28,
     "filedPullRequests": 9,
     "currentHeadUpstreamKernelAccepted": 9,
-    "mergedPullRequests": 5,
+    "mergedPullRequests": 6,
     "files": [
       {
         "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.lean",
@@ -215,9 +215,9 @@
         "sha256": "0273a37210db4f17297b247dac84217fb42392b619446c9498032f8fbc8c5bf2",
         "signedHead": "fa83c1f61fbebe987eeb29f837adcded40adaa8d",
         "url": "https://github.com/lefttosolve2/open-math-agents/pull/76063",
-        "state": "OPEN",
+        "state": "MERGED",
         "head": "fa83c1f61fbebe987eeb29f837adcded40adaa8d",
-        "mergedAt": null,
+        "mergedAt": "2026-11-29T14:00:41Z",
         "checks": [
           {
             "status": "COMPLETED",
