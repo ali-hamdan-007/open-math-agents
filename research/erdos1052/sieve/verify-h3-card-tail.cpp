@@ -109,6 +109,55 @@ void print_row(const std::vector<int>& row, Integer value) {
     std::cout << "; upper " << trillionths(value) << "/10^12\n";
 }
 
+// 0 uses the original chain bound, 1 uses adaptive 5-balance, and 2 also
+// accounts for the forced 13 and the combined 5-adic cost of four leaves.
+int balance_mode = 0;
+constexpr int potential_leaves[] = {19,79,199,499};
+constexpr int five_cost[] = {1,1,2,3};
+
+Integer capacity_loss(int fixed_mask) {
+    Integer best = scale;
+    for (int allowed = 0; allowed < 16; ++allowed) {
+        int cost = 0;
+        Integer omitted = 0;
+        for (int i = 0; i < 4; ++i) {
+            if (fixed_mask & (1 << i)) continue;
+            if (allowed & (1 << i)) cost += five_cost[i];
+            else omitted += scale / potential_leaves[i];
+        }
+        if (cost <= 2) best = std::min(best,omitted);
+    }
+    return best;
+}
+
+Integer balance_bound(Integer ordinary) {
+    if (balance_mode == 0 || ordinary >= 3*scale ||
+        !std::binary_search(fixed.begin(),fixed.end(),7)) return ordinary;
+    static const auto losses = [] {
+        std::vector<Integer> table;
+        for (int mask = 0; mask < 16; ++mask) table.push_back(capacity_loss(mask));
+        return table;
+    }();
+    int fixed_mask = 0;
+    Integer missing = 0;
+    for (int i = 0; i < 4; ++i) {
+        if (std::binary_search(fixed.begin(),fixed.end(),potential_leaves[i])) fixed_mask |= 1 << i;
+        else missing += scale / potential_leaves[i];
+    }
+    bool use_13 = balance_mode == 2 && !std::binary_search(fixed.begin(),fixed.end(),13);
+    Integer forced_13 = use_13 ? scale/51 : 0;
+    Integer first = mul(ordinary,up(626*25,625*26));
+    Integer second = mul(ordinary,up(344*49,343*50));
+    if (balance_mode == 2) second = divup(second,scale + forced_13 + losses[fixed_mask]);
+    Integer third = divup(ordinary,scale + forced_13 + missing);
+    for (int p : fixed) {
+        if (p == 7 || (p%5 != 2 && p%5 != 3)) continue;
+        Integer square = Integer(p)*p;
+        third = mul(third,up(square*p+1,p*(square+1)));
+    }
+    return std::max({first,second,third});
+}
+
 std::uint64_t closed_count = 0, survivor_count = 0;
 Integer worst_closed = 0, worst_surviving = 0;
 std::vector<int> worst_fixed;
@@ -134,7 +183,7 @@ void record_survivor(Integer bound) {
 
 bool traverse(const Core& core, int index, int remaining) {
     for (;; ++index) {
-        Integer bound = region_bound(core,index,remaining);
+        Integer bound = balance_bound(region_bound(core,index,remaining));
         if (bound < 2*scale) {
             ++closed_count;
             if (bound > worst_closed) {
@@ -166,9 +215,12 @@ int main(int argc, char** argv) {
     }
     core = append_prime(core,5);
     int card = argc > 1 ? std::stoi(argv[1]) : 18;
-    if (card < 14 || card > 18) throw std::invalid_argument("expected a size from 14 to 18");
+    if (card < 14 || card > 24) throw std::invalid_argument("expected a size from 14 to 24");
+    balance_mode = card < 19 ? 0 : (card <= 20 ? 1 : 2);
+    if (argc > 2 && std::string(argv[2]) == "--adaptive-first") balance_mode = 1;
     dump_survivors = argc > 2 && std::string(argv[2]) == "--dump";
-    stop_first = argc > 2 && std::string(argv[2]) == "--first";
+    stop_first = argc > 2 && (std::string(argv[2]) == "--first" ||
+                              std::string(argv[2]) == "--adaptive-first");
     bool traversed = traverse(core,0,card-2);
     std::cout << "card=" << card << " traversed=" << traversed << " closed_regions=" << closed_count
               << " tail_start=" << worst_b << " remaining=" << worst_remaining << " max_closed";
