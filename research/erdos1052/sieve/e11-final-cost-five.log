@@ -1,0 +1,21 @@
+nodes 100000
+nodes 200000
+nodes 300000
+nodes 400000
+nodes 500000
+nodes 600000
+nodes 700000
+nodes 800000
+nodes 900000
+nodes 1000000
+nodes 1100000
+nodes 1200000
+nodes 1300000
+nodes 1400000
+nodes 1500000
+nodes 1600000
+nodes 1700000
+nodes 1800000
+nodes 1900000
+nodes 2000000
+Counter({'node': 2036753, 'low': 1018377})
