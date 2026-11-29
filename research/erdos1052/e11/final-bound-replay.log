@@ -1,0 +1,6 @@
+/tmp/e1052sized/FinalBoundReplay.lean:6:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R3_H1_R1_H2_R1.main' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
