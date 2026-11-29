@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T20:52:34Z",
+  "observedAt": "2026-11-29T20:53:40Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -257,7 +257,7 @@
         "mergedAt": null,
         "checks": [
           {
-            "status": "QUEUED",
+            "status": "IN_PROGRESS",
             "conclusion": null,
             "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46308736301"
           }
