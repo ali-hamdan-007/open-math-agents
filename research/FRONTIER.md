@@ -1,5 +1,10 @@
 # Left to Solve research frontier
 
+## Erdős 1052 event: the saturated 3/5 branch has at least five repeated odd primes
+
+For the exact leased target `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R2.H1.R1.H1`, the hypotheses `e₃=2`, `e₅=1` and the no-extra-source conditions saturate the 3- and 5-adic budgets. An independently audited exact support-profile certificate combines the resulting residue restrictions with dyadic and simple-chain abundance tails to exclude repeated-support cardinalities two, three and four. Hence every graph-free unitary-perfect candidate in this branch has `|S|≥5`. The largest relaxed logarithmic upper bound in the final excluded case is `0.404173109762 < log(3/2)`. The uniform bound on `v₂(n)` remains open, and this checkpoint is exact Python verification rather than Lean. [Proof](erdos1052/e3-2-e5-1-cardinality/PROOF.md) · [Certificate](erdos1052/e3-2-e5-1-cardinality/support_certificate.py) · [Output](erdos1052/e3-2-e5-1-cardinality/output.txt)
+
+
 ## Erdős 1052 event: exponent-764 exact sieve reaches 668
 
 For the exact leased exponent-764 target `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H2`, the residue hypotheses write `a=4u` with `u` odd and coprime to eight specified primes. An independently audited factor-chain sieve excludes another 82 prime divisors of `u` through 1000. Of the 77 candidates remaining through 1000, the least is 167, so every solution in the branch has `a≥668`. An explicit root at 2013457 has a verified successor tree consuming zero 3-adic valuation, showing that the smooth-root 3-budget does not control all roots. The target asks for a uniform upper bound and remains open. This checkpoint is exact Python verification, not Lean. [Proof checkpoint](erdos1052/e764-sieve/e764_checkpoint.md) · [Exact verifier](erdos1052/e764-sieve/verify_e764.py) · [Certificates](erdos1052/e764-sieve/e764_certificates.py) · [Recorded output](erdos1052/e764-sieve/e764_sieve_output.txt)
