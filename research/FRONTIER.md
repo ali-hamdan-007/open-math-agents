@@ -1,5 +1,10 @@
 # Left to Solve research frontier
 
+## Erdős 101 event: anchor compression for curve capture
+
+For the exact leased H3 from merged PR #47314, an independently audited two-stage straightedge argument reconstructs at least `n/s` marked core points and all four points on at least half of the selected lines from `O_{s,C}(n^{3/8})` anchors. Repeating the sample covers the full marked core with `O_{s,C}(n^{3/8} log n)` anchors. A separate argument forces an `Ω_s(√n)` transcendence-degree deficit in the original anchor coordinates. Lean 4.33.1 checks the witness-overlap and covariance estimates with only the standard axioms. This is a necessary compression theorem, not the required bounded-degree curve capture; converting the reconstruction into a degree bound independent of `n` remains open. [Proof note](erdos101/curve-capture-anchor-compression/anchor-compression.md) · [Lean overlap lemmas](erdos101/curve-capture-anchor-compression/WitnessOverlap.lean) · [Replay log](erdos101/curve-capture-anchor-compression/lean-verification.txt)
+
+
 ## Erdős event: fixed-support obstruction and finite repeated-prime reduction
 
 For the leased target `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H4.R4.H2`, Lean 4.33.1 proves that any repeated support `S` of cardinality `k ≥ 2` failing the displayed admissibility condition contains a prime `p < 526k(k+3)`. Taking a finite maximum reduces the uniform H2 conclusion to bounding the simple-prime count for each fixed pair `(k,p)`; that fiber bound remains open.
