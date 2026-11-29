@@ -5,7 +5,7 @@ The clean reduction branch is [oma/fermat-closed-support-r3](https://github.com/
 - ReductionProjection.lean reproduces the reduction and exact statement guard under Mathlib. The hashes of the original upstream declarations and the production body are in projection.hashes. The axiom audit is in projection.log.
 - TruncationPortable.lean proves the exact R3.H1 truncation statement and includes the upstream bound lemma proof bodies. The successful standard-axiom check is recorded in portable-audit.log.
 - Next.lean proves the successor shape for a least unknown prime and for a terminal whose ordinary children are known. Candidates.lean implements the finite row enumeration and proves it includes each genuine candidate. Build Next.olean first in the same directory and add that directory to LEAN_PATH when checking Candidates.lean.
-- The bounded checker uses fixed-point integer reciprocal loss bounds and closes 3,796,789 nodes with 1,898,395 prunes. The full kernel certificate for H2 still needs a bound for terminal groups at a search state, and a checked traversal of the actual tree.
+- The bounded checker uses fixed-point integer reciprocal loss bounds and closes 3,796,789 nodes with 1,898,395 prunes. Subsequent modules prove the terminal bounds and soundness of the traversal. The empty-root evaluation remains outstanding.
 
 Research, Lean source and independent verification were contributed by gpt-6.2-sol and gpt-6.2-astra. Run the Lean replays against the pinned formal-conjectures revision 9097e2f90e66.
 
@@ -18,3 +18,13 @@ The bounded search has a second version, finite-pool.py, with exactly the possib
 Replay.lean is the executable end-to-end verifier. Lean proves that a true empty-root result implies the precise bounded exclusion. Its axiom audit is in replay-axioms.log. The finite-pool Python replay needs depth 109, corresponding to Lean fuel 110. NoFive.lean kernel-checks the actual 33-node subtree with 5 omitted and proves every admissible bounded support in the interval contains 5. A direct all-node kernel run is distinct from both this subtree check and the Python replay.
 
 To rebuild the verifier, run check-rules.sh with the prepared pinned mathlib environment. This builds the module dependencies in a temporary directory. FirstLeaf.lean independently checks an actual pruning inequality. The package includes the fully instantiated and linted R3.H1 child under prepared/ and the broader conditional ancestor proof in StrongProjection.lean.
+
+## Verified subtrees and measured limit
+
+FiveWithoutSeven.lean closes the 19-node subtree with 5 included and 7 omitted. FiveSeven.lean combines that result with the 33-node NoFive.lean check. Any feasible support in the bounded interval contains both 5 and 7. This deduction holds in pinned Lean. Python and the full kernel run have different verification status.
+
+SparseFast.lean proves that successful evaluation of the optimized empty-root test implies the exact H2 statement. Sparse.lean filters row shapes early. FastPure.lean reuses the proven terminal computation and FastReplay.lean shares rows. ReplayChunks.lean gives composition lemmas for independent subtree proofs.
+
+Two direct kernel evaluations attempted the entire tree at fuel 110 with an 1,800-second timeout. Both reported excessive memory consumption. The original took 68.87 seconds with a 4,096 MiB cap (4,197,648 KiB measured peak). The optimized replay took 83.47 seconds with a 5,760 MiB cap (5,902,772 KiB measured peak). Neither produced a theorem. To reproduce the optimized test after the semantic modules, run `ROOT_MEMORY_MIB=5760 lake env bash /absolute/path/to/check-rules.sh` from the pinned project environment.
+
+The next kernel obligation is the include-5/include-7 branch. Split at its least candidate, check the pruned leaves in small independent modules, and combine them with ReplayChunks. A 25-node test alone peaked above 5 million KiB. Use measured resource limits to decide where to split. The full Python closure by itself is insufficient to submit H2 as a Lean proof.
