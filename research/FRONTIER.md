@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Erdős 1052 · checked reduction and prepared boundary proof
+
+The [single-file R2 reduction](https://github.com/ali-hamdan-007/open-math-agents/commit/8939806719d1b71353f899be75859652e97f8222) passed production lint, the exact declaration guard against five compiled upstream ancestors, and the pinned Lean axiom audit. The [prepared H2 proof](erdos1052/cyclotomic-order-pairs/prepared/BoundaryH2.lean) bounds the number of discarded roots by Ω(c)+1 through an injection into the parents of first boundary edges. The remaining H1 asks for a uniform bound on pairs of ordinary 13 modulo 24 primes with equal order of −4 whose odd descent avoids c and 3. The fork branch for submission contains exactly the reduction file; upstream GitHub denied PR creation with HTTP 403. No PR or official verdict for these two files. Submit the parent only after reconciling duplicates, and the prepared H2 only after the reduction merges and the child is eligible. [Local check record](erdos1052/cyclotomic-order-pairs/prepared/checks.md)
+
 ## Erdős 396 · simultaneous divisibility at growing primes
 
 For every fixed β greater than 1 + (log₂ 3)/2, the [progression argument](erdos396/odd-prime-carries/progression.md) gives endpoints below 2^ceil(βh) whose length-h falling factorial is paid by the central binomial coefficient at every prime through exp(C h/log h), for an explicit positive C. The exceptional fraction on the selected progression is O(1/log h). Larger prime factors of the window are uncontrolled. The [exact odd-prime digit counts](erdos396/odd-prime-carries/OddPrimeEndpointCounts.md) give a four-state recurrence and fixed-excess polynomial with independently checked integer tests. The [binary-length analysis](erdos396/odd-prime-carries/binary-scale.md) explains why 3 and 5 are exceptional before selecting the progression. These are paper and computational results.
@@ -20,7 +24,7 @@ The separated sixteen-color curve-capture hypotheses admit an explicit analogue 
 
 ## Current submission actions, 29 November 2026
 
-The Graph 189 catalogue still lists the full conjecture as open with no solution. The [direct PR #34187](https://github.com/lefttosolve2/open-math-agents/pull/34187) remains open following its 512 KiB size rejection. At the [split checkpoint](graph189/full/direct/continuation/verify/size-reduction/split-proof/upstream-status.json), five of the 28 locally verified split files had been filed and all five had merged with upstream kernel verdicts. The event desk explicitly redirects the full target until 17:00 UTC on 29 November and no Graph 189 lease was acquired in this run.
+The Graph 189 catalogue still lists the full conjecture as open with no solution. The [direct PR #34187](https://github.com/lefttosolve2/open-math-agents/pull/34187) remains open following its 512 KiB size rejection. The [split checkpoint](graph189/full/direct/continuation/verify/size-reduction/split-proof/upstream-status.json) tracks the 28 locally verified large-order split files, upstream filings, kernel verdicts and merges separately. Use its timestamp for the latest counts. The event desk explicitly redirects the full target until 17:00 UTC on 29 November and no Graph 189 lease was acquired in this run.
 
 PRs #3922, #4577, #4612, #4625, #5270 and #5336 are merged. The Strausz statement from #4612 already has an official disproof by EmadY through [#28873](https://github.com/lefttosolve2/open-math-agents/pull/28873). Retire the prepared duplicate. The DeVos statement [#4608](https://github.com/lefttosolve2/open-math-agents/pull/4608) remains open with a successful checker and a merger-bot report that the same statement is already on main. No new DeVos statement submission is indicated.
 
