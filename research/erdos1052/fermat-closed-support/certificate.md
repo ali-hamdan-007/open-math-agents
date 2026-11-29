@@ -23,3 +23,10 @@ Write F=2^(2^t)+1, R=243/128. At the prime 3 the balance forces exactly five suc
 For t≥512 the deficit from R is positive and smaller than 6/2^(t+2), hence smaller than 2⁻⁸⁰. The certificate excludes this. Thus the boundedness conclusion of the exact H1 holds vacuously; B=0 is admissible. This is an argument for this Erdős 1052 step. The full Erdős problem remains open.
 
 The fork's earlier e11 searches provided the chain-cap method. The present run used gpt-6.2-astra for independent enumeration and mathematical review and gpt-6.2-sol for verification and Lean formalization. Upstream #62067 and #72043 split this input by modular counts and forced small primes respectively. The empty starting state in this certificate uses neither split.
+
+
+## Replays and additional consequences
+
+An independent implementation using FLINT rationals and weaker chain bounds closed the width-80 search at 3,725,967 nodes and 1,862,984 lower-window prunes. Run `python independent.py` with python-flint installed. The main integer implementation also closed the wider width-79 window with the same number of nodes as width 80. Run `python verify.py --width 79` to reproduce that calculation.
+
+[Truncating the support](tail.md) shows that the finite part can be verified using only primes below 2⁹⁶, at a cost less than 2⁻⁸⁷ in abundance. [The even-exponent argument](general.md) gives the stronger bound v₂(a) ≤ 70 for the balance with F = 2ᵃ + 1 and a positive even. The last nine levels are eliminated by `python levels.py`.

@@ -2,15 +2,19 @@
 Adapted from the fork e11 integer chain-cap verifier. Run with Python 3, no -O.
 """
 from functools import lru_cache
-from math import isqrt, prod
+from math import isqrt
 from time import monotonic
 
 
-WIDTH = 80
+import argparse
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--width', type=int, choices=(79, 80), default=80)
+WIDTH = parser.parse_args().width
 R = 243
 DEN = 2**WIDTH
 LOW = R * 2**(WIDTH-7) - 1
-START = ()
 BAN = {3}
 MAXIMUM = 2**175
 SMALL_PRIMES = (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
@@ -162,7 +166,7 @@ def verify():
         visit(known + (n,), next_holes, numerator * (n + 1), denominator * n, budget - cost, n + 1)
         visit(known, holes, numerator, denominator, budget, n + 1)
 
-    visit(START, tuple(q for q in START if all((p+1)%q for p in START)), prod(p + 1 for p in START), prod(START), 4-sum(p%3==2 for p in START), 5)
+    visit((), (), 1, 1, 4, 5)
     assert nodes == 2 * (leaves + high) - 1
 
     assert (nodes, leaves, high) == (1966535, 983268, 0)
