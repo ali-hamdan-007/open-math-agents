@@ -1,0 +1,6 @@
+'Erdos1052DonorParityCore.residue_two_pow' depends on axioms: [propext, Quot.sound]
+'Erdos1052DonorParityCore.even_val_of_odd_part' depends on axioms: [propext, Quot.sound]
+'Erdos1052DonorParityCore.odd_val_of_seed' depends on axioms: [propext, Quot.sound]
+'Erdos1052DonorParityCore.odd_simple_total' depends on axioms: [propext, Quot.sound]
+'Erdos1052DonorParityCore.odd_donor' depends on axioms: [propext, Quot.sound]
+'Erdos1052DonorParityCore.donor_size' depends on axioms: [propext, Quot.sound]
