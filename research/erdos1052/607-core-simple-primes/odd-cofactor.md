@@ -7,9 +7,7 @@ This concerns the 223-family branch with 607 present and small permitted primes 
 The unitary-perfect identity is σ*(n)=2n, with local factor p^e+1 for p^e exactly dividing n. Every odd prime p dividing 2^a+1 divides n. The primes 3, 5, 7 and 19 have exponent one since every member of S is at least 128. Their available valuations on the right side are already consumed, respectively, by 5+1, 19+1, 223+1 and 607+1. For the last two payments, 223 and 607 are simple too: if z is in S then each budget factor is at most 2101/2097, so 4z≥2101s+6299 and s≥2. This also makes 5, 19, 223 and 607 distinct from every seed used below. If an odd prime r<2100 divides p+1, and r is absent or already consumed by a different component, then p cannot be simple. In particular every negative-modulo-3 seed is repeated (p>5).
 
 For any subset T of these seed primes known to repeat, the budget and expansion into nonnegative terms give
-[
-(3+s) sum_{p∈T}1/(p+1) ≤ 4/2097.
-]
+$$ (3+s)\sum_{p\in T}\frac1{p+1}\leq\frac4{2097}. $$
 Indeed the p-factor is 1+(s+3)/(p−s−2). The full product is at least one plus the sum of these increments, and all denominators are positive.
 
 The two budgets imply s≤44. With x=1/p and k=s+2, Bernoulli gives (1+x)^(−k)≥1−kx, so the p-factor is at least (1+1/p)^(s+3). Also (1+1/p)^5≥1+5/p. Raising the budget product to the fifth power bounds the thick product raised to s+3. Since (5001/5000)^48>(2101/2097)^5, s≥45 is impossible. This 44-bound was already in the desk guide.

@@ -6,7 +6,7 @@ For the exact H3 with both 223 and 607, at least one of 3967 and 8191 must have 
 
 ## Erdős 396 · smooth consecutive integers with small primes paid
 
-For each fixed window length, a CRT and cyclotomic construction gives one family of endpoints that simultaneously pays every prime through an almost-logarithmic cutoff and makes every window member smoother than any fixed power of the endpoint. The intervening primes are uncontrolled. [Fixed-parameter proof](erdos396/paid-smooth-windows/large-prime-split.md) · [Uniform bounds](erdos396/paid-smooth-windows/wave2/uniform-smoothness.md).
+For each fixed window length, a CRT and cyclotomic construction gives one family of endpoints that simultaneously pays every prime through an almost-logarithmic cutoff and makes every window member smoother than any fixed power of the endpoint. A [parameter sieve](erdos396/paid-smooth-windows/wave3/sieved-smooth-windows.md) pays every prime through exp((log n)^(1−o(1))) on the same smooth windows. The intervening primes are uncontrolled. [Fixed-parameter proof](erdos396/paid-smooth-windows/large-prime-split.md) · [Uniform bounds](erdos396/paid-smooth-windows/wave2/uniform-smoothness.md).
 
 ## Erdős 101 · four-point lines with dispersed cross-ratios
 
