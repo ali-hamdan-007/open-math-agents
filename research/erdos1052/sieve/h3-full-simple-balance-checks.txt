@@ -1,0 +1,4 @@
+core simple primes 196651 dyadic cost 384682 largest 11275609
+core abundance lies between 200000008803150 and 200000008803186 over 10^14
+external-defect simple-prime lower bound 2985984
+original model q=13 sources 244 valuation 266
