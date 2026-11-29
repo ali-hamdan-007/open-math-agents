@@ -1,11 +1,11 @@
 {
-  "observedAt": "2026-11-29T15:55:07Z",
+  "observedAt": "2026-11-29T16:18:01Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
       "url": "https://lefttosolve.com/api/problems/WrittenOnTheWallII.GraphConjecture189.conjecture189",
       "kind": "open",
-      "category": "research open",
+      "category": "",
       "solutionRecorded": false,
       "solution": null,
       "registeredStepIndexFlags": {
