@@ -1,5 +1,14 @@
 # Left to Solve research frontier
 
+## Erdős 101 · real carrier density and a finite-field obstruction
+
+The twelve-anchor step has real examples on one cubic with anchor budget |B|² ≤ 8n and n²/6 − O(n^(3/2)) carrier lines. This reaches the asymptotic pair-count ceiling for C ≥ 8. If a single cubic contains the full set, the secant count requires C ≥ 4 at this limiting density. The range 4 ≤ C < 8 remains undecided for cubic constructions. [Secant bound](erdos101/cross-ratio-dispersion/real-cyclic/cubic-budget.md). The finite verifier counts 3,014,880 valid carriers among 4,900 real points with 196 anchors. [Construction and reproduction](erdos101/cross-ratio-dispersion/real-cyclic/real-cyclic.md).
+
+In the other direction, for any fixed finite field of order q ≥ 3, a five-free real relabelling of its affine spaces retains only o(N²) prescribed lines with even three collinear image points. A positive fraction would produce a dual 3-net realizing an elementary abelian group of rank at least three in characteristic zero. This excludes both finite-field constructions as direct counterexamples over the reals. Arbitrary real carrier families have no prescribed finite-field labels. Proving bounded-degree capture for them remains open. [Paper argument and references](erdos101/cross-ratio-dispersion/real-obstruction/density.md) · [Finite-dimensional certificate](erdos101/cross-ratio-dispersion/real-obstruction/three/affine-three-space.md).
+
+For Erdős 1052 the pinned kernel verified the no-overlap implication for either odd repeated prime b other than 3. When e=v_b(n) is even and 5 divides b^e+1, it also forces 5∤e and b≡7 or 18 modulo 25 under the rank-two, simple-prime hypotheses. [Verified theorem and reproduction](erdos1052/base-five-inert-primes/README.md). These are fork research checkpoints. Contributing research and verification models were gpt-6.2-sol and gpt-6.2-astra.
+
+
 ## Erdős 1052, 101 and 396 · exponent divisibility, real triples and prime carries
 
 * **1052.** In the rank-two branch of [#66348](https://github.com/lefttosolve2/open-math-agents/pull/66348), write e for the exponent of 5. Every odd prime q congruent to 2 modulo 3 dividing 1+5^e also satisfies q∤e. [Pinned Lean proof](erdos1052/base-five-inert-primes/NoOverlap.lean). The source reduction is due to billylubanski, who already reported a proof of the base-5 Wieferich implication. The present no-overlap lemma adds a restriction to the registered hypotheses. No full solution or upstream submission is claimed.

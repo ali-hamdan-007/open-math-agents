@@ -1,0 +1,2 @@
+'RepeatedComponent.reciprocal_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.for_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]

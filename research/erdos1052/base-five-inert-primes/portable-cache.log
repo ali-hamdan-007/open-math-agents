@@ -1,0 +1,6 @@
+Build completed successfully (8987 jobs).
+'RepeatedComponent.reciprocal_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.for_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+modulus 600 classes [293, 557]
+modulus 1200 classes [857, 1193]
+partial cycle (1493, 746, 2) base-5 Wieferich residue 771882
