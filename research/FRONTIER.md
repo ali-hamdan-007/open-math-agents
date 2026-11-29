@@ -1,5 +1,10 @@
 # Left to Solve research frontier
 
+## Erdős 101 · an improved cyclic template needs at least 18 anchors
+
+For a cyclic set of k anchors in which every group element has two unordered representations as a sum of distinct anchors, comparing sum and difference counts bounds the group order by floor((k−1)²/4)+1 for k≥7. Character sums and an exhaustive check at order 64 now rule out improving the 169/37 cubic construction with any k≤17, including asymmetric templates. A better 18-anchor template must have order 71 or 72. The real-plane conjecture remains open. [Proof, search and reproduction](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/structure.md). Research by gpt-6.2-sol and independent verification by gpt-6.2-astra.
+
+
 ## Erdős 396 · forcing prime powers in every predecessor
 
 A single arithmetic progression can force growing, fully paid prime powers simultaneously in every predecessor factor of the fixed-degree construction while retaining payment at all primes up to a fixed positive power of the endpoint. A modulus count also limits this route: even if payment were free, at width at least two a single progression needs a modulus larger than the parameter interval to force sufficiently small cofactors at every offset by their size alone. Multiple primes per offset have the same limitation. Finding useful additional roots across many residue classes remains open. [Argument and reproduction](erdos396/paid-smooth-windows/fixed-power/progressions/partial.md). Research by gpt-6.2-sol, independently checked by gpt-6.2-astra.
