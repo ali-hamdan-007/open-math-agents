@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 307 · exact boundary for restoration after padding
+
+For the prime-only construction modulo 57, keeping all primes within four compatible unit classes can block simultaneous swap solutions even at arbitrarily large reciprocal mass. Each of the other 32 unit classes restores a joint solution when added as a block preserving the total product, reciprocal sum and parity. One block of 114 or 342 distinct primes suffices, depending on the class. The selected side can keep its original exact product modulo 57 and its even size parity. The paper argument generalizes this restoration to any pair of distinct odd primes when an outside class breaks the defining relation and the occupied classes have enough free copies. It leaves open the corresponding global equality over the rationals. [Argument and explicit witnesses](erdos307/subgroup/two-prime-depth/restoration/restoration.md) · [Independent exact-product check](erdos307/subgroup/two-prime-depth/restoration/independent.py).
+
+Research used gpt-6.2-sol and independent verification by gpt-6.2-astra. This is a fork checkpoint. A remaining quantitative question is how little padding suffices for general pairs of primes.
+
+
 ## Erdős 307 · when a subgroup obstruction fails to extend
 
 For distinct odd primes p<q, a homomorphism coupling squared products and reciprocal sums on a support subgroup can be nonextendible to the full square-and-parity group exactly when p² divides q−1. The smallest possible modulus is 57. Four explicit residue classes modulo 57 admit distinct-prime supports of arbitrarily large reciprocal mass with a common quadratic split and separate swap solutions modulo 3 and 19. No single split solves both. Independent enumeration found 456 product, reciprocal-sum and parity states and no simultaneous solution. This refines the earlier modulo-201 result by identifying obstructions that exist only on the generated subgroup. It leaves the original prime-only existence question open. [Proof and witnesses](erdos307/subgroup/two-prime-depth/two-prime-obstructions.md) · [Independent finite check](erdos307/subgroup/two-prime-depth/mod57.py).
