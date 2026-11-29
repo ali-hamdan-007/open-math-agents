@@ -1,0 +1,10 @@
+2 either 25 min margin over 10^12 64318304
+3 either 30 min margin over 10^12 2920739
+4 either 30 min margin over 10^12 2350761
+5 either 15 min margin over 10^12 28455841
+6 either 15 min margin over 10^12 18610248
+10 first 35 min margin over 10^12 3701783
+11 first 35 min margin over 10^12 7669216
+12 first 35 min margin over 10^12 3574923
+13 first 15 min margin over 10^12 20586861
+19 large 17 min margin over 10^12 3392630

@@ -1,5 +1,17 @@
 # Left to Solve research frontier
 
+## Erdős 1052 · forced simple primes in the 607 core
+
+For the exact H3 with both 223 and 607, at least one of 3967 and 8191 must have valuation one. At ten or more repeated primes, 3967 is forced. At nineteen or more, exactly one of 7933 and 8191 is also simple. An independently replayed rational certificate establishes these restrictions. A separate seed-packing sieve excludes 1,344 divisibility-minimal odd cofactors at dyadic level 7 within its test range, including all odd multiples of 105. Every dyadic level admits obstructed subprogressions. The uniform bound on the dyadic exponent remains open. [Simple-prime certificate](erdos1052/607-core-simple-primes/Proof.md) · [Odd-cofactor obstructions](erdos1052/607-core-simple-primes/odd-cofactor.md).
+
+## Erdős 396 · smooth consecutive integers with small primes paid
+
+For each fixed window length, a CRT and cyclotomic construction gives one family of endpoints that simultaneously pays every prime through an almost-logarithmic cutoff and makes every window member smoother than any fixed power of the endpoint. The intervening primes are uncontrolled. [Fixed-parameter proof](erdos396/paid-smooth-windows/large-prime-split.md) · [Uniform bounds](erdos396/paid-smooth-windows/wave2/uniform-smoothness.md).
+
+## Erdős 101 · four-point lines with dispersed cross-ratios
+
+There are rational point sets with no five collinear and n^(2−o(1)) four-point lines in which every fixed number of projective cross-ratio classes captures a vanishing fraction of all four-point lines. The sets have vanishing quadratic density, leaving the fixed-positive-density question open. [Construction, proof and exact finite fixture](erdos101/cross-ratio-dispersion/cross-ratio-dispersion.md).
+
 ## Erdős 1052 · two-seed step reduced to a bounded finite exclusion
 
 The [R3 reduction on the clean fork branch](https://github.com/ali-hamdan-007/open-math-agents/commit/c2effe3a3553c911706daae3d1738fa549cbee52) passed project lint and a pinned Lean check of the exact declaration against the actual upstream module after the 8,996-job dependency build. [TruncationPortable.lean](erdos1052/fermat-closed-support/lean/TruncationPortable.lean) proves the entire first hypothesis, including the uniform cutoff at 2⁹⁶. The prepared H1 child passed its exact statement guard against the actual compiled R3 module. The remaining H2 is a finite abundance exclusion. [Two independent unbounded searches](erdos1052/fermat-closed-support/certificate.md) closed from the empty support. A [simpler bounded checker](erdos1052/fermat-closed-support/bounded.md) closed all 1,898,395 leaves of H2 using fixed-point reciprocal losses. [Replay status and next proof obligation](erdos1052/fermat-closed-support/lean/checks.md). The [finite-pool replay](erdos1052/fermat-closed-support/finite-pool.py) closes 3,699,887 nodes. Lean verifies the checker soundness and forces 5 and 7. Direct empty-root evaluations exhausted 4,096 and 5,760 MiB. The next kernel obligation is the include-5/include-7 branch. GitHub refused upstream PR creation with 403. R3 has no upstream PR or official verdict. Hold its prepared child until R3 merges.
