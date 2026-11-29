@@ -1,0 +1,6 @@
+'Erdos1052E11.ThreeBudget.three_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.ThreeBudget.residual_three_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.ThreeBudget.no_other_positive_sources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.FiniteWeights.force_displayed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.FiniteWeights.final_weight_lt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.FiniteWeights.cost_eq_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
