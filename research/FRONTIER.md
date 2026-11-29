@@ -1,8 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 396 · simultaneous divisibility at growing primes
+
+For every fixed β greater than 1 + (log₂ 3)/2, the [progression argument](erdos396/odd-prime-carries/progression.md) gives endpoints below 2^ceil(βh) whose length-h falling factorial is paid by the central binomial coefficient at every prime through exp(C h/log h), for an explicit positive C. The exceptional fraction on the selected progression is O(1/log h). Larger prime factors of the window are uncontrolled. The [exact odd-prime digit counts](erdos396/odd-prime-carries/OddPrimeEndpointCounts.md) give a four-state recurrence and fixed-excess polynomial with independently checked integer tests. The [binary-length analysis](erdos396/odd-prime-carries/binary-scale.md) explains why 3 and 5 are exceptional before selecting the progression. These are paper and computational results.
+
 ## Erdős 1052 · pairs of equal multiplicative order
 
-On the cyclotomic excess step, the excess differs from twice the number of disjoint same-order pairs of surviving roots by at most four times the number of prime factors of the fixed core counted with multiplicity, plus its 3-adic valuation and three. Pinned Lean checks the block residues, factor parity and two-sided pairing inequality. The valuation and descent estimates are proved on paper. A concrete equal-order pair disproves the weaker local descent criterion. All 7,256 candidate primes up to 10^18 with repetition-free trees have distinct orders. A uniform bound for disjoint pairs beyond the finite range is open. [Argument, numerical witness and replay](erdos1052/cyclotomic-order-pairs/README.md) · [Lean lemmas](erdos1052/cyclotomic-order-pairs/BlockPairs.lean)
+On the cyclotomic excess step, the excess differs from twice the number of disjoint same-order pairs of surviving roots by at most four times the number of prime factors of the fixed core counted with multiplicity, plus its 3-adic valuation and three. Pinned Lean now proves the [two-sided ordinary-root inequality from the exact target balance](erdos1052/cyclotomic-order-pairs/OrdinaryRootBudget.lean). The surviving-tree bound uses an additional paper deletion argument. The [Gaussian refinement](erdos1052/cyclotomic-order-pairs/Gaussian.md) shows how to count pairs on a common side of each order block. A concrete equal-order pair disproves the weaker local descent criterion. All 7,256 candidate primes up to 10^18 with repetition-free trees have distinct orders. A uniform bound for disjoint pairs beyond the finite range is open. [Argument, numerical witness and replay](erdos1052/cyclotomic-order-pairs/README.md) · [Lean lemmas](erdos1052/cyclotomic-order-pairs/BlockPairs.lean)
 
 ## Erdős 1052 · fixed exponent at 257
 
