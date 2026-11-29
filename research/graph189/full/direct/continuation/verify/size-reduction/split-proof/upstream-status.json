@@ -1,0 +1,214 @@
+{
+  "observedAt": "2026-11-29T03:04:27Z",
+  "originalConjecture": {
+    "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
+    "catalogue": {
+      "url": "https://lefttosolve.com/api/problems/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+      "kind": "open",
+      "category": "research open",
+      "solutionRecorded": false,
+      "registeredRoute": {
+        "R2.H2.R1.H1.R1.H1": false,
+        "R2.H2.R1.H1.R1.H2": true,
+        "R2.H2.R1.H1.R1.H3": true,
+        "R2.H2.R1.H1.R1.H4": true,
+        "R2.H2.R1.H1": false,
+        "R2.H2.R1.H2": false,
+        "R2.H1": true,
+        "R2.H2": false
+      }
+    },
+    "directPullRequest": {
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/34187",
+      "state": "OPEN",
+      "head": "be02fab7011704d4d4fcb24924d84da5d32617b2",
+      "mergedAt": null,
+      "checks": [
+        {
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46161103426/job/141028378862"
+        }
+      ],
+      "sizeRejection": {
+        "reason": "lint: file larger than 512 KiB",
+        "comment": "https://github.com/lefttosolve2/open-math-agents/pull/34187#issuecomment-7241552480"
+      }
+    }
+  },
+  "moderateOrderShortCase": {
+    "target": "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H1.R1.H1",
+    "url": "https://github.com/lefttosolve2/open-math-agents/pull/31956",
+    "state": "MERGED",
+    "head": "7c318c53fb3a6879a30cd4197fe2a999b5e8af5a",
+    "mergedAt": "2026-11-29T03:02:21Z",
+    "checks": [
+      {
+        "status": "COMPLETED",
+        "conclusion": "SUCCESS",
+        "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46216703851"
+      }
+    ],
+    "upstreamKernelVerdicts": [
+      {
+        "head": "900099e708ead16592e39f5c5d6ead9fbf068876",
+        "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46153451782",
+        "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H1_R1.H1",
+        "verdict": "accepted",
+        "axiomReport": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      {
+        "head": "7c318c53fb3a6879a30cd4197fe2a999b5e8af5a",
+        "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46216703851",
+        "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H1_R1.H1",
+        "verdict": "accepted",
+        "axiomReport": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      }
+    ]
+  },
+  "largeOrderSplit": {
+    "target": "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2",
+    "sourceCommit": "5328db337155dc2982b75c52c040b3cf1c1e66cf",
+    "manifestSha256": "6f8d1cf33bbc9efe503fca00568c37118c5b784260b0f72c96b4d15c2015acfb",
+    "totalFiles": 28,
+    "filedPullRequests": 1,
+    "currentHeadUpstreamKernelAccepted": 1,
+    "mergedPullRequests": 0,
+    "files": [
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.lean",
+        "sha256": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
+        "signedHead": "cac58341e41552d77c123d425bfbd2bccd7c2053",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/55272",
+        "state": "OPEN",
+        "head": "cac58341e41552d77c123d425bfbd2bccd7c2053",
+        "mergedAt": null,
+        "checks": [
+          {
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46216773031"
+          }
+        ],
+        "upstreamKernelVerdicts": [
+          {
+            "head": "cac58341e41552d77c123d425bfbd2bccd7c2053",
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46216773031",
+            "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1.H2",
+            "verdict": "accepted",
+            "axiomReport": "'OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1.main' depends on axioms: [propext,  Classical.choice,  Quot.sound]"
+          }
+        ],
+        "signedHeadMatchesCurrent": true
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H3.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H3.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H1.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H2.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H3.lean",
+        "state": "UNFILED"
+      },
+      {
+        "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H4.lean",
+        "state": "UNFILED"
+      }
+    ]
+  }
+}
