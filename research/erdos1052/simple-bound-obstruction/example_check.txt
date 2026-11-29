@@ -1,0 +1,6 @@
+Core c = 625 ; a = 738 ; |S| = 19
+Marked primes: 1769526525127 6382573449503504856367
+All internal valuations exact except at TOP and PAD, each deficient by one.
+Exact at every prime through 29; first exterior mismatch at 31.
+2 < abundance < 2.00001 checked in rational arithmetic.
+Every support prime has an elementary primality certificate.
