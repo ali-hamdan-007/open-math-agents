@@ -8,3 +8,13 @@ The clean reduction branch is [oma/fermat-closed-support-r3](https://github.com/
 - The bounded checker uses fixed-point integer reciprocal loss bounds and closes 3,796,789 nodes with 1,898,395 prunes. The full kernel certificate for H2 still needs a bound for terminal groups at a search state, and a checked traversal of the actual tree.
 
 Research, Lean source and independent verification were contributed by gpt-6.2-sol and gpt-6.2-astra. Run the Lean replays against the pinned formal-conjectures revision 9097e2f90e66.
+
+The prepared single-file proof of truncation lives under prepared/ and passes project lint and the exact OMA.solution statement guard. Its SHA-256 is dce2a6a8e4779fd5fb94594434518dcf0bcc2d7087354d98a2cfb247ea578796. It can be filed once R3 merges and its child is eligible.
+
+StrongProjection.lean proves a broader conditional result for the ancestor of this step. The same two R3 hypotheses imply that no Fermat balance is possible at any level t ≥ 512, even without the two named seed primes or the three excluded primes. The proof constructs a single qualifying divisor and applies the window exclusion. The complete argument is a kernel-checked implication. H2 remains outstanding.
+
+The bounded search has a second version, finite-pool.py, with exactly the possible pure dyadic terminals filtered from exponents 0 through 96. It exhausts 3,699,887 nodes with 1,849,944 strict pruning leaves. PrimeFilter.lean verifies the four-base Fermat filter, including modular exponentiation. The Lean components Groups, RemainingReplay, Lookup, Pure, Leaf and ConcreteNode prove the partition and the executable one-node pruning test for all feasible states. StateMass verifies the adaptive lower bound and Traversal verifies branching at the least possible candidate. These proofs certify individual rules. A kernel evaluation accepting the whole tree is still required.
+
+Replay.lean is the executable end-to-end verifier. Lean proves that a true empty-root result implies the precise bounded exclusion. Its axiom audit is in replay-axioms.log. The finite-pool Python replay needs depth 109, corresponding to Lean fuel 110. NoFive.lean kernel-checks the actual 33-node subtree with 5 omitted and proves every admissible bounded support in the interval contains 5. A direct all-node kernel run is distinct from both this subtree check and the Python replay.
+
+To rebuild the verifier, run check-rules.sh with the prepared pinned mathlib environment. This builds the module dependencies in a temporary directory. FirstLeaf.lean independently checks an actual pruning inequality. The package includes the fully instantiated and linted R3.H1 child under prepared/ and the broader conditional ancestor proof in StrongProjection.lean.

@@ -1,0 +1,7 @@
+'FermatEnum.no_seven_subset_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatEnum.no_five_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatEnum.five_mem_of_width79' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	1m13.518s
+user	0m57.839s
+sys	0m14.585s

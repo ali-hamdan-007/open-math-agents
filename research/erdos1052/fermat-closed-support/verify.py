@@ -55,7 +55,8 @@ def endpoint_cap(n):
     return (n + 1) * (parent + 1), n * (parent - 1)
 
 
-def candidates(holes, budget, lower, cutoff):
+def candidates(holes, budget, lower, cutoff, keep_prime=possible_prime,
+               filter_pure_exponents=True):
     subsets = [(1, 0)]
     for i, q in enumerate(holes):
         subsets.extend([
@@ -78,8 +79,8 @@ def candidates(holes, budget, lower, cutoff):
             successor = odd_part << exponent
             while successor <= cutoff + 1:
                 n = successor - 1
-                if ((cost or mask or exponent in EXPONENTS)
-                        and n not in BAN and possible_prime(n)):
+                if ((cost or mask or not filter_pure_exponents or exponent in EXPONENTS)
+                        and n not in BAN and keep_prime(n)):
                     yield n, cost, mask
                 successor <<= stride
                 exponent += stride

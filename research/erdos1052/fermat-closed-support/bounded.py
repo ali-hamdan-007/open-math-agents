@@ -5,12 +5,20 @@ Run python bounded.py in the same directory as verify.py, without -O.
 """
 from functools import lru_cache
 from time import monotonic
-from verify import candidates
+from verify import candidates, SMALL_PRIMES
 
 LIMIT = 2**96
 SCALE = 2**150
 WINDOW = 2**79
 LOW = 243 * 2**72 - 1
+
+
+@lru_cache(600000)
+def fermat_filter(n):
+    """Every prime passes trial division and Fermat's congruence."""
+    if any(n != p and n % p == 0 for p in SMALL_PRIMES):
+        return False
+    return all(pow(a, n, n) == a % n for a in (2, 3, 5, 7))
 
 
 @lru_cache(600000)
@@ -44,7 +52,9 @@ def search():
             first = 1 << beyond.bit_length()
             total_loss = (4*SCALE + first - 1)//first
         first = None
-        for n, cost, mask in candidates(holes, budget, lower, cutoff):
+        rows = candidates(holes, budget, lower, cutoff, keep_prime=fermat_filter,
+                          filter_pure_exponents=False)
+        for n, cost, mask in rows:
             if first is None or n < first[0]:
                 first = n, cost, mask
             bound = loss(n)

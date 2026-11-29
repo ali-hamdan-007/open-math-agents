@@ -1,0 +1,2 @@
+'FermatEnum.empty_node_18_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatEnum.exists_prime_below_18' depends on axioms: [propext, Classical.choice, Quot.sound]
