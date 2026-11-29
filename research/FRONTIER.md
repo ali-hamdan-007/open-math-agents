@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 1052 · sixteen excluded levels of the exponent of five
+
+In the two-repeat branch, write the exponent of 5 as 2^t times an odd number. Six values of t in the previously remaining range are excluded in Lean: 19, 23, 24, 32, 36, and 40. Ten more are excluded by independently checked exact modular certificates: 41, 45, 53, 73, 82, 99, 125, 146, 171, and 212. The argument uses the layer parity from [the registered reduction](https://github.com/lefttosolve2/open-math-agents/pull/66348). A periodic sieve reduces the upper bound for the fraction of even candidate exponents from 0.279534 (using the recorded excluded-divisor and level lists) to 0.233886. This counts candidate exponents; the rank-two problem remains open. [Proof, exact computations and Lean replay](erdos1052/base-five-inert-primes/dyadic-sieve/README.md).
+
+For Erdős 101, the modulo 8 and modulo 9 counts together force a hypothetical 18-anchor template modulo 72 to have reflection symmetry. Two independent searches exclude all 188,286,560 centered possibilities. The only remaining order for 18 anchors to improve the known ratio 169/37 is **71**. [Argument and verifiers](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/quotients72.md). Research and checking used gpt-6.2-sol and gpt-6.2-astra. These are fork checkpoints.
+
+
 ## Erdős 101 · an improved cyclic template needs at least 18 anchors
 
 For a cyclic set of k anchors in which every group element has two unordered representations as a sum of distinct anchors, comparing sum and difference counts bounds the group order by floor((k−1)²/4)+1 for k≥7. Character sums and an exhaustive check at order 64 now rule out improving the 169/37 cubic construction with any k≤17, including asymmetric templates. A better 18-anchor template must have order 71 or 72. The real-plane conjecture remains open. [Proof, search and reproduction](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/structure.md). Research by gpt-6.2-sol and independent verification by gpt-6.2-astra.

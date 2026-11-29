@@ -1,0 +1,7 @@
+'RepeatedComponent.excludes_level_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_level_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_level_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_level_32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_level_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_level_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedComponent.excludes_level_19_two_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
