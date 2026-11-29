@@ -1,0 +1,7 @@
+simple core size 196651
+largest simple core prime 11275609
+total dyadic cost 384682
+outside odd primes 60138
+augmented fixed repeated-support cardinality 60139
+unaugmented fixed repeated-support cardinality 2
+abundance bounds 2305843110707114378/1152921504606846976 2305843110707114378/1152921504606650325
