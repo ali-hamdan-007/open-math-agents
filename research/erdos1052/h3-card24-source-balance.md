@@ -1,4 +1,4 @@
-# Source balances exclude twenty-four repeated odd primes
+# Source balances exclude twenty-four and twenty-five repeated odd primes
 
 Let $S$ be the full set of repeated odd prime divisors in the exact Erdős 1052 H3 branch. The mixed 5-adic search stopped at the size-24 support $S=\{5,z\}\cup U$, where $z\ge257$ and
 
@@ -38,10 +38,13 @@ The C++ checker precomputes each row correction for all 32 exclusion masks. When
 
 The size-24 run closes 15,124,057 terminal regions. Its largest conservative upper bound is 1.999999999437. Exact reconstruction at that region gives ceilings 1.999999999352, 1.973505839269, and 1.974428233106 for the three branches. Combined with the previous sizes this proves $|S|\ge25$.
 
+The unchanged seven-source checker also closes size 25. It visits 49,820,177 terminal regions, with largest conservative upper bound 1.999999999293. An independent UBSan build completed the same traversal with no sanitizer findings, and exact reconstruction of its tight region gives the three ceilings 1.999999999158, 1.973505839077, and 1.974428232915. Thus size 25 is impossible and the live H3 branch satisfies $|S|\ge26$. The [saved size-25 output](sieve/h3-card25-source-balance.txt) records the reproducible search result.
+
 Run from the [sieve directory](sieve/). The C++ search takes the support cardinality as its argument.
 
 ```sh
 g++ -O3 -std=c++17 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all verify-h3-card-source-balance.cpp -o /tmp/h3-seven-sup
 /tmp/h3-seven-sup 24 > h3-card24-source-balance.txt
+/tmp/h3-seven-sup 25 > h3-card25-source-balance.txt
 python verify-h3-card-source-balance.py
 ```
