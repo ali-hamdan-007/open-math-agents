@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T05:19:59Z",
+  "observedAt": "2026-11-29T05:21:07Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -77,7 +77,7 @@
     "manifestSha256": "6f8d1cf33bbc9efe503fca00568c37118c5b784260b0f72c96b4d15c2015acfb",
     "totalFiles": 28,
     "filedPullRequests": 5,
-    "currentHeadUpstreamKernelAccepted": 4,
+    "currentHeadUpstreamKernelAccepted": 5,
     "mergedPullRequests": 1,
     "files": [
       {
@@ -168,9 +168,18 @@
         "mergedAt": null,
         "checks": [
           {
-            "status": "IN_PROGRESS",
-            "conclusion": null,
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
             "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46224740716"
+          }
+        ],
+        "upstreamKernelVerdicts": [
+          {
+            "head": "65a6ec73f5d41553a4e232b47301e12f4b13e771",
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46224740716",
+            "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1.H3",
+            "verdict": "accepted",
+            "axiomReport": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
           }
         ],
         "signedHeadMatchesCurrent": true
