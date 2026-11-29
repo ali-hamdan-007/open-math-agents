@@ -1,0 +1,1 @@
+card=24 closed=1 leaves=15124057 tail_start=139 remaining=11 max_closed 7 11 17 41 47 53 59 71 73 103 107; upper 1999999999437/10^12
