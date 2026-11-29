@@ -2,7 +2,7 @@
   "formalConjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
   "rawByteLimit": 524288,
   "totalFiles": 28,
-  "fileChecksCompleted": 13,
+  "fileChecksCompleted": 16,
   "files": [
     {
       "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.lean",
@@ -78,6 +78,27 @@
       "location": "local"
     },
     {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H2.lean",
+      "sha256": "0aebcae2028be340a6bc862c2e76f63e3ce602fc64ec51d982adfd5aca6eafa9",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1_H4_R1.H2",
+      "theorem": "OMA.solution",
+      "checker": "5930c64c4b3a39f4ed2105a22e6a6f520555b243",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "elapsedSeconds": 646.3,
+      "ancestorSha256": {
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1": "d06e932f3e7703c9ed437a6b13aa5c22c732ef700a49e5002e9646bebb766477",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2": "5c5b95a2df5bb7925351320090bf5375bd06b7f32593e568e20ab30a1fa1cc64"
+      },
+      "location": "local"
+    },
+    {
       "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.lean",
       "sha256": "2bc15171ab0b2e1684789c65c3c45dcd340cdb118d7b9de9c16916a28081262e",
       "verdict": "accepted",
@@ -91,6 +112,28 @@
       ],
       "elapsedSeconds": 202.5,
       "ancestorSha256": {
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1": "d06e932f3e7703c9ed437a6b13aa5c22c732ef700a49e5002e9646bebb766477",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2": "5c5b95a2df5bb7925351320090bf5375bd06b7f32593e568e20ab30a1fa1cc64"
+      },
+      "location": "local"
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H1.lean",
+      "sha256": "a05a1c8a84faf3bd92697a9f166aaf430b8733a5ccc50e200c25d4982dabb0ad",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1_H4_R1_H3_R1.H1",
+      "theorem": "OMA.solution",
+      "checker": "5930c64c4b3a39f4ed2105a22e6a6f520555b243",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "elapsedSeconds": 220.9,
+      "ancestorSha256": {
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1": "2bc15171ab0b2e1684789c65c3c45dcd340cdb118d7b9de9c16916a28081262e",
         "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
         "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
         "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1": "d06e932f3e7703c9ed437a6b13aa5c22c732ef700a49e5002e9646bebb766477",
@@ -177,6 +220,29 @@
       ],
       "elapsedSeconds": 440.2,
       "ancestorSha256": {
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1": "d11b5f2195070440fa321121acb459e600ee8106df6fe764cc6f1d97f47171de",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1": "d06e932f3e7703c9ed437a6b13aa5c22c732ef700a49e5002e9646bebb766477",
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2": "5c5b95a2df5bb7925351320090bf5375bd06b7f32593e568e20ab30a1fa1cc64"
+      },
+      "location": "local"
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1.H2.lean",
+      "sha256": "73d2524aa6811c75fb1dd9400a8d7c8d0c5e07454a3aa160232f111e3cc99886",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1_H4_R1_H4_R1_H4_R1.H2",
+      "theorem": "OMA.solution",
+      "checker": "5930c64c4b3a39f4ed2105a22e6a6f520555b243",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "elapsedSeconds": 715.1,
+      "ancestorSha256": {
+        "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H4.R1": "708cf4946aa0a6aa9fb7ae25cce15f07c3bca06ea8bea64c49425ea8334aa20b",
         "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1": "d11b5f2195070440fa321121acb459e600ee8106df6fe764cc6f1d97f47171de",
         "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
         "WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
