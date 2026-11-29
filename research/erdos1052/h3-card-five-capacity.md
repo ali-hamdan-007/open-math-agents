@@ -22,13 +22,20 @@ Use their maximum, or retain $V$ when $7\notin F$. The region partition and all 
 | ---: | ---: | ---: | ---: |
 | 21 | 2,012,842 | 1.999999970452 | 1.999999970361 |
 | 22 | 6,408,456 | 1.999999998304 | 1.999999998160 |
+| 23 | 23,391,405 | 1.999999999681 | 1.999999999610 |
 
-The count $|S|$ includes $5$ and $z\ge257$. Joining these exclusions with the independently established smaller ones proves $|S|\ge23$.
+The count $|S|$ includes $5$ and $z\ge257$. Joining these exclusions with the independently established smaller ones proves $|S|\ge24$.
+
+At size 24 the first fixed estimator obstruction has the additional primes
+
+$$(7,11,17,23,29,37,41,47,53,59,61,71,83,89,101,103,107,113,131,137,149,151).$$
+
+The unrounded case estimates, rounded upward to twelve decimal places, are $2.002149859827$, $1.990256726386$, and $1.890584792639$. The first exceeds two. This leaves the case $e_5\ge4$ open for this estimate.
 
 Run from the `sieve` directory.
 
 ```sh
 g++ -O3 -std=c++17 verify-h3-card-tail.cpp -o /tmp/h3-card-tail
-for m in 21 22; do /tmp/h3-card-tail "$m"; done
+for m in 21 22 23; do /tmp/h3-card-tail "$m"; done
 python verify-h3-card-capacity-exact.py
 ```
