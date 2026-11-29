@@ -1,20 +1,13 @@
 """Exact integer certificate for closed supports with ternary cost at most four.
 Adapted from the fork e11 integer chain-cap verifier. Run with Python 3, no -O.
 """
+import argparse
 from functools import lru_cache
 from math import isqrt
 from time import monotonic
 
 
-import argparse
-
-
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--width', type=int, choices=(79, 80), default=80)
-WIDTH = parser.parse_args().width
 R = 243
-DEN = 2**WIDTH
-LOW = R * 2**(WIDTH-7) - 1
 BAN = {3}
 MAXIMUM = 2**175
 SMALL_PRIMES = (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
@@ -92,7 +85,9 @@ def candidates(holes, budget, lower, cutoff):
                 exponent += stride
 
 
-def verify():
+def verify(width):
+    window_denominator = 2**width
+    lower_numerator = R * 2**(width-7) - 1
     nodes = leaves = high = 0
     start = monotonic()
 
@@ -107,14 +102,14 @@ def verify():
             high += 1
             return
         assert upper_gap
-        narrow_gap = LOW * denominator - DEN * numerator
+        narrow_gap = lower_numerator * denominator - window_denominator * numerator
         if narrow_gap <= 0:
             raise AssertionError(('unexcluded model', known, holes, numerator, denominator, budget))
 
         lower = max(lower, -((-128 * numerator) // upper_gap))
         cutoff = min(
             MAXIMUM,
-            max(300, 10 * (len(holes) + budget + 4) * DEN * numerator // narrow_gap),
+            max(300, 10 * (len(holes) + budget + 4) * window_denominator * numerator // narrow_gap),
         )
         beyond = max(lower, cutoff + 1)
         fallback = (beyond + 1, beyond - 1)
@@ -155,7 +150,7 @@ def verify():
         for cap_numerator, cap_denominator in per_hole + paid:
             upper *= cap_numerator
             down *= cap_denominator
-        if DEN * numerator * upper < LOW * denominator * down:
+        if window_denominator * numerator * upper < lower_numerator * denominator * down:
             leaves += 1
             return
         if first is None:
@@ -176,4 +171,6 @@ def verify():
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run with assertions enabled.')
-    verify()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--width", type=int, choices=(79, 80), default=80)
+    verify(parser.parse_args().width)

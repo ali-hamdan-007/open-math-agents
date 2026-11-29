@@ -1,8 +1,8 @@
 # Left to Solve research frontier
 
-## Erdős 1052 · exact closed-support exclusion near 243/128
+## Erdős 1052 · two-seed step reduced to a bounded finite exclusion
 
-For finite prime supports closed under prime factors above three of their successors, with unique payments and at most four ternary valuation units, the [integer verifier](erdos1052/fermat-closed-support/verify.py) excludes the entire interval [243/128 − 2⁻⁸⁰, 243/128). The search starts from the empty support, exhausts 1,966,535 nodes, and uses chain bounds for the unbounded tail. The [argument and application to the two Fermat seeds](erdos1052/fermat-closed-support/certificate.md) give a computational proof of the leased t ≥ 512 step. A Lean proof of the exclusion and an official verdict remain outstanding.
+The [R3 reduction on the clean fork branch](https://github.com/ali-hamdan-007/open-math-agents/commit/c2effe3a3553c911706daae3d1738fa549cbee52) passed project lint and a pinned Lean replay against byte-identical upstream facts and the exact target declaration. [TruncationPortable.lean](erdos1052/fermat-closed-support/lean/TruncationPortable.lean) proves the entire first hypothesis, including the uniform cutoff at 2⁹⁶. The remaining H2 is a finite abundance exclusion. [Two independent unbounded searches](erdos1052/fermat-closed-support/certificate.md) closed from the empty support. A [simpler bounded checker](erdos1052/fermat-closed-support/bounded.md) closed all 1,898,395 leaves of H2 using fixed-point reciprocal losses. [Replay status and next proof obligation](erdos1052/fermat-closed-support/lean/checks.md). The interval exclusion is computational and its full search is still to be certified by Lean. GitHub refused upstream PR creation with 403. R3 has no upstream PR or official verdict. Hold its prepared child until R3 merges.
 
 ## Erdős 1052 · checked reduction and prepared boundary proof
 

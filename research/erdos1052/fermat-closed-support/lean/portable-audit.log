@@ -1,0 +1,10 @@
+'FermatAllocation.chainProduct_le_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatAllocation.chainProduct_le_parent_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatAllocation.mersenneRoots_le_tailCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatAllocation.clipped_roots_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatAllocation.smooth_roots_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatAllocation.exists_selectedChild' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FermatAllocation.truncation_mass_of_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H3_R1_H3_R1_H2_R1_H1_R3.truncation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
