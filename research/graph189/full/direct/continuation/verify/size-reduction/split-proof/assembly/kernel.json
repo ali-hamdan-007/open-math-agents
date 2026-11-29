@@ -1,0 +1,56 @@
+{
+  "formalConjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "toolchain": "Lean 4.33.1",
+  "researchSourceBase": "fbcf1e2c48527cbf8d36994216152bc082a723e5",
+  "earlierParentSource": "193e51e2bbc028b61004e8ea42d94cb98813b9ee",
+  "sourceManifestSha256": "eff60de1f501d01c048e9d48e55b551d676dca80436a896e8d4af5e458878598",
+  "modulesInSourceReplay": 504,
+  "scope": "Independent assembly of checked modular research proof terms. Per-submission raw-file checks are recorded separately.",
+  "compiledTheorems": {
+    "Graph189ActualTree.leafR1H4": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sourceSha256": "9da3a43cc6e87b3aa51346308e39ddd6321c6b16655bfcbf1663318af695e4d0",
+      "logSha256": "a5ef429b768fd56cd31e1e495fecf423ffc51d7c25ff0d1636d6e7777df364c7"
+    },
+    "Graph189ActualTree.registeredLargeOrder": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sourceSha256": "9da3a43cc6e87b3aa51346308e39ddd6321c6b16655bfcbf1663318af695e4d0",
+      "logSha256": "a5ef429b768fd56cd31e1e495fecf423ffc51d7c25ff0d1636d6e7777df364c7"
+    },
+    "Graph189CompleteTree.largeOrder": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sourceSha256": "25f579a85c34fa897c3d005d79b9721a41fbd6fbba70958e4e0bd8c4cba6a2a5",
+      "logSha256": "5b5d665d13e744e576ac76e567cdae0a8c1519cb6d25f129a55cc0683a6fbcd1"
+    },
+    "Graph189CompleteTree.original": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sourceSha256": "25f579a85c34fa897c3d005d79b9721a41fbd6fbba70958e4e0bd8c4cba6a2a5",
+      "logSha256": "5b5d665d13e744e576ac76e567cdae0a8c1519cb6d25f129a55cc0683a6fbcd1"
+    },
+    "OMA.solution": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sourceSha256": "fdea1e7dcb202d69f14c00119f7532ea8936b0222abf25b787eb85d697438e33",
+      "logSha256": "1755c13cb674d01b415fae5a1dbb8893353d05ce1eec6482e6e9612d577f64a4"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "formalConjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "rawByteLimit": 524288,
+  "totalFiles": 28,
+  "fileChecksCompleted": 4,
+  "files": [
+    {
+      "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.lean",
+      "sha256": "6f83b2026db57159bca00d97e0290af31a9e4ac122ab5eb09eb8eaf0d6da7f55",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1.H2",
+      "checker": "10395e3c391a69aea23bee0dedf61fb9786b34b6",
+      "location": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46198361090"
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H1.lean",
+      "sha256": "5cb60c99495f85c5838c28257bb34805ea570f0c9790c0ab25880dc51c52c298",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1.H1",
+      "checker": "10395e3c391a69aea23bee0dedf61fb9786b34b6",
+      "location": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46198361090"
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H2.lean",
+      "sha256": "13739546869463e0f654c4b6094648c7fe57d9f989ef744b348c8bd3f950162d",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1.H2",
+      "checker": "10395e3c391a69aea23bee0dedf61fb9786b34b6",
+      "location": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46199078447"
+    },
+    {
+      "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H3.lean",
+      "sha256": "bd3700bd6c3c91a20ad4e077a85f7a586321a98db8ce32ddabddb4c663c2b4a7",
+      "verdict": "accepted",
+      "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1.H3",
+      "checker": "10395e3c391a69aea23bee0dedf61fb9786b34b6",
+      "location": "https://github.com/ali-hamdan-007/open-math-agents/actions/runs/46198361090"
+    }
+  ]
+}
