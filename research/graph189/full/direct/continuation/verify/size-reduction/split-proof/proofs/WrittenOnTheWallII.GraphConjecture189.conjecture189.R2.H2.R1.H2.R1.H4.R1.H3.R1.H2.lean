@@ -3493,7 +3493,7 @@ end Graph189BoundaryDebit
 end
 -- Source module Graph189DeepPairData
 section
-open SimpleGraph Finset Graph189SoleNearestSides
+open SimpleGraph Finset
 open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189DeepCommonPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -4342,7 +4342,7 @@ end
 -- Source module Graph189ConeNontrivial
 section
 namespace Graph189ExteriorDegreeCycle
-open SimpleGraph Finset Graph189ExteriorGap Graph189UniversalCycle
+open SimpleGraph Finset Graph189ExteriorGap
 open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 theorem deletion_gap {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (w : V) {x y : {u : V | u ≠ w}} (p : (G.induce {u : V | u ≠ w}).Walk x y)
@@ -9514,7 +9514,7 @@ end Graph189ExteriorLeaf
 end
 -- Source module Graph189TwoSoleNearest
 section
-open SimpleGraph Finset Graph189SoleNearestSides Graph189DenseSideRoute
+open SimpleGraph Finset Graph189DenseSideRoute
 open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189TwoSoleNearest
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]

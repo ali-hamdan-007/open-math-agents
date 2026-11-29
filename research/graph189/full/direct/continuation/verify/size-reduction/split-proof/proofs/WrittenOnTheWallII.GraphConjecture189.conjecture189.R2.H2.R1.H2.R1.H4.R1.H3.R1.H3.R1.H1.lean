@@ -3129,7 +3129,7 @@ end Graph189BoundaryDebit
 end
 -- Source module Graph189DeepPairData
 section
-open SimpleGraph Finset Graph189SoleNearestSides
+open SimpleGraph Finset
 open OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1
 namespace Graph189DeepCommonPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]

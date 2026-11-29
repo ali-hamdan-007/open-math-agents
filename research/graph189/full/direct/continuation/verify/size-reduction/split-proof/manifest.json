@@ -71,8 +71,8 @@
     },
     {
       "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H2.lean",
-      "bytes": 502387,
-      "sha256": "8faf00ad350b01b90cd1ca4174ad7c4a0538f9d20eb0778740e85cf69ff1308d",
+      "bytes": 502314,
+      "sha256": "e0c3f5c259040bf07be2e3df3a80b550ea804e25e4b54b008c7d5b317da148ed",
       "hypotheses": 0
     },
     {
@@ -83,20 +83,20 @@
     },
     {
       "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H1.lean",
-      "bytes": 367389,
-      "sha256": "ba2246ef541789bfb2aabd3120d631970537eae0c63014ceac510576058e4a4a",
+      "bytes": 367364,
+      "sha256": "c7ed5c580d4d547bf525d7ef58f25aa870175caaa201a7dd7eda105274a076ea",
       "hypotheses": 0
     },
     {
       "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H2.lean",
-      "bytes": 464527,
-      "sha256": "0b72c78f2f741209df19e1c6c2c22a6c028c57151d5e785f3d8a66d10483dbb8",
+      "bytes": 464456,
+      "sha256": "5b531c77bc620104f9dd904d588c19834a7f80f679b5c340835f4640dc3240a7",
       "hypotheses": 0
     },
     {
       "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean",
-      "bytes": 169469,
-      "sha256": "e9e331eaad4bdcf05cc4b3d242d00d02a261e93462cc3e33c3357ce28905bf0d",
+      "bytes": 169400,
+      "sha256": "5871bdea4212585fd9dbbda44f4a5628503bd31c8ca87a0034e723878903451a",
       "hypotheses": 0
     },
     {
@@ -107,14 +107,14 @@
     },
     {
       "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H1.lean",
-      "bytes": 481099,
-      "sha256": "c1a361adbc7e086476272153b162ed70c3ccc01873557e706e79bd9d1a48cbeb",
+      "bytes": 481051,
+      "sha256": "305fa4adb9ad32d98f7fe25d51157495f29fe866130b2a51e4f05c9c68a43f6e",
       "hypotheses": 0
     },
     {
       "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H2.lean",
-      "bytes": 397531,
-      "sha256": "056d1ff71bf63044ad9c15781030bb5e9326f0223e4f0cba7c3630e21f43fd8f",
+      "bytes": 397508,
+      "sha256": "32cadc779502206a02f217807de86a63742d6d6a0251ccd3fde42371d2532f4f",
       "hypotheses": 0
     },
     {

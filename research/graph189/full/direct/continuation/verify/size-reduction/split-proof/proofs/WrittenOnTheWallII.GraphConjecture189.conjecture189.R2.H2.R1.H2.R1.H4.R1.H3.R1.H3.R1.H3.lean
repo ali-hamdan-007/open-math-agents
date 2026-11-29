@@ -1042,7 +1042,7 @@ end Graph189CleanSideCounts
 end
 -- Source module Graph189CleanSideRoute
 section
-open SimpleGraph Finset Graph189DenseSideRoute
+open SimpleGraph Finset
 namespace Graph189CleanSideRoute
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 theorem loss {A B S : Finset V} (sides : Graph189CutSides.CutSides G A B S) {p q : V}
@@ -1077,7 +1077,7 @@ end Graph189CleanSideRoute
 end
 -- Source module Graph189DirtyRoutes
 section
-open Finset SimpleGraph Graph189DenseSideRoute
+open Finset SimpleGraph
 namespace Graph189DirtyRoutes
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
@@ -1316,7 +1316,7 @@ end Graph189BalancedPair
 end
 -- Source module Graph189SmallMixedPaths
 section
-open SimpleGraph Finset Graph189DenseSideRoute
+open SimpleGraph Finset
 namespace Graph189SmallMixedPair
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {A B S : Finset V} {p q : V}
