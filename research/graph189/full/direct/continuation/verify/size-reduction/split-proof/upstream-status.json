@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T20:55:46Z",
+  "observedAt": "2026-11-29T20:57:56Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -9,7 +9,11 @@
       "solutionRecorded": false,
       "solution": null,
       "registeredStepIndexFlags": {
-        "R2.H2.R1.H2.R1.H1": false,
+        "R2.H2.R1.H2.R1.H4.R1.H1": false,
+        "R2.H2.R1.H2.R1.H4.R1.H2": false,
+        "R2.H2.R1.H2.R1.H4.R1.H3": false,
+        "R2.H2.R1.H2.R1.H4.R1.H4": false,
+        "R2.H2.R1.H2.R1.H1": true,
         "R2.H2.R1.H2.R1.H2": true,
         "R2.H2.R1.H2.R1.H3": true,
         "R2.H2.R1.H2.R1.H4": false,
