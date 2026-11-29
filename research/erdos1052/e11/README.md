@@ -34,6 +34,14 @@ then belongs to `{5,23,47,53,71}`. Its product, together with the
 fixed and Mersenne factors, has upper bound
 `67818976712851456/34035056823152385 < 2`.
 
+## Residue exclusions in the 11-present case
+
+The exact H1 forbidden-divisor list admits every multiple of 128.
+Every such exponent is even and zero modulo four, so adding the
+modulo-four exclusion and a restriction applying only to odd multiples
+of three still leaves an unbounded progression of exponents.
+[Lean proof](E11Residues.lean)
+
 ## Reproduction
 
 Use Lean 4.33.1 and the Mathlib cache for Formal Conjectures revision
@@ -55,7 +63,7 @@ for package in .lake/packages/*/.lake/build/lib/lean; do
   lean_path="$lean_path:$PWD/$package"
 done
 export LEAN_PATH="$proof_build:$OMA_MODULES:$lean_path"
-for source in E11ThreeBudget E11FiniteWeights E11NoElevenModFour E11TreePositive E11NoElevenFull; do
+for source in E11Residues E11ThreeBudget E11FiniteWeights E11NoElevenModFour E11TreePositive E11NoElevenFull; do
   "$LEAN_BIN" --root="$proof_root" -j 2 -o "$proof_build/$source.olean" \
     "$proof_root/$source.lean" || exit $?
 done
