@@ -1,0 +1,6 @@
+q=19: old class 46, starting count 182; outside classes [34, 40], block lengths [342, 342]; (old, slope 1, slope 2) witnesses [(92, 1, 1), (19, 0, 3)]
+q=109: old class 64, starting count 1244; outside classes [121, 193], block lengths [5886, 5886]; (old, slope 1, slope 2) witnesses [(437, 1, 4), (553, 0, 9)]
+p=3, e=1: density checks passed for 67 sets
+p=3, e=2: density checks passed for 22 sets
+p=5, e=1: density checks passed for 24 sets
+p=5, e=2: density checks passed for 104 sets

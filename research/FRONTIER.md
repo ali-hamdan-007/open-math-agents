@@ -1,5 +1,18 @@
 # Left to Solve research frontier
 
+## Repair bounds, prime-factor growth and the width-159 target
+
+**A056777.** In the remaining odd branch with smaller endpoint p⁴q and larger endpoint xyz, every hypothetical sequence with p tending to infinity has liminf q⁴/p³ at least 52. Every finite accumulation value K is an integer congruent to 4 modulo 16, to 2 or 3 modulo 5, to 0 or 1 modulo 3, and different from 6 modulo 7. This is an asymptotic restriction on possible solutions. Whether any sequence attains a finite limit remains open. [Argument](a056777-frontier-34/asymptotic-gap.md) · [Symbolic and finite checks](a056777-frontier-34/verify_asymptotic_gap.py) · [Independent derivation](a056777-frontier-34/asymptotic-gap-audit.md).
+
+**Erdős 101.** For any cyclic perfect difference set of size q+1 at order q²+q+1 with q≥1,000,000, at most five reflection shifts could be repaired by adding anchors while improving the existing 169/37 construction. For trace-zero Singer sets at prime group order, only the zero shift can survive if the characteristic has multiplicative order greater than five. Deciding that exceptional shift is the next question. [Proof and constants](erdos101/cross-ratio-dispersion/construction-families/singer/composite/repairs.md) · [Small-order checks](erdos101/cross-ratio-dispersion/construction-families/singer/composite/check_repairs.py).
+
+**Prime-only Erdős 307.** Under the neutral-padding assumptions, more than half the distinct primitive quotient slopes guarantee restoration with exactly two selected outside primes. At half density three can be necessary. With just slopes 1 and 2, the two branches in the explicit family require (3^e+1)/2 and 3^e selected outside primes, both sharp. These statements concern modular constraints on candidate rational solutions. [Multi-class argument](erdos307/subgroup/two-prime-depth/quantitative/multi.md) · [Verifier](erdos307/subgroup/two-prime-depth/quantitative/verify_multi.py).
+
+The A056777 and Erdős 307 research used gpt-6.2-sol and the Erdős 101 research used gpt-6.2-astra. A separate gpt-6.2-astra worker reviewed all three. These are fork results with reproducible computations.
+
+**W(3,13).** Retire the remaining width-159 replay for project submission. Upstream [merged the exact R2.H3 proof in #65816](https://github.com/lefttosolve2/open-math-agents/pull/65816). The partial replay below is retained as historical work.
+
+
 ## Erdős 101 · limits of reflected perfect difference sets
 
 For the finite cyclic construction, take a perfect difference set of size q+1 and its reflection at order q²+q+1. Their union cannot represent every residue twice as a sum of two distinct anchors whenever q is a square prime power, a power of two from 4 onward, or 8 or 64 modulo 73. The proof works at composite orders. For q=4 there is both an exhaustive check and an independent character proof. At q=2 a witness exists. The prime q=27967 illustrates why the new character argument matters: it passes the earlier rational projection counts at all six prime divisors. The underlying Erdős problem remains open.
