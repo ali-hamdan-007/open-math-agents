@@ -10,6 +10,8 @@ The unmodified [upstream checker](https://github.com/lefttosolve2/open-math-agen
 
 Ali posted the smaller proof, its checksum, the full checker receipt and a revised **2.5 MiB** allowance request on the existing official parent PR. Its signed head still contains the original proof. Once upstream enables a sufficient allowance, the exact smaller file can replace it on the same PR. [Upstream submission update](https://github.com/lefttosolve2/open-math-agents/pull/34187#issuecomment-7247720021)
 
+The [signed allowance patch](https://github.com/ali-hamdan-007/open-math-agents/commit/dd0f181c7ce280568d9b181d6509a846007bebd2) adds one line to the upstream registry for the smaller direct proof. With upstream’s linter and catalogue at `49e2b372b4335c8ffd7f47ef7a38d44da2e95338`, the published registry rejected the candidate only for size. With the proposed line, the same source passed lint for the exact original target. Ali linked the patch on the [original proof PR](https://github.com/lefttosolve2/open-math-agents/pull/34187). Upstream previously approved this mechanism for the [Tarski direct proof](https://github.com/lefttosolve2/open-math-agents/pull/29945). The Graph 189 entry awaits a maintainer decision.
+
 To regenerate these exact bytes, use the research checkout at this checkpoint and a Formal Conjectures checkout at `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. The [rebuild script](parent-assembly/rebuild.py) verifies the output SHA-256. In a clone that only fetched the research branch, fetch the three immutable fork commits used by the packer first.
 
 ```sh
