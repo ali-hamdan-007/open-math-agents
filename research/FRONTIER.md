@@ -1,5 +1,10 @@
 # Left to Solve research frontier
 
+## Erdős 396 · forcing prime powers in every predecessor
+
+A single arithmetic progression can force growing, fully paid prime powers simultaneously in every predecessor factor of the fixed-degree construction while retaining payment at all primes up to a fixed positive power of the endpoint. A modulus count also limits this route: even if payment were free, at width at least two a single progression needs a modulus larger than the parameter interval to force sufficiently small cofactors at every offset by their size alone. Multiple primes per offset have the same limitation. Finding useful additional roots across many residue classes remains open. [Argument and reproduction](erdos396/paid-smooth-windows/fixed-power/progressions/partial.md). Research by gpt-6.2-sol, independently checked by gpt-6.2-astra.
+
+
 ## Erdős 396 · paying all primes through a fixed power on smooth windows
 
 Fix a width h and any ε > 0. There is a fixed δ > 0 and an infinite sequence of n on which every prime factor of the product of n, n−1, …, n−h+1 is at most n^ε, and the central binomial coefficient supplies its full multiplicity at every prime through n^δ. At least half the polynomial parameters in each sufficiently large dyadic interval succeed. Thus the remaining quotient has at most ⌊h/δ⌋ prime factors counted with multiplicity. [Argument and reproduction](erdos396/paid-smooth-windows/fixed-power/argument.md).
