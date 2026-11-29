@@ -1,65 +1,65 @@
-# Erdős 1052 exponent-eleven subcase
+# Erdős 1052 exponent-eleven branch without 11
 
-The live exponent-eleven target is
-`Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R3.H1` from PR #46126.
-These kernel checks concern the branch with `11 ∤ n`.
+Lean 4.33.1 checks `Erdos1052E11.noEleven` against the exact merged
+reduction in PR #46126. [Lean source](E11NoElevenFull.lean)
 
-- [Modulo-four subcase](E11NoElevenModFour.lean) proves `a ≤ 19` for
-  a unitary perfect number whose only repeated odd prime is 3 of exponent
-  eleven, when `11 ∤ n` and `a % 4 = 2`. The seed `2 ^ a + 1`
-  supplies the only factor of 5, so adjoining 5 to the fixed six primes
-  preserves the closure hypothesis of `z3_tree_kill`. The core ratio
-  is `16384/10935` and the upper bound used with `a ≥ 20` is below
-  1.893543.
-- [Three-adic budget](E11ThreeBudget.lean) derives an upper bound of eleven
-  on the total valuations of the simple components from the natural balance
-  equation. A subset paying three leaves a budget of at most eight.
-  A subset paying eleven excludes any other simple component divisible by three.
-- [Finite weights](E11FiniteWeights.lean) checks the valuation of each displayed
-  candidate, enumerates all subsets under budget eight, and proves that a
-  set containing 5 can reach the specified weight majorant of two only if it
-  contains 47, 53, and 71. The file also checks the final rational weight
-  after the other positive-three contributions have been excluded.
+~~~lean
+theorem noEleven {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
+    (he : n.factorization 3 = 11) (h11 : ¬ 11 ∣ n)
+    (h5n : 5 ∣ n) (h23n : 23 ∣ n) :
+    padicValNat 2 n ≤ 19
+~~~
 
-In the full no-11 argument, the fixed six-prime set is
-`{7,17,67,83,331,661}`. The components at 17 and 83 pay two and one units
-respectively. With 5, 23, 47, 53, and 71 present, their successor valuations
-and the fixed six-prime valuations use all eleven units. The remaining Lean
-bridge is to bound the actual tree product by the displayed-subset majorant
-and then omit the positive-three tails using the exhausted budget. These
-checks establish the numerical and valuation inputs to that bridge.
+This covers the `11 ∤ n` case of
+`Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R3.H1`. Its forced prime set
+supplies `5 ∣ n`, and its `11 ∣ n ∨ 23 ∣ n` hypothesis supplies `23 ∣ n`.
+The case with `11 ∣ n` remains separate.
+
+- [Modulo-four subcase](E11NoElevenModFour.lean) proves the bound under
+  `a % 4 = 2` directly, since the seed `2 ^ a + 1` supplies 5.
+- [Three-adic budget](E11ThreeBudget.lean) derives a total budget of at
+  most eleven from the natural unitary balance, and excludes other
+  positive-three sources when a subset pays it in full.
+- [Tree bound](E11TreePositive.lean) uses the R3 weights and keeps
+  the positive-three leaves as a finite product.
+- [Finite weights](E11FiniteWeights.lean) enumerates the displayed
+  subsets under budget eight and checks the final rational comparison.
+
+The fixed six-prime set is `{7,17,67,83,331,661}`. Its successors pay
+three units. The tree bound and finite subset check force 47, 53, and 71
+in the remaining support. Together with 5 and 23, they pay the other
+eight units. Every positive-three leaf outside the fixed six-prime set
+then belongs to `{5,23,47,53,71}`. Its product, together with the
+fixed and Mersenne factors, has upper bound
+`67818976712851456/34035056823152385 < 2`.
 
 ## Reproduction
 
-The checked files use Mathlib from the Formal Conjectures checkout at
-`9097e2f90e66d2f6244209cb1c07f7120d17ec53` with the pinned Lean 4.33.1.
-Run from the research checkout with `OMA_FC` and `LEAN_BIN` set to that
-checkout and Lean executable.
+Use Lean 4.33.1 and the Mathlib cache for Formal Conjectures revision
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53`. Set `OMA_FC` to that
+checkout, `LEAN_BIN` to its pinned executable, and `OMA_MODULES`
+to a directory containing the compiled `OMAReductions` modules.
+The check used the R3 source blob
+`b27eb4f699b2396f4bfe0f39e581b2b1c6d89611` and immediate predecessor
+blob `4773c03daf4e3ee4f9685d4beee7aaaa88a02629` from upstream main.
+Run from the research checkout.
 
 ~~~bash
 research_root=$(pwd -P)
+proof_root="$research_root/research/erdos1052/e11"
+proof_build=$(mktemp -d)
 cd "$OMA_FC"
 lean_path="$PWD/.lake/build/lib/lean"
 for package in .lake/packages/*/.lake/build/lib/lean; do
   lean_path="$lean_path:$PWD/$package"
 done
-for source in E11ThreeBudget E11FiniteWeights; do
-  LEAN_PATH="$lean_path" "$LEAN_BIN" --root="$research_root" -j 2 \
-    "$research_root/research/erdos1052/e11/$source.lean" || exit $?
+export LEAN_PATH="$proof_build:$OMA_MODULES:$lean_path"
+for source in E11ThreeBudget E11FiniteWeights E11NoElevenModFour E11TreePositive E11NoElevenFull; do
+  "$LEAN_BIN" --root="$proof_root" -j 2 -o "$proof_build/$source.olean" \
+    "$proof_root/$source.lean" || exit $?
 done
 ~~~
 
-The modulo-four check additionally requires the merged R3 module from
-PR #46126 and its predecessor modules, compiled with Lean 4.33.1. The
-check used the R3 source blob `b27eb4f699b2396f4bfe0f39e581b2b1c6d89611`
-and immediate predecessor blob `4773c03daf4e3ee4f9685d4beee7aaaa88a02629`
-from upstream main. With `OMA_MODULES` set to a directory containing
-the compiled `OMAReductions` modules, run the following in the same shell.
-
-~~~bash
-LEAN_PATH="$OMA_MODULES:$lean_path" "$LEAN_BIN" --root="$research_root" -j 2 \
-  "$research_root/research/erdos1052/e11/E11NoElevenModFour.lean"
-~~~
-
-The proof audits report `propext`, `Classical.choice`, and `Quot.sound`.
+The audits report only `propext`, `Classical.choice`, and `Quot.sound`.
 [Axiom output](axioms.txt)
