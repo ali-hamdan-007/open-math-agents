@@ -1,0 +1,1 @@
+'Erdos1052.ChainRoots.seed_root_core_restrictions' depends on axioms: [propext, Classical.choice, Quot.sound]
