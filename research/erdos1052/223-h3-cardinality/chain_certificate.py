@@ -1,4 +1,4 @@
-"""Exact arithmetic for the 128 | a branch of the thick 223 family."""
+"""Exact arithmetic for the thick 223 family with a >= 48."""
 from fractions import Fraction as Q
 from functools import cache
 from heapq import nlargest
@@ -123,7 +123,7 @@ def main():
             assert any(q % d == 0 for d in range(2, isqrt(q) + 1))
     fixed = sum(tail(q) for q in (19, 991, 1783))
     fixed += sum(Q(1, q) + tail(q) for q in (8191, 131071, 524287))
-    fixed += Q(1, 2**28) + Q(1, 2**128)
+    fixed += Q(1, 2**28) + Q(1, 2**48)
     assert fixed < Q(356319, 10**9), fixed
     print('fixed chain and dyadic upper numerator over 10^12:', ceil_scaled(fixed, 10**12))
 
@@ -144,7 +144,7 @@ def main():
         scoped_tail, scoped_singleton = make_weights(scoped)
         scoped_fixed = sum(scoped_tail(q) for q in (19, 991, 1783))
         scoped_fixed += sum(Q(1, q) + scoped_tail(q) for q in (8191, 131071, 524287))
-        scoped_fixed += Q(1, 2**28) + Q(1, 2**128)
+        scoped_fixed += Q(1, 2**28) + Q(1, 2**48)
         scoped_profiles = {p: scoped_singleton(p) for p in range(MIN_REPEATED, PRIME_LIMIT)
                            if prime[p] and (p != 7927 or not simple_7927)}
         for s, dual in ((10, Q(114, 100)), (11, Q(111, 100))):
