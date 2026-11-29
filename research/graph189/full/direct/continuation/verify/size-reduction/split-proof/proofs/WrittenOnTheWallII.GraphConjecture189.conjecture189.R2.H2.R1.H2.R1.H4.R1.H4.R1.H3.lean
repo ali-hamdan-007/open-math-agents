@@ -5473,7 +5473,7 @@ end
 -- Source module Graph189PrivatePortBand
 section
 namespace Graph189CutSides
-open SimpleGraph Finset Graph189FiniteDomain
+open SimpleGraph Finset
 namespace CutSides
 variable {V : Type*} [Fintype V] [Nontrivial V] [DecidableEq V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {A B S : Finset V}
