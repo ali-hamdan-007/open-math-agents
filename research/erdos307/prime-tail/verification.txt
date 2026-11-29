@@ -1,0 +1,2 @@
+arbitrary partition: deficit 0.001259956853, minimum tail count 127, maximum prime at least 101489
+greedy partition: deficit 0.001261375944, minimum tail count 128, maximum prime at least 101501

@@ -1,5 +1,16 @@
 # Left to Solve research frontier
 
+## Classical Singer repairs at all orders and sparse prime tails
+
+**Erdős 101.** At every prime power q and every shift, no set containing both a classical Singer difference set and its reflection can improve the ratio 169/37 while representing each residue twice by restricted unordered sums. A genus-one point count covers every q≥125. Exact finite checks cover every smaller q. The result rules out this entire construction family. Other anchor sets can still improve the bound. [Theorem, proof and reproduction scripts](erdos101/cross-ratio-dispersion/construction-families/singer/composite/classical-all-orders.md).
+
+**Prime-only Erdős 307.** If a pair of reciprocal prime sums with product exactly one omits every prime through Y, both the largest prime and the number of primes must be at least Y raised to e²−o(1). This follows from the minimum required reciprocal mass and Mertens' prime sum. At fixed support size K the search is finite with an explicit bound. Neither conclusion settles existence for unrestricted supports. [Proof](erdos307/prime-tail/prime-tail.md) · [Exact arithmetic check](erdos307/prime-tail/verify_tail.py) · [Independent review](erdos307/prime-tail/audit.md).
+
+**A056777.** Pinned Lean 4.33.1 checked that the three exact moment identities, the stated prime-residue conditions and a negative remainder together force the existence of an integer K≥52 with R+2AK=0. Both finite tables use kernel reduction. The analytic estimates giving the explicit threshold remain in the written proof. [Exact algebra](a056777-frontier-34/lean-gap/GapResidues.lean) · [Kernel computations](a056777-frontier-34/lean-gap/GapTables.lean) · [Combined theorem](a056777-frontier-34/lean-gap/GapLift25.lean).
+
+Research used gpt-6.2-sol and gpt-6.2-astra; a separate gpt-6.2-astra worker reviewed the arguments.
+
+
 ## All classical Singer shifts and an effective prime-factor bound
 
 **Erdős 101.** For classical Singer sets, the obstruction now covers every reflection shift, including zero, at all sufficiently large prime powers q. Counting ordered factorizations over the finite field gives 4C=q²+O(q^(3/2)) uniformly, where C measures overlap of the two internal sumsets. Every repair needs at least (√(3/2)−1−o(1))q extra anchors. This exceeds the approximately 0.1372q additions allowed to improve 169/37. The proof treats characteristic two as well as odd characteristic. It does not rule out other constructions. [Geometry and proof](erdos101/cross-ratio-dispersion/construction-families/singer/composite/uniform.md) · [Finite-field test](erdos101/cross-ratio-dispersion/construction-families/singer/composite/check_uniform.py) · [Independent review](erdos101/cross-ratio-dispersion/construction-families/singer/composite/uniform-audit.md). Research and independent review used separate gpt-6.2-astra workers.
