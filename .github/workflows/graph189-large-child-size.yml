@@ -1,11 +1,16 @@
 name: Check the size-limited Graph 189 large-order proof files
 on:
+  workflow_dispatch:
   push:
     branches: [research/graph189-large-child-size-check]
 permissions:
   contents: read
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0, 1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 110
     env:
@@ -73,10 +78,10 @@ jobs:
             result="results/$(basename "$file" .lean).json"
             bash tools/check.sh "$file" "$result" || rc=1
             if [[ -f "$result" ]]; then jq '{verdict,reason,theorem}' "$result"; fi
-          done < targets.txt
+          done < targets-${{ matrix.lane }}.txt
           exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: large-child-verdicts
+          name: large-child-verdicts-${{ matrix.lane }}
           path: large-child/results
