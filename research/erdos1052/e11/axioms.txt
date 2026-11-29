@@ -5,3 +5,5 @@
 'Erdos1052E11.FiniteWeights.final_weight_lt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1052E11.FiniteWeights.cost_eq_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1052E11.noEleven_modFour_eqTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.tree_positive_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052E11.noEleven' depends on axioms: [propext, Classical.choice, Quot.sound]
