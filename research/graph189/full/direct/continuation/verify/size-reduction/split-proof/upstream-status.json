@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T09:02:36Z",
+  "observedAt": "2026-11-29T09:10:48Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -220,7 +220,7 @@
         "mergedAt": null,
         "checks": [
           {
-            "status": "QUEUED",
+            "status": "IN_PROGRESS",
             "conclusion": null,
             "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46244345579"
           }
@@ -245,7 +245,7 @@
         "mergedAt": null,
         "checks": [
           {
-            "status": "QUEUED",
+            "status": "IN_PROGRESS",
             "conclusion": null,
             "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46244370727"
           }
@@ -262,7 +262,7 @@
         "mergedAt": null,
         "checks": [
           {
-            "status": "QUEUED",
+            "status": "IN_PROGRESS",
             "conclusion": null,
             "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46244395849"
           }
