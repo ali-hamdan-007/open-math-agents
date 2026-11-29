@@ -6,10 +6,10 @@ This note concerns the exact live step
 
 `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R2.H3`.
 
-The conclusions below are independently audited paper arguments. The finite
-arithmetic certificates were reproduced exactly. They are not yet Lean theorems
-and do not prove the required uniform upper bound on
-`a = padicValNat 2 n`.
+Lean verifies the exact 5-adic balance, the residue classifications, and the
+one-factor or two-factor divisibility alternative. The remaining results below
+are paper arguments with independently reproduced finite calculations. The
+uniform upper bound on `a = padicValNat 2 n` remains open. [Lean verification](h3-five-adic-balance-lean.md)
 
 Write `S` for the repeated odd prime factors of a unitary-perfect number `n`,
 `a = v₂(n)`, and `e_p = v_p(n)`. In this branch, `3 ∤ n`, `8 ∣ a`, `5 ∈ S`,
