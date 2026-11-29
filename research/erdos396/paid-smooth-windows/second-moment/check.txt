@@ -1,0 +1,8 @@
+X=1024, h=4, Q=1, b=0, endpoints=512
+  i=0: mean=621/512, variance=86935/262144, cutoff count=160
+  i=1: mean=551/512, variance=64527/262144, cutoff count=90
+  simultaneous high-cutoff count=15
+X=4096, h=5, Q=9, b=5, endpoints=228
+  i=0: mean=283/228, variance=17267/51984, cutoff count=89
+  i=1: mean=241/228, variance=11915/51984, cutoff count=49
+  simultaneous high-cutoff count=16

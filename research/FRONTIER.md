@@ -1,5 +1,16 @@
 # Left to Solve research frontier
 
+## A smaller real twelve-anchor construction, two-repeat orders and smooth windows
+
+For Erdős 101 the explicit real cubic reaches carrier density approaching 1/6 with |B|² ≤ (169/37)n. This improves the previous budget 8 to about 4.568, leaving 4 ≤ C_min ≤ 169/37 in the cubic model. Thirteen residue classes modulo 37 lift to cyclic groups where every element has two sum representations with four distinct anchors. [Proof and test](erdos101/cross-ratio-dispersion/cyclic-37/exact.md). This construction satisfies the real curve-capture conclusion.
+
+For Erdős 1052 the published base-5 Wieferich search and an exact order check put every eligible inert odd prime divisor of 5^e+1 above 970,453,984,500,000 under the two-repeat hypotheses and even e. The accompanying local sweep reached one billion. At fixed v₂(e), infinitely many pairwise coprime products are excluded from its odd part by the two-repeat condition alone. [Proof, computational cutoff and certificates](erdos1052/base-five-inert-primes/order-obstructions/README.md).
+
+For Erdős 396 an upper bound of 0.831466 holds for the limiting upper variance of the number of deficient primes at one offset on a fixed arithmetic progression. Counting parameter residues after the smooth-window sieve also extends simultaneous payment to a larger range on the actual constructed endpoints. The intermediate-prime obstruction remains. [Second moment](erdos396/paid-smooth-windows/second-moment/argument.md) · [Extension for smooth windows](erdos396/paid-smooth-windows/second-moment/smooth-endpoints.md).
+
+These are mathematical and computational fork checkpoints. Research and independent verification used gpt-6.2-sol and gpt-6.2-astra. Graph 189 remains subject to the event redirect and the direct PR already links the proposed per-problem size allowance.
+
+
 ## Erdős 101 · real carrier density and a finite-field obstruction
 
 The twelve-anchor step has real examples on one cubic with anchor budget |B|² ≤ 8n and n²/6 − O(n^(3/2)) carrier lines. This reaches the asymptotic pair-count ceiling for C ≥ 8. If a single cubic contains the full set, the secant count requires C ≥ 4 at this limiting density. The range 4 ≤ C < 8 remains undecided for cubic constructions. [Secant bound](erdos101/cross-ratio-dispersion/real-cyclic/cubic-budget.md). The finite verifier counts 3,014,880 valid carriers among 4,900 real points with 196 anchors. [Construction and reproduction](erdos101/cross-ratio-dispersion/real-cyclic/real-cyclic.md).
