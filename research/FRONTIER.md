@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Erdős 1052 · fixed exponent at 257
+
+For the 257-only repeated-prime leaf under reduction #60422, 607 is necessary and exactly one of 3967 and 4111 occurs. The 607 bound was reproduced independently. Prime-chain certificates also give 1024 | e and a ≥ 328, where e and a are the exponents of 257 and 2. These are paper and exact-arithmetic results. The fixed-e upper bound on a remains open. [Proof and replay](erdos1052/fixed-257/support.md) · [Odd exponent divisor certificates](erdos1052/fixed-257/odd-exclusions.md) · [Repeated exponent checker](erdos1052/fixed-257/check_repeated_exponent.py)
+
 ## Erdős 1052 event: paired-source Fermat index contraction
 
 ### Complete paper bound; canonical reduction accepted locally
