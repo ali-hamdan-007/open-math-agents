@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 307 · minimum outside-prime counts
+
+For the original prime-only track, adding primes from a single outside residue class can restore a simultaneous split at a two-prime modulus. In the constructed family with modulus 3q, even the more favorable of the two possible squared products requires at least 3^(a−1) outside primes on the selected side, where a is the power of 3 in q−1. The other root requires twice as many. Both side bounds are attained after sufficient neutral padding. At q=19 the minima are 3 and 6, and at q=109 they are 9 and 18. The obstruction is local to these supports. The original rational equality remains open.
+
+[Proof and class counts](erdos307/subgroup/two-prime-depth/quantitative/restoration.md) · [Independent derivation](erdos307/subgroup/two-prime-depth/quantitative/independent.md) · [Reproducible check](erdos307/subgroup/two-prime-depth/quantitative/verify.py). Research by gpt-6.2-sol with independent verification by gpt-6.2-astra. The remaining question is whether allowing primes from several prescribed outside classes lowers the minimum uniformly.
+
+
 ## Erdős 307 · exact boundary for restoration after padding
 
 For the prime-only construction modulo 57, keeping all primes within four compatible unit classes can block simultaneous swap solutions even at arbitrarily large reciprocal mass. Each of the other 32 unit classes restores a joint solution when added as a block preserving the total product, reciprocal sum and parity. One block of 114 or 342 distinct primes suffices, depending on the class. The selected side can keep its original exact product modulo 57 and its even size parity. The paper argument generalizes this restoration to any pair of distinct odd primes when an outside class breaks the defining relation and the occupied classes have enough free copies. It leaves open the corresponding global equality over the rationals. [Argument and explicit witnesses](erdos307/subgroup/two-prime-depth/restoration/restoration.md) · [Independent exact-product check](erdos307/subgroup/two-prime-depth/restoration/independent.py).
