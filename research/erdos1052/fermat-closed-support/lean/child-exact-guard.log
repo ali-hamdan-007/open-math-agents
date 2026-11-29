@@ -1,0 +1,8 @@
+/workspace/scratch/bae7486c2422/fermat0919-lean/actual-check/ChildGuard.lean:3:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+/workspace/scratch/bae7486c2422/fermat0919-lean/actual-check/ChildGuard.lean:302:27: warning: Declaration contains the pattern the expression ∃ a,
+  q ∈ low → a < 96 ∧ q + 1 = 2 ^ a. Did you mean ∃ a, q ∈ low ∧ a < 96 ∧ q + 1 = 2 ^ a?
+
+Note: This linter can be disabled with `set_option linter.style.existsImplication false`
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
