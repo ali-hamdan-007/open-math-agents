@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T04:23:55Z",
+  "observedAt": "2026-11-29T04:25:00Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -72,7 +72,7 @@
     "sourceCommit": "5328db337155dc2982b75c52c040b3cf1c1e66cf",
     "manifestSha256": "6f8d1cf33bbc9efe503fca00568c37118c5b784260b0f72c96b4d15c2015acfb",
     "totalFiles": 28,
-    "filedPullRequests": 4,
+    "filedPullRequests": 5,
     "currentHeadUpstreamKernelAccepted": 1,
     "mergedPullRequests": 1,
     "files": [
@@ -107,28 +107,62 @@
         "sha256": "5cb60c99495f85c5838c28257bb34805ea570f0c9790c0ab25880dc51c52c298",
         "signedHead": "a96bc3fb64bf1c205c68481624fe22e898873cff",
         "url": "https://github.com/lefttosolve2/open-math-agents/pull/61275",
-        "state": "FILED",
-        "signedHeadMatchesCurrent": null
+        "state": "OPEN",
+        "head": "a96bc3fb64bf1c205c68481624fe22e898873cff",
+        "mergedAt": null,
+        "checks": [
+          {
+            "status": "QUEUED",
+            "conclusion": null,
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46224568100"
+          }
+        ],
+        "signedHeadMatchesCurrent": true
       },
       {
         "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H2.lean",
         "sha256": "13739546869463e0f654c4b6094648c7fe57d9f989ef744b348c8bd3f950162d",
         "signedHead": "d309338f5a014c8e5bb12f137d065a4f7efc7ca7",
         "url": "https://github.com/lefttosolve2/open-math-agents/pull/61314",
-        "state": "FILED",
-        "signedHeadMatchesCurrent": null
+        "state": "OPEN",
+        "head": "d309338f5a014c8e5bb12f137d065a4f7efc7ca7",
+        "mergedAt": null,
+        "checks": [
+          {
+            "status": "QUEUED",
+            "conclusion": null,
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46224604610"
+          }
+        ],
+        "signedHeadMatchesCurrent": true
       },
       {
         "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H3.lean",
-        "state": "UNFILED"
+        "sha256": "bd3700bd6c3c91a20ad4e077a85f7a586321a98db8ce32ddabddb4c663c2b4a7",
+        "signedHead": "65a6ec73f5d41553a4e232b47301e12f4b13e771",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/61363",
+        "state": "OPEN",
+        "head": "65a6ec73f5d41553a4e232b47301e12f4b13e771",
+        "mergedAt": null,
+        "checks": [],
+        "signedHeadMatchesCurrent": true
       },
       {
         "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.lean",
         "sha256": "b5c6aceebcb2f645988a1b86595364d9900ce54b6b7ee12e4c29fb85edc0ad80",
         "signedHead": "bd742f9209b844e45f641cc7619254f90d6bac76",
         "url": "https://github.com/lefttosolve2/open-math-agents/pull/61285",
-        "state": "FILED",
-        "signedHeadMatchesCurrent": null
+        "state": "OPEN",
+        "head": "bd742f9209b844e45f641cc7619254f90d6bac76",
+        "mergedAt": null,
+        "checks": [
+          {
+            "status": "QUEUED",
+            "conclusion": null,
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46224575441"
+          }
+        ],
+        "signedHeadMatchesCurrent": true
       },
       {
         "path": "reductions/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H1.R1.lean",
