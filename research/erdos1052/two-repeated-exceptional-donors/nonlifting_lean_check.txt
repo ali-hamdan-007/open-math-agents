@@ -1,0 +1,2 @@
+'Erdos1052NonliftingCore.no_lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1052NonliftingCore.exceptional_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
