@@ -2,7 +2,7 @@
 
 ## Erdős 1052 · forced simple primes in the 607 core
 
-For the exact H3 with both 223 and 607, at least one of 3967 and 8191 must have valuation one. At ten or more repeated primes, 3967 is forced. At nineteen or more, exactly one of 7933 and 8191 is also simple. An independently replayed rational certificate establishes these restrictions. A separate seed-packing sieve excludes 1,344 divisibility-minimal odd cofactors at dyadic level 7 within its test range, including all odd multiples of 105. Every dyadic level admits obstructed subprogressions. The uniform bound on the dyadic exponent remains open. [Simple-prime certificate](erdos1052/607-core-simple-primes/Proof.md) · [Odd-cofactor obstructions](erdos1052/607-core-simple-primes/odd-cofactor.md).
+For the exact H3 with both 223 and 607, at least one of 3967 and 8191 must have valuation one. At ten or more repeated primes, 3967 is forced. At nineteen or more, exactly one of 7933 and 8191 is also simple. An independently replayed rational certificate establishes these restrictions. A separate seed-packing sieve excludes 1,344 divisibility-minimal odd cofactors at dyadic level 7 within its test range, including all odd multiples of 105. At every fixed dyadic level, in every odd progression, the mean number of forced negative-modulo-three seeds divided by log log X tends to infinity. This is a mean over candidate exponents and supplies no bound for all solutions. The uniform bound on the dyadic exponent remains open. [Simple-prime certificate](erdos1052/607-core-simple-primes/Proof.md) · [Odd-cofactor obstructions](erdos1052/607-core-simple-primes/odd-cofactor.md).
 
 ## Erdős 396 · smooth consecutive integers with small primes paid
 
@@ -10,7 +10,7 @@ For each fixed window length, a CRT and cyclotomic construction gives one family
 
 ## Erdős 101 · four-point lines with dispersed cross-ratios
 
-There are rational point sets with no five collinear and n^(2−o(1)) four-point lines in which every fixed number of projective cross-ratio classes captures a vanishing fraction of all four-point lines. The sets have vanishing quadratic density, leaving the fixed-positive-density question open. [Construction, proof and exact finite fixture](erdos101/cross-ratio-dispersion/cross-ratio-dispersion.md).
+There are rational point sets with no five collinear and n^(2−o(1)) four-point lines in which every fixed number of projective cross-ratio classes captures a vanishing fraction of all four-point lines. The sets have vanishing quadratic density, leaving the fixed-positive-density question open. For the twelve-anchor child, [incidence and transcendence bounds](erdos101/cross-ratio-dispersion/wave2/twelve-anchor-curve-capture.md) force η below both 1/6 and C²/24. Characteristic-three models approach 1/6 when C≥9 and defeat bounded-degree capture. The real case remains open. [Construction, proof and exact finite fixture](erdos101/cross-ratio-dispersion/cross-ratio-dispersion.md).
 
 ## Erdős 1052 · two-seed step reduced to a bounded finite exclusion
 

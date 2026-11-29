@@ -27,3 +27,34 @@ More generally, inside every congruence class of odd u modulo any fixed odd Q th
 For such a prime p, we have v₂(p−1)=h+2 and p≡−1 modulo m. The number 2 is a quadratic residue (p≡1 mod 8) and a quartic nonresidue (Frobenius fixes none of the four roots). In the cyclic multiplicative group this gives v₂(ord_p(2))=h+1. Its odd order part d divides p−1 and is coprime to Q. Choose 45 distinct such primes, and let D be the least common multiple of the d values. The CRT now allows u to have any original residue modulo Q, to be odd, and to be a multiple of D. All 45 primes divide 2^a+1 and are 2 modulo 3. The repeated-prime bound rules out the entire subprogression. This gives no density-zero assertion for the surviving exponents and no uniform upper bound on a.
 
 Reference for Chebotarev: [MIT 18.785, The Chebotarev density theorem](https://math.mit.edu/classes/18.785/2015fa/LectureNotes25.pdf). The arithmetic sieve uses only exact integer operations. The general progression argument is a paper result. Models contributing to this work and its review: gpt-6.2-astra and gpt-6.2-sol.
+
+## Mean size of the forced support in each odd progression
+
+Fix h and an odd modulus Q. For an odd integer u, let Z(u) count the distinct prime divisors of 2^(2^h u)+1 that are 2 modulo 3. Averaging over odd u≤X in any one residue class modulo Q gives
+$$
+\liminf_{X\to\infty}\frac{\operatorname{mean} Z(u)}{\log\log X}
+\ \ge\ \frac14\prod_{\substack{\ell\mid Q\\ \ell>3,\ \ell\ \mathrm{prime}}}\left(1-\frac1{\ell-1}\right).
+$$
+In particular the lower bound for Q=1 is 1/4 for every fixed h≥7. This controls a mean over *all* candidate exponents. The fraction meeting the ≤44 constraint does not follow from this estimate.
+
+To see this, use the squarefree odd modulus m equal to the product of 3 and all distinct primes greater than 3 dividing Q. In the Chebotarev construction retain the residue 2 modulo 3. At each other prime ℓ of m, allow all units except 1. This yields b equal to the product of (ℓ−2) over those primes. Each of the b automorphisms is central: all conjugates have the same restriction to the abelian cyclotomic field, and all negate the fourth root since the automorphism fixes i. Thus the union of prime sets has prime density δ=b/[2^(h+3)φ(m)]. For these primes, d is coprime to 2Q and d≤(p−1)/2^(h+2).
+
+An initial interval in the fixed odd progression contains K=X/(2Q)+O(1) points. The fraction divisible by d is at least 1/d−1/K. Summing over the qualifying p≤X, the aggregate rounding error is at most π(X)/K=o(1). By partial summation from the prime-counting form of Chebotarev, the sum of 1/p in the selected classes through X is (δ+o(1)) log log X. Each such event contributes a different prime to Z(u). The coefficient obtained is 2^(h+2)δ, exactly the one displayed above. No rate uniform in h or Q is asserted.
+
+### The normalized mean actually diverges
+
+An odd-index refinement strengthens the preceding liminf to **positive infinity**, even when Z counts only primes p≤X. Keep the same base Chebotarev classes, prime density δ>0 and exact 2-adic valuation h+2 of p−1. For each such prime set I_p=(p−1)/(2^(h+2)d), the odd part of the index of 2. The reciprocal order weight is exactly 1/d=2^(h+2)I_p/(p−1).
+
+For an auxiliary prime ℓ not dividing 6Q, impose two extra conditions: p≡1 mod ℓ and 2 is an ℓth power modulo p. This selects a subset of prime density δ/[ℓ(ℓ−1)] and forces ℓ to divide I_p. To check the density, add the ℓth roots of unity to the original cyclotomic base. The degree increases by ℓ−1 because the cyclotomic conductors are coprime. The abelian enlarged base contains neither the fourth root nor the real ℓth root of 2: their pure real fields are nonnormal (Eisenstein at 2). Over this base the two root adjunctions have degrees 2 and ℓ respectively. For the ℓth root this follows since the field contains all ℓth roots of unity, so its splitting group is a subgroup of the group of order ℓ and the root is not in the base. The coprime degrees give linear disjointness. Lift each selected cyclotomic automorphism to fix the ℓth roots of unity and the real ℓth root of 2 and negate the fourth root. This lift exists by the radical power bases and is central by the same conjugation argument. Chebotarev gives the claimed density.
+
+For every fixed finite collection E of such primes, the totient divisor-sum identity gives
+$$
+ I_p \ge 1+\sum_{\ell\in E,\,\ell\mid I_p}(\ell-1).
+$$
+Use this inside the previous reciprocal-prime sum after counting the multiples of d in the odd progression. A selected p is counted only once in Z; the divisor sum lower-bounds its weight. The new liminf coefficient is at least
+$$
+2^{h+2}\delta\left(1+\sum_{\ell\in E}\frac1\ell\right).
+$$
+The sum over eligible primes diverges. Taking the limit in X first for each fixed E proves the assertion, with no uniform prime-counting estimate across varying extensions. The obstruction concerns an average over exponents. It neither bounds a nor establishes density zero for the exponents with Z(u)≤44.
+
+For related residual-index averaging methods see A. Akbary and A. T. Felix, [On the average value of a function of the residual index](https://www.cs.uleth.ca/~akbary/Akbary-Felix-final.pdf). Their paper studies averages with the base and prime varying. The calculation here fixes the base, counts seeds across the odd exponent progression and uses the repeated-prime budget of this particular step.
