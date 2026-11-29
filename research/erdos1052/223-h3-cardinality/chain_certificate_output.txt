@@ -1,8 +1,11 @@
 fixed chain and dyadic upper numerator over 10^12: 355459470
 all cardinalities at least 12, upper numerator over 10^12: 525094627
 7927 simple | cardinality | upper numerator over 10^12
+False 9 444361577
 False 10 431181961
 False 11 417924101
 True 10 517386926
 True 11 504129066
+True 9 (6841 outside S) 526436872
+True 9 (6841 in S) 526191143
 possible r at cardinality 3: [3181, 3331, 3391, 3709, 3769, 4159, 4231, 4261, 4951]
