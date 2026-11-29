@@ -1,0 +1,4 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checker ran with -j2 in the pinned mathlib environment. Exit code 0, no diagnostics.
+Source SHA-256 eed232acde26c882f22037a523001985c0fc834d45d320fccb90a6c3b07b6506
+Last theorem: UnitaryPrimeChain.irrational_unary_euler_product
