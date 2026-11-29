@@ -1,0 +1,14 @@
+Local replay: wave1022-packlean/check.sh Extended.lean
+Formal Conjectures checkout: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean 4.33.1 (819816b2e0a3bf405af45ae5c7af2491d8f5bee6)
+Exit status: 0
+
+'Erdős1052Packing.incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.forced_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.odd_multiple_13440_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.packing_of_card_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.root_of_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.repeated_of_absent_successor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.repeated_of_paid_successor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.h8_12987_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdős1052Packing.packing_of_reciprocal_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
