@@ -1,0 +1,8 @@
+(0, 0, 0) [24, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] {'minority vectors': 18722, 'nonzero spectrum': 16082}
+(0, 0, 1) [24, 11, 16, 61, 64, 24, 66, 42, 27, 26, 17] {'minority vectors': 18722, 'nonzero spectrum': 16082, 'bounded majority': 66, 'exact cross': 66, 'even floor': 1}
+  first witness ((1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 0), (1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1))
+(0, 1, 2) [24, 24, 10, 57, 21, 38, 7, 33, 48, 65, 40] {'minority vectors': 18722, 'nonzero spectrum': 16082, 'bounded majority': 99, 'exact cross': 99, 'even floor': 33}
+  first witness ((0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1), (1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1))
+(0, 1, 3) [24, 2, 12, 17, 5, 18, 38, 56, 40, 47, 41] {'minority vectors': 18722, 'nonzero spectrum': 16082, 'bounded majority': 143, 'exact cross': 143, 'even floor': 17}
+  first witness ((0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1), (1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1))
+refined tally {}

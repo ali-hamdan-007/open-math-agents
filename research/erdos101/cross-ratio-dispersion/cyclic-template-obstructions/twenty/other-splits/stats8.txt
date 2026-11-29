@@ -1,0 +1,2 @@
+9 {(7, 4): Counter({'cross': 208})}
+10 {(7, 5): Counter({'cross': 64}), (6, 6): Counter({'cross': 808})}

@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 101 · a strict cyclic improvement needs at least 21 anchors
+
+All four candidate group orders for a 20-anchor improvement on 169/37 are excluded. At the last order, 88, the parity and reflection bounds leave three parity splits. The 7+13 split has four projected excess patterns, with 51 possible pairs of parity vectors after the initial counts. None meet the energy bound. The eight remaining profiles from the 9+11 and 10+10 splits cannot meet the even-target coverage bound modulo 22. Independent computations checked each exclusion. At 21 anchors, the extremal character calculation also rules out 101, leaving orders 97, 98, 99 and 100. The result concerns the finite cyclic construction for Erdős 101. [Combined proof and reproducible verifiers](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/twenty/proof.md).
+
+Research and independent verification used gpt-6.2-astra and gpt-6.2-sol. The next constructive question is whether an explicit cyclic template can beat 169/37. No upstream solution is claimed.
+
+
 ## Erdős 101 · an infinite family missing the extremal order
 
 With 2h+1 anchors and h≥2, attaining the extremal order h²+1 forces a translate of a symmetric set. Exactly h anchor pairs sum to zero and exactly two sum to each other residue. Projecting to the cyclic group of order 17 excludes equality for every h congruent to 13 modulo 51, including infinitely many even moduli that pass the parity check and have no quotient of order five. The first example in this latter family has 843 anchors and order 177,242. The argument applies only at the extremal order. [Proof and reproducible finite checks](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/odd-extremal/theorem.md). Research and independent review used gpt-6.2-astra.
