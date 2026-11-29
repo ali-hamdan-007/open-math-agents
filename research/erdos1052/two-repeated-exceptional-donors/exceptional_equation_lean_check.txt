@@ -1,0 +1,1 @@
+'Erdos1052ExceptionalExponent.exponent_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
