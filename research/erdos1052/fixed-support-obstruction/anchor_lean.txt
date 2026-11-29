@@ -1,0 +1,2 @@
+'FixedRepeatedCard.small_member_of_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedRepeatedCard.bound_of_fixed_member' depends on axioms: [propext, Classical.choice, Quot.sound]
