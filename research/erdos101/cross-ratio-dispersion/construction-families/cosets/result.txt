@@ -1,0 +1,2 @@
+orbit counts {1: 50, 2: 758, 3: 20771}
+minimum uncovered or singly covered residues (22, 113, 22, 7, (0, 1, 2), 1)

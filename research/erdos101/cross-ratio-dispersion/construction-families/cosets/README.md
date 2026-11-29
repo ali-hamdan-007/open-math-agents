@@ -1,0 +1,5 @@
+# Multiplicative cosets as additive anchors
+
+For prime p≤2003, tested unions of one, two or three cosets of a single subgroup of the nonzero residues, optionally adjoining zero. A candidate with k>20 must have at least 2p unordered pairs of distinct elements and satisfy 37k²<169p to improve the current construction. Multiplying the anchor set by a unit rotates its coset indices, so one representative per rotation suffices. The number of representations is constant on each target coset. The first implementation checks one target per coset and checks zero separately. The second counts all pairs directly for each retained set.
+
+Run `python3 search.py` and `python3 coset.py` (the second uses SymPy and NumPy). The two calculations found 50, 758 and 20,771 eligible rotation classes for one, two and three cosets respectively. Every tested set has at least 22 residues with fewer than two representations. This minimum is attained at p=113 with 22 anchors, by adjoining zero to the first three consecutive cosets of the subgroup of order seven relative to the least primitive root. The minimum is over sets passing the pair count and strict ratio checks.

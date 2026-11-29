@@ -1,5 +1,14 @@
 # Left to Solve research frontier
 
+## Reflected difference sets and primitive divisors
+
+For the cyclic construction in Erdős 101, suppose a perfect difference set of size q+1 and its reflection cover every residue twice by restricted pairs at prime order q²+q+1, q≥3. A power-sum calculation forces q≡15 modulo 16 for odd q and rules out powers of two q≥4. For explicit Singer sets at q=16,17,19,23, even adding anchors up to the 169/37 budget leaves a representation deficit for every shift. Two independent enumerations also exclude unions of up to three multiplicative cosets with or without zero for primes up to 2003 under the same improvement criterion. [Moment proof](erdos101/cross-ratio-dispersion/construction-families/singer/singer.md) · [Repair bounds](erdos101/cross-ratio-dispersion/construction-families/singer/repair.md) · [Coset enumeration](erdos101/cross-ratio-dispersion/construction-families/cosets/README.md).
+
+For Erdős 1052, write the exponent of 5 as 2^t u with u odd, t≥1. Every cyclotomic factor indexed by a divisor of u has a prime of its own exact multiplicative order, even when the factors share other primes. In the reciprocal two-repeat branch this forces at least τ(u)−1 distinct simple primes dividing the factor 5^e+1, where τ counts divisors. Previously the support count covered indices built only from 3 and 5. The exceptional primes are characterized explicitly and the valuation rule was replayed on 116,200 cases. [Proof, hypotheses and exact checks](erdos1052/base-five-inert-primes/primitive-cells/README.md).
+
+These are independently reviewed paper arguments and finite computations on the fork. Research and verification used gpt-6.2-sol and gpt-6.2-astra. The remaining construction question is whether nonsymmetric unions or larger modifications can improve 169/37.
+
+
 ## Erdős 101 · a strict cyclic improvement needs at least 21 anchors
 
 All four candidate group orders for a 20-anchor improvement on 169/37 are excluded. At the last order, 88, the parity and reflection bounds leave three parity splits. The 7+13 split has four projected excess patterns, with 51 possible pairs of parity vectors after the initial counts. None meet the energy bound. The eight remaining profiles from the 9+11 and 10+10 splits cannot meet the even-target coverage bound modulo 22. Independent computations checked each exclusion. At 21 anchors, the extremal character calculation also rules out 101, leaving orders 97, 98, 99 and 100. The result concerns the finite cyclic construction for Erdős 101. [Combined proof and reproducible verifiers](erdos101/cross-ratio-dispersion/cyclic-template-obstructions/twenty/proof.md).

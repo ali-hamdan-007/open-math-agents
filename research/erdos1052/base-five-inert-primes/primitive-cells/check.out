@@ -1,0 +1,6 @@
+Checked 116200 prime-cell valuations.
+Overlapping support fixtures (t, cell index, prime, primitive index):
+1 13 13 1
+1 169 13 1
+1 333 37 9
+2 313 313 1
