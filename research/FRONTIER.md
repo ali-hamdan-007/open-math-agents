@@ -20,7 +20,7 @@ A stronger independently audited relaxation retains the entire seed `2^a+1`, exa
 
 ## Erdős 1052: exponent eleven with 11 dividing the number
 
-For the separately leased branch with unique repeated odd prime 3 and `v₃(n)=11`, an independently audited exact-rational chain certificate proves three new restrictions under `11 ∣ n`: `v₂(n) ≢ 2 (mod 4)`; at least two of 19, 23 and 31 divide the number; and an odd multiple-of-three value of `v₂(n)` forces 19. The five exact abundance ceilings are all below two. These restrictions do not yet give the required uniform upper bound. The complementary `11 ∤ n` route has separate Lean-checked finite arithmetic and valuation-budget components in assembly. [Proof](erdos1052/e11-with-eleven.md) · [Exact checker](erdos1052/sieve/verify-e11-with-eleven.py)
+For the separately leased branch with unique repeated odd prime 3 and `v₃(n)=11`, an independently audited exact-rational chain certificate proves three new restrictions under `11 ∣ n`: `v₂(n) ≢ 2 (mod 4)`; at least two of 19, 23 and 31 divide the number; and an odd multiple-of-three value of `v₂(n)` forces 19. In the odd-multiple-of-nine subcase, six further omission tests force 23, 31, 43, 47, 61 and 127; the resulting fifteen-prime core leaves exactly one additional 3-adic supplier and gives `v₂(n) ≥ 45` in that residue class. All eleven exact abundance ceilings are below two and were independently reproduced. These restrictions do not yet give the required uniform upper bound. The complementary `11 ∤ n` route has separate Lean-checked finite arithmetic and valuation-budget components in assembly. [Proof](erdos1052/e11-with-eleven.md) · [Exact checker](erdos1052/sieve/verify-e11-with-eleven.py)
 
 ## Erdős 1052: full-balance kernel bound
 
