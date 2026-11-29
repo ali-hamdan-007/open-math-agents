@@ -8,26 +8,6 @@ namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R3_H1_R
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts S_sq prime_dvd_prime_pow)
 
-/-- Every ordinary binary-source prime in the normalized configuration
-has size at least four times the index plus three. -/
-def H1 : Prop :=
-  ∀ (k a : ℕ) (Q : Finset ℕ), 59<k → a+1=2^k → ¬4∣k → ¬6∣k →
-    (∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) → 5∈Q → 19∈Q →
-    (2^a+1)*8192*(∏p∈Q,(p+1))=2^(a+1)*6561*(∏p∈Q,p) →
-    ∀r : ℕ,r.Prime → r≠3 → r∣2^a+1 → 4*k+3≤r
-
-/-- The closed ordinary support of cost at most five cannot attain
-the rational abundance interval of width two to the minus 105. -/
-def H2 : Prop :=
-  ∀ T : Finset ℕ, (∀p∈T,p.Prime ∧ p≠2 ∧ p≠3) →
-    ({5,11,19,31}:Finset ℕ)⊆T → Disjoint T ({3,7,17,67,83,331,661}:Finset ℕ) →
-    (∑p∈T,(p+1).factorization 3)≤5 →
-    (∀p∈T,∀q : ℕ,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈T) →
-    (∀q∈T,∀p∈T,∀r∈T,q∣p+1 → q∣r+1 → p=r) →
-    (∀p∈T,∀q : ℕ,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) →
-    6561/4096-1/(2:ℚ)^105≤(∏p∈T,(((p:ℚ)+1)/p)) →
-    (∏p∈T,(((p:ℚ)+1)/p))≤6561/4096 → False
-
 private theorem normalized_budget {a : ℕ} {Q : Finset ℕ}
     (valid : ∀ p∈Q,p.Prime ∧ p≠2 ∧ p≠3) (odd : Odd a)
     (E : (2^a+1)*8192*(∏p∈Q,(p+1))=2^(a+1)*6561*(∏p∈Q,p)) :
@@ -91,7 +71,21 @@ private theorem erase_amount {R : Finset ℕ} {z : ℕ} (hz : z∈R) (pos : 0<z)
 
 
 set_option maxHeartbeats 4000000 in
-private theorem bounded (size : H1) (exclude : H2) {k a z w : ℕ} {Q : Finset ℕ}
+private theorem bounded
+    (size :
+      ∀ (k a : ℕ) (Q : Finset ℕ), 59<k → a+1=2^k → ¬4∣k → ¬6∣k →
+        (∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) → 5∈Q → 19∈Q →
+        (2^a+1)*8192*(∏p∈Q,(p+1))=2^(a+1)*6561*(∏p∈Q,p) →
+        ∀r : ℕ,r.Prime → r≠3 → r∣2^a+1 → 4*k+3≤r)
+    (exclude :
+      ∀ T : Finset ℕ, (∀p∈T,p.Prime ∧ p≠2 ∧ p≠3) →
+        ({5,11,19,31}:Finset ℕ)⊆T → Disjoint T ({3,7,17,67,83,331,661}:Finset ℕ) →
+        (∑p∈T,(p+1).factorization 3)≤5 →
+        (∀p∈T,∀q : ℕ,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈T) →
+        (∀q∈T,∀p∈T,∀r∈T,q∣p+1 → q∣r+1 → p=r) →
+        (∀p∈T,∀q : ℕ,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) →
+        6561/4096-1/(2:ℚ)^105≤(∏p∈T,(((p:ℚ)+1)/p)) →
+        (∏p∈T,(((p:ℚ)+1)/p))≤6561/4096 → False) {k a z w : ℕ} {Q : Finset ℕ}
     (hk : 59<k) (shape : a+1=2^k) (four : ¬4∣k) (six : ¬6∣k)
     (hQ : ∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     (five : 5∈Q) (eleven : 11∈Q) (nineteen : 19∈Q) (thirtyOne : 31∈Q)
@@ -170,6 +164,26 @@ private theorem bounded (size : H1) (exclude : H2) {k a z w : ℕ} {Q : Finset �
     (fun q hq p hp r hr => unique q (hQ q (inc hq)).1 (hQ q (inc hq)).2.1
       (by simpa using (hQ q (inc hq)).2.2) p (inc hp) r (inc hr)) square window.1 window.2
 
+/-- Every ordinary binary-source prime in the normalized configuration
+has size at least four times the index plus three. -/
+def H1 : Prop :=
+  ∀ (k a : ℕ) (Q : Finset ℕ), 59<k → a+1=2^k → ¬4∣k → ¬6∣k →
+    (∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) → 5∈Q → 19∈Q →
+    (2^a+1)*8192*(∏p∈Q,(p+1))=2^(a+1)*6561*(∏p∈Q,p) →
+    ∀r : ℕ,r.Prime → r≠3 → r∣2^a+1 → 4*k+3≤r
+
+/-- The closed ordinary support of cost at most five cannot attain
+the rational abundance interval of width two to the minus 105. -/
+def H2 : Prop :=
+  ∀ T : Finset ℕ, (∀p∈T,p.Prime ∧ p≠2 ∧ p≠3) →
+    ({5,11,19,31}:Finset ℕ)⊆T → Disjoint T ({3,7,17,67,83,331,661}:Finset ℕ) →
+    (∑p∈T,(p+1).factorization 3)≤5 →
+    (∀p∈T,∀q : ℕ,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈T) →
+    (∀q∈T,∀p∈T,∀r∈T,q∣p+1 → q∣r+1 → p=r) →
+    (∀p∈T,∀q : ℕ,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) →
+    6561/4096-1/(2:ℚ)^105≤(∏p∈T,(((p:ℚ)+1)/p)) →
+    (∏p∈T,(((p:ℚ)+1)/p))≤6561/4096 → False
+
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R3_H1_R1.H2 := by
   intro size exclude
   refine ⟨2^105,?_⟩
@@ -193,5 +207,3 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_
     odd zp wp zw zs ws zc wc zb wb
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R3_H1_R1_H2_R1
-
-#print axioms OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R3_H1_R1_H2_R1.main
