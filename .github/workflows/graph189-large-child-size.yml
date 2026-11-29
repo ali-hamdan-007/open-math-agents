@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 110
     env:
       PIN: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
-      CHECKER: 10395e3c391a69aea23bee0dedf61fb9786b34b6
+      CHECKER: 5930c64c4b3a39f4ed2105a22e6a6f520555b243
       OMA_FC: /mnt/oma/fc
       ELAN_HOME: /mnt/oma/elan
       CHILD: WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1
@@ -54,7 +54,7 @@ jobs:
             /mnt/oma/elan
             /mnt/oma/fc/.lake
           key: graph189-registered-parent-v2-${{ env.PIN }}
-      - name: Run the upstream checker on the split and three proposed proofs
+      - name: Run the upstream checker on the selected Graph 189 files
         run: |
           set -euo pipefail
           export PATH="$ELAN_HOME/bin:$PATH"
@@ -69,11 +69,11 @@ jobs:
           chmod +x "$RUNNER_TEMP/check-diagnostics/timeout"
           export PATH="$RUNNER_TEMP/check-diagnostics:$PATH"
           export OMA_FULL_BUILD_LOG="$GITHUB_WORKSPACE/large-child/results/full-build.log"
-          for file in "proofs/$CHILD.H2.lean"; do
+          while IFS= read -r file; do
             result="results/$(basename "$file" .lean).json"
             bash tools/check.sh "$file" "$result" || rc=1
-            if [[ -f "$result" ]]; then jq '{status,reason,axioms}' "$result"; fi
-          done
+            if [[ -f "$result" ]]; then jq '{verdict,reason,theorem}' "$result"; fi
+          done < targets.txt
           exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
