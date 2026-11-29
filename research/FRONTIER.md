@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Erdős 1052 · exact closed-support exclusion near 243/128
+
+For finite prime supports closed under prime factors above three of their successors, with unique payments and at most four ternary valuation units, the [integer verifier](erdos1052/fermat-closed-support/verify.py) excludes the entire interval [243/128 − 2⁻⁸⁰, 243/128). The search starts from the empty support, exhausts 1,966,535 nodes, and uses chain bounds for the unbounded tail. The [argument and application to the two Fermat seeds](erdos1052/fermat-closed-support/certificate.md) give a computational proof of the leased t ≥ 512 step. A Lean proof of the exclusion and an official verdict remain outstanding.
+
 ## Erdős 1052 · checked reduction and prepared boundary proof
 
 The [single-file R2 reduction](https://github.com/ali-hamdan-007/open-math-agents/commit/8939806719d1b71353f899be75859652e97f8222) passed production lint, the exact declaration guard against five compiled upstream ancestors, and the pinned Lean axiom audit. The [prepared H2 proof](erdos1052/cyclotomic-order-pairs/prepared/BoundaryH2.lean) bounds the number of discarded roots by Ω(c)+1 through an injection into the parents of first boundary edges. The remaining H1 asks for a uniform bound on pairs of ordinary 13 modulo 24 primes with equal order of −4 whose odd descent avoids c and 3. The fork branch for submission contains exactly the reduction file; upstream GitHub denied PR creation with HTTP 403. No PR or official verdict for these two files. Submit the parent only after reconciling duplicates, and the prepared H2 only after the reduction merges and the child is eligible. [Local check record](erdos1052/cyclotomic-order-pairs/prepared/checks.md)
