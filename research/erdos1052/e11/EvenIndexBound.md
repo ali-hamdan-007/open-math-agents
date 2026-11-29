@@ -30,7 +30,7 @@ Only the following finite-tree statements are used. Each assumes the clipped sup
 | Successor cost at most 3 | $43\in T$ | 23 | 12 |
 | Cost at most 4 and $23\in T$ | Some remaining successor is divisible by 11 or by 23 | 39 | 20 |
 
-The complete checker is [verify_even_support.py](verify_even_support.py). The finite-tree proof is described below. The checks require only Python's standard library.
+The complete checker is [verify_even_support.py](verify_even_support.py). The finite-tree proof is described below. The checks require only Python's standard library. The two exact source residues, the normalized negative residue in the second case, and the six-unit valuation are also kernel-checked in [EvenIndexBudget.lean](EvenIndexBudget.lean).
 
 ## Two distinct payments per prime divisor of the odd cofactor
 
@@ -57,12 +57,7 @@ Therefore at least two of the five available units besides 5 are used for each d
 
 ## Ruling out every composite odd half-index
 
-Write $k=2h$. Then $h$ is odd, $3\nmid h$, and $h>1$. Suppose that $h$ is composite. Let $p$ be its largest prime divisor and write $h=pv$ with odd $v>1$ and $p\ge5$. The integer $u$ is the product of four pairwise coprime integers greater than one:
-$$
-2^p-1,\quad (2^h-1)/(2^p-1),\quad
-(2^p+1)/3,\quad (2^h+1)/(2^p+1).
-$$
-Opposite-sign blocks are coprime since $2^h-1$ and $2^h+1$ are odd with difference two. Within the first sign, reduction of the geometric sum modulo a prime $r\mid 2^p-1$ gives the quotient congruent to $v$. Such $r$ has order $p$ for 2 and exceeds $p$; it cannot divide $v$ by maximality of $p$. Within the positive sign, a prime $r\mid(2^p+1)/3$ is not 3, since $p\ne3$ is prime. It has order $2p$ for 2 and again exceeds $p$. Reducing the alternating sum defining $(2^h+1)/(2^p+1)$ at $2^p\equiv-1\pmod r$ gives $v$, so these blocks are coprime as well. All four divide $u$ and are therefore prime to three. They require four distinct ordinary prime divisors, contradicting the bound of two. This excludes composite $h$ directly, without using the primitive-divisor theorem or any prior index-shape classification.
+Write $k=2h$. Then $h$ is odd, $3\nmid h$, and $h>1$. The two coprime factors $2^h-1$ and $(2^h+1)/3$ of $u$ both exceed one. Since $u$ has at most two distinct prime divisors, each factor is a prime power. In particular $2^h-1=q^e$. Its residue 7 modulo eight forces $e$ odd. If $e>1$, the alternating sum $(q^e+1)/(q+1)$ is an odd integer greater than one dividing $q^e+1=2^h$, which is impossible. Thus $2^h-1$ itself is prime; this forces $h$ prime because $2^d-1$ would be a proper nontrivial divisor for any proper divisor $1<d<h$ of $h$. This excludes every composite half-index without using a primitive-divisor theorem and also forces the surviving half-index to have Mersenne-prime value.
 
 It remains to exclude $k=2p$ for $p\ge2^{55}$. In this case
 $$
@@ -86,7 +81,7 @@ The two $C_q$ supply two distinct indirect payments. If neither $A_q$ contains a
 
 Both 11 and 23 belong to $Q$ and neither can be a binary source, by the preceding order checks. They must be among the three indirect payers. Their suppliers are distinct positive binary roots, each greater than $p$. Delete these two positive suppliers and the two negative binary roots. The remaining $T$ retains $5,11,19,23,31$ (all the deleted vertices exceed $2^{55}$), lies in the required abundance window, and has cost at most four. Uniqueness prevents any remaining $r+1$ from being divisible by 11 or by 23. This contradicts the last 39-node certificate.
 
-These cases establish $p<2^{55}$ and $k=2p<2^{56}$. The potentially unbounded indices in H2 are now odd.
+These cases establish $p<2^{55}$ and $k=2p<2^{56}$. The potentially unbounded indices in H2 are now odd. The [cyclotomic source-block bound](OddIndexContraction.md) further shows that those indices are odd primes or squares of odd primes.
 
 
 ## Why the finite exclusion trees are exhaustive
