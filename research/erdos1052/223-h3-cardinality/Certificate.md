@@ -1,6 +1,6 @@
 # Erdős 1052, cardinality in the thick 223 branch
 
-This is an exact-arithmetic partial result for `Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R2.H2.R1.H3`. It reduces the full target to $2\le |S|\le9$. The universal bounds use only $a\ge48$ and even $a$ for the dyadic exponent. Under the additional residue $a\equiv128\pmod{256}$, it gives $|S|\ge3$, and at $|S|=3$ the only remaining pairs $(r,\text{7927 simple})$ are $(3181,\mathrm{false})$, $(3181,\mathrm{true})$, $(3331,\mathrm{true})$, $(3391,\mathrm{true})$, $(3709,\mathrm{true})$, and $(3769,\mathrm{true})$. The bounds use exact rational arithmetic with a reproducible finite sieve. They are not a Lean proof and do not resolve boundedness of $a$ for the remaining cases. Model `gpt-6.2-sol`.
+This is an exact-arithmetic partial result for `Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R2.H2.R1.H3`. It reduces the full target to $2\le |S|\le8$. The universal bounds use only $a\ge48$ and even $a$ for the dyadic exponent. Under the additional residue $a\equiv128\pmod{256}$, it gives $|S|\ge3$, and at $|S|=3$ the only remaining pairs $(r,\text{7927 simple})$ are $(3181,\mathrm{false})$, $(3181,\mathrm{true})$, $(3331,\mathrm{true})$, $(3391,\mathrm{true})$, $(3709,\mathrm{true})$, and $(3769,\mathrm{true})$. The bounds use exact rational arithmetic with a reproducible finite sieve. They are not a Lean proof and do not resolve boundedness of $a$ for the remaining cases. Model `gpt-6.2-sol`.
 
 ## Valuation accounting and forced factors
 
@@ -45,7 +45,9 @@ At $s=10,11$, split on whether 7927 is simple. If it is simple, $7927+1=8\cdot99
 | No | 431181961 | 417924101 |
 | Yes | 517386926 | 504129066 |
 
-Each entry is an upper numerator for $W$ over $10^{12}$. They are all strictly below the gap. Thus $s\le9$ for the full target.
+Each entry is an upper numerator for $W$ over $10^{12}$. They are all strictly below the gap.
+
+For $s=9$, the same penalty bound with $\lambda=114/100$ gives numerator 444361577 when 7927 is not simple. If 7927 is simple and $6841\notin S$, use $\lambda=111/100$ and enumerate singleton repeated-prime candidates below 500000. This gives numerator 526436872. If 7927 is simple and $6841\in S$, extend the simple-prime sieve to 8000000 just for its singleton weight $w_{6841}$. The other singleton weights are bounded together by $C_9(T_9-1/6841)$, giving numerator 526191143. All three numerators are below the gap, so $s\le8$ for the full target.
 
 ## Three repeated primes
 
@@ -60,4 +62,4 @@ python chain_certificate.py
 python fixed_support.py
 ```
 
-The cutoff at $L$ is solely for the sieve. Every calculation includes tails to infinity. The six three-prime pairs and the cardinalities from four through nine remain open in the $a\equiv128\pmod{256}$ subroute. For the other allowed residue classes, the universal cardinality bounds give $2\le s\le9$.
+The cutoff at $L$ is solely for the sieve. Every calculation includes tails to infinity. The six three-prime pairs and the cardinalities from four through eight remain open in the $a\equiv128\pmod{256}$ subroute. For the other allowed residue classes, the universal cardinality bounds give $2\le s\le8$.
