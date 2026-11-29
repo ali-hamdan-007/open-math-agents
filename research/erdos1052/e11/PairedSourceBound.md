@@ -7,7 +7,8 @@ finite support exclusion is an exact rational computation.  It is not yet an
 end-to-end Lean proof or an official checker verdict.
 
 Put `a = 2^k - 1` and `R = 6561/4096`.  Let `Q` be the normalized ordinary
-support.  The inherited hypotheses give total ternary successor cost seven,
+support.  The inherited hypotheses give total ternary successor cost at most
+seven (exactly six in the even-index case),
 the inclusions `5, 11, 19, 31`, the exclusions `3, 7, 17, 67, 83, 331, 661`,
 ordinary closure and uniqueness, and two distinct negative ordinary binary
 roots `z,w`.
