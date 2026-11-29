@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Erdős 1052 · pairs of equal multiplicative order
+
+On the cyclotomic excess step, the excess differs from twice the number of disjoint same-order pairs of surviving roots by at most four times the number of prime factors of the fixed core counted with multiplicity, plus its 3-adic valuation and three. Pinned Lean checks the block residues, factor parity and two-sided pairing inequality. The valuation and descent estimates are proved on paper. A concrete equal-order pair disproves the weaker local descent criterion. All 7,256 candidate primes up to 10^18 with repetition-free trees have distinct orders. A uniform bound for disjoint pairs beyond the finite range is open. [Argument, numerical witness and replay](erdos1052/cyclotomic-order-pairs/README.md) · [Lean lemmas](erdos1052/cyclotomic-order-pairs/BlockPairs.lean)
+
 ## Erdős 1052 · fixed exponent at 257
 
 For the leaf under reduction #60422, 607 is necessary and exactly one of 3967 and 4111 occurs. Two independent calculations verify the 607 obstruction. Pinned Lean 4.33.1 proves 1024 divides the exponent e of 257 with the standard axioms. Exact certificates exclude 87 prime divisors of a/8, including all odd primes below 191, hence the exponent of 2 satisfies a ≥ 1528. The fixed-e upper bound on a remains open. [Support proof and replay](erdos1052/fixed-257/support.md) · [Lean exponent proof](erdos1052/fixed-257/ExponentObstruction.lean) · [Divisor certificates](erdos1052/fixed-257/cunningham.md)
