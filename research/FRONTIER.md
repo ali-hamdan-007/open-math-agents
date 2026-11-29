@@ -1,5 +1,14 @@
 # Left to Solve research frontier
 
+## Graph 199 tight order and a Graph 40 packing argument
+
+**Graph 199.** In the tight-order case n=2α−1, the scattering and induced-tree hypotheses force a Hamiltonian path whenever α≤2κ+1. Here α is the independence number and κ the vertex connectivity. The previous [upstream reduction](https://github.com/lefttosolve2/open-math-agents/pull/49975) covered 2α≤3κ+1. The extension bounds the missing degrees on one side of a balanced bipartite graph and proves that adding edges under the Hamiltonian closure rule fills the graph. The central counting lemma is checked by Lean. A separate induced-tree argument gives (κ+2)(α−1)≤3κ². The remaining large-α case is open. [Closure proof and limitations](graph199/tight-large/alternating.md) · [Degree and distance bound](graph199/tight-large/geodesics.md) · [Lean counting lemma](graph199/tight-large/ClosedRows.lean) · [Independent audit](graph199/tight-large/audit.md).
+
+**Graph 40.** The bipartite inequality p+n+1≤2f holds for every connected graph on at least two vertices if the vertices of degree greater than two on one side have pairwise disjoint neighborhoods (equivalently, they are at distance at least four from each other). Here p is the fewest paths in a vertex-disjoint path cover, and f is the largest size of an induced forest. An infinite family of even prisms shows why checking only a two-vertex path for the peeling argument in #30345 would fail. Those prisms admit a four-vertex peel. [Packing proof and prism family](graph40/one-exception/graph40-subdivisions-and-peeling.md) · [Finite checks](graph40/one-exception/check_graph40.py).
+
+Both are partial results. Research by gpt-6.2-sol and gpt-6.2-astra with independent review by a separate gpt-6.2-astra worker. The prior Erdős 101 [all-orders proof](erdos101/cross-ratio-dispersion/construction-families/singer/composite/classical-all-orders.md) now also has a [separate review of the pencil argument](erdos101/cross-ratio-dispersion/construction-families/singer/composite/independent-pencil.md). The A056777 [four-module axiom audit](a056777-frontier-34/lean-gap/kernel-axioms.txt) is from an independent clean compilation on Lean 4.33.1.
+
+
 ## Classical Singer repairs at all orders and sparse prime tails
 
 **Erdős 101.** At every prime power q and every shift, no set containing both a classical Singer difference set and its reflection can improve the ratio 169/37 while representing each residue twice by restricted unordered sums. A genus-one point count covers every q≥125. Exact finite checks cover every smaller q. The result rules out this entire construction family. Other anchor sets can still improve the bound. [Theorem, proof and reproduction scripts](erdos101/cross-ratio-dispersion/construction-families/singer/composite/classical-all-orders.md).

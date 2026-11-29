@@ -1,0 +1,8 @@
+K6 subdivision, exception=False: tau=4, constructed feedback set=5, linear forest edges=12
+K6 subdivision, exception=True: tau=5, constructed feedback set=5, linear forest edges=12
+Low side: 3191 connected labeled bipartite incidences with n=2..7, including 156 that use the exceptional-vertex extension
+Distance-four example: tau=1, attached paths=2, linear forest edges=9
+Prism m=2: independently computed tau=3, tau(edge deletion)=2, tau(endpoint deletion)=1, tau(four-vertex peel)=1
+Prism m=3: independently computed tau=4, tau(edge deletion)=3, tau(endpoint deletion)=2, tau(four-vertex peel)=2
+Prism m=4: independently computed tau=5, tau(edge deletion)=4, tau(endpoint deletion)=3, tau(four-vertex peel)=3
+Prisms m=2..30: checked deletion certificates for 2784 edges

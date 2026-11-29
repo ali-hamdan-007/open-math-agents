@@ -1,0 +1,13 @@
+'A056777OddSquarefreeThreeFive.gapCubic_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapCubic_at_q' depends on axioms: [propext, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapCubic_remainder' depends on axioms: [propext, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapRemainder_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapInteger_ge' depends on axioms: [propext, Quot.sound]
+'A056777OddSquarefreeThreeFive.residue32_verified' depends on axioms: [propext, Quot.sound]
+'A056777OddSquarefreeThreeFive.residue25_verified' depends on axioms: [propext, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapK_mod16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapK_not_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapK_ge_of_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A056777OddSquarefreeThreeFive.gapK_exists_of_negative_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,3 @@
+144 in-range incidence fixtures close and have independent path witnesses
+Four boundary fixtures at alpha = 2*kappa+2 stall closure and have paths
+13-vertex strategy counterexample: scattering over 8192 deletions, connectivity 3, independence 7, induced tree 8, no Hamilton path
