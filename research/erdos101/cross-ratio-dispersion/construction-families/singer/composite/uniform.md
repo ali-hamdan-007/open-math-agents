@@ -1,0 +1,37 @@
+# Uniform lower bound for repairs of reflected classical Singer sets
+
+Let q be any prime power, v=q²+q+1, and D the classical Singer trace-zero difference set in F_(q³)^*/F_q^*≅Z/v. Write T for the restricted sums of two distinct elements of D. For every s put C_s=|T∩(2s−T)|. Uniformly in s and in the characteristic,
+
+    4 C_s = q² + O(q^(3/2)).
+
+In particular the zero shift obeys this estimate. Combined with the elementary repair inequality in repairs.md, any repair of any D∪(s−D) to a restricted double basis requires at least (√(3/2)−1−o(1))q extra anchors, uniformly in s. Thus for all sufficiently large q none of the shifts can beat 169/37 by adding anchors. The threshold from this uniform argument is not made explicit. The earlier at-most-five result has an explicit threshold and applies to arbitrary cyclic perfect difference sets. The present proof uses the geometry of the classical Singer construction.
+
+## Ordered factorizations
+
+Use multiplicative notation for the group of projective field points. Inside the projective plane P(F_(q³)) let U be the algebraic torus on which multiplication and inversion are defined. Over an algebraic closure the three field embeddings give coordinates [X:Y:Z] with U={XYZ≠0}. Multiplication is coordinatewise, and the trace-zero projective line L becomes X+Y+Z=0. The torus contains all F_q-rational projective field points.
+
+The map π:L×L→P² sending an ordered pair to its product is a finite double cover, identified with the map ordering the linear factors of a binary quadratic. Indeed choose a basis e,f of the F_q trace-zero vector space. The ratio f/e has degree 3, since it lies outside F_q and the extension degree is prime. Thus e²,ef,f² are a basis, in which the product coefficients are (ac,ad+bc,bd) for factors (a,b),(c,d). This defines the symmetric-square map followed by a projective linear isomorphism. In all characteristics it gives a separable quadratic extension of geometric function fields; the two orders of a distinct factorization are interchanged by the swap.
+
+The non-étale locus on the base is supported on the geometric image H of the diagonal. It is étale off H, where a quadratic has distinct roots. It is not étale at the generic point of H: the geometric fiber there has one point, a double factorization, while a finite étale cover of degree two has two geometric points. The source L×L is smooth, hence normal, and is the normalization of the base in this quadratic extension. This description works also in characteristic two, where the residue extension along the branch divisor can be inseparable.
+
+In odd characteristic H is the nonsingular conic
+
+    X²+Y²+Z²−2(XY+YZ+ZX)=0.
+
+Indeed H is parametrized by [u²:v²:(u+v)²], and the displayed quadratic has nonsingular symmetric matrix in odd characteristic. In characteristic two the reduced H is instead the line X+Y+Z=0, by the same parametrization and geometric surjectivity of squaring. Neither branch support contains a coordinate vertex.
+
+## Independence after scaled inversion
+
+For any fixed t∈U(F_q), the involution I_t(y)=t/y on U has split-coordinate form [t₁YZ:t₂XZ:t₃XY], with all t_i nonzero. Let d=deg H (one or two). Substituting these coordinates into a reduced defining form of H gives a form of degree 2d, with no coordinate factor: setting one coordinate zero leaves a nonzero multiple of a monomial, because H misses the associated coordinate vertex. On the torus the pullback is a reduced irreducible divisor since I_t is an automorphism. The projective closure of its reduced support therefore has degree 2d, so it differs from H.
+
+Consider over the torus the two double covers obtained by ordering the factors of y and of I_t(y). Their geometric quadratic function-field extensions differ. At the generic point of H the first normalization is not étale and the second is étale; equality of the extensions would identify these normalizations. Both extensions are separable quadratic, so they are linearly disjoint. On the open complement of the two branch divisors their fiber product is a geometrically integral surface: it is finite étale over a smooth integral surface, and its generic algebra over the geometric base is a field. This reasoning applies for every t, including the identity.
+
+## Counting and uniformity
+
+The surface parameterizes ordered quadruples (a,b,c,d)∈L⁴ with a,b,c,d in the torus, abcd=t projectively, a≠b, and c≠d. Its rational points at the target corresponding to exponent 2s number exactly 4 C_s. Indeed any of the C_s intermediate projective field points has two rational orderings for itself and two for its partner. Uniqueness of the unordered factorization follows from π. The two order choices remain independent when the partner happens to equal the intermediate point.
+
+For bounded-complexity details embed (P¹)^4 by Segre in P¹⁵ (dimension four, degree 4!=24). Projective proportionality of abcd to t imposes two linear equations on the Segre coordinates over F_q, since the three product coordinates are multilinear. Over the algebraic closure any point of this intersection outside the torus quadruples kills all three coordinates of the product: any nonzero projectively proportional product has all coordinates nonzero. Each factor on L kills at most one coordinate, so three distinct factors must occupy specified points of L to kill all three coordinates. This boundary has dimension at most one. On the torus quadruples even allowing coincident factors, projection to ab is finite, by the finite double-cover description. The intersection with either diagonal has dimension at most one, since the intermediate point then belongs to H or I_t⁻¹H. Consequently the two hyperplane sections meet properly, and the closure of the open geometrically integral surface is a geometrically irreducible projective surface of degree at most 24. Equivalently, the open has dimension two and its complement has dimension at most one; every component of two hyperplane sections in a fourfold has dimension at least two.
+
+The removed loci have uniformly bounded degrees. The torus boundary in L⁴ is a union of at most twelve divisors specifying one factor at one coordinate-axis intersection. Each diagonal is a single (1,1) divisor in its pair of factors. After multiplying the defining multihomogeneous form of each divisor by general linear factors in the missing slots one obtains a Segre hyperplane containing that divisor without containing the surface. Bézout bounds the degree of the resulting curve section by 24. The boundary therefore has O(q) rational points, with absolute implied constant (also for geometrically defined components). The uniform projective Lang–Weil estimate for geometrically irreducible varieties of bounded degree and ambient dimension now gives q²+O(q^(3/2)) rational points before or after these removals. The dimension and degree bounds do not depend on q or t. This invokes Lang and Weil, “Number of points of varieties in finite fields,” American Journal of Mathematics 76 (1954), 819–827. The accompanying finite check is illustrative, not the source of the asymptotic estimate. No Lean formalization is claimed.
+
+Finally, for r≤cq+O(1) the repair bound gives C_s/q² ≤ c+c²/2+o(1), while the uniform count gives 1/4+o(1). Thus liminf r/q≥√(3/2)−1, larger than the benchmark budget 13/√37−2. As affine equivalences merely relabel targets and shifts, the conclusions persist for affine copies of D.

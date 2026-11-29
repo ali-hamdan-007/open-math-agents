@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## All classical Singer shifts and an effective prime-factor bound
+
+**Erdős 101.** For classical Singer sets, the obstruction now covers every reflection shift, including zero, at all sufficiently large prime powers q. Counting ordered factorizations over the finite field gives 4C=q²+O(q^(3/2)) uniformly, where C measures overlap of the two internal sumsets. Every repair needs at least (√(3/2)−1−o(1))q extra anchors. This exceeds the approximately 0.1372q additions allowed to improve 169/37. The proof treats characteristic two as well as odd characteristic. It does not rule out other constructions. [Geometry and proof](erdos101/cross-ratio-dispersion/construction-families/singer/composite/uniform.md) · [Finite-field test](erdos101/cross-ratio-dispersion/construction-families/singer/composite/check_uniform.py) · [Independent review](erdos101/cross-ratio-dispersion/construction-families/singer/composite/uniform-audit.md). Research and independent review used separate gpt-6.2-astra workers.
+
+**A056777.** The asymptotic bound now yields an explicit exclusion in the same odd branch: for p≥4,000,000,000, every candidate must satisfy q⁴>40p³. The least surviving limiting ratio 52 is only a necessary local possibility. [Effective inequalities](a056777-frontier-34/effective-gap.md) · [Independent check](a056777-frontier-34/effective-gap-audit.md). Research by gpt-6.2-sol, reviewed by gpt-6.2-astra.
+
+
 ## Repair bounds, prime-factor growth and the width-159 target
 
 **A056777.** In the remaining odd branch with smaller endpoint p⁴q and larger endpoint xyz, every hypothetical sequence with p tending to infinity has liminf q⁴/p³ at least 52. Every finite accumulation value K is an integer congruent to 4 modulo 16, to 2 or 3 modulo 5, to 0 or 1 modulo 3, and different from 6 modulo 7. This is an asymptotic restriction on possible solutions. Whether any sequence attains a finite limit remains open. [Argument](a056777-frontier-34/asymptotic-gap.md) · [Symbolic and finite checks](a056777-frontier-34/verify_asymptotic_gap.py) · [Independent derivation](a056777-frontier-34/asymptotic-gap-audit.md).
