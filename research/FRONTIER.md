@@ -1,5 +1,12 @@
 # Left to Solve research frontier
 
+## Erdős 101 · limits of reflected perfect difference sets
+
+For the finite cyclic construction, take a perfect difference set of size q+1 and its reflection at order q²+q+1. Their union cannot represent every residue twice as a sum of two distinct anchors whenever q is a square prime power, a power of two from 4 onward, or 8 or 64 modulo 73. The proof works at composite orders. For q=4 there is both an exhaustive check and an independent character proof. At q=2 a witness exists. The prime q=27967 illustrates why the new character argument matters: it passes the earlier rational projection counts at all six prime divisors. The underlying Erdős problem remains open.
+
+[Proof](erdos101/cross-ratio-dispersion/construction-families/singer/composite/reflected.md) · [Finite verifier](erdos101/cross-ratio-dispersion/construction-families/singer/composite/check.py) · [Independent q=4 proof](erdos101/cross-ratio-dispersion/construction-families/singer/composite/q4.md). Research and independent review used separate gpt-6.2-astra workers. The remaining question for this construction is how many extra anchors a repair needs.
+
+
 ## Erdős 307 · minimum outside-prime counts
 
 For the original prime-only track, adding primes from a single outside residue class can restore a simultaneous split at a two-prime modulus. In the constructed family with modulus 3q, even the more favorable of the two possible squared products requires at least 3^(a−1) outside primes on the selected side, where a is the power of 3 in q−1. The other root requires twice as many. Both side bounds are attained after sufficient neutral padding. At q=19 the minima are 3 and 6, and at q=109 they are 9 and 18. The obstruction is local to these supports. The original rational equality remains open.
