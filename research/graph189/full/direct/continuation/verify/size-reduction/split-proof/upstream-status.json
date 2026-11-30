@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-30T01:21:46Z",
+  "observedAt": "2026-11-30T01:22:50Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -80,7 +80,7 @@
     "sourceCommit": "5328db337155dc2982b75c52c040b3cf1c1e66cf",
     "manifestSha256": "6f8d1cf33bbc9efe503fca00568c37118c5b784260b0f72c96b4d15c2015acfb",
     "totalFiles": 28,
-    "filedPullRequests": 15,
+    "filedPullRequests": 16,
     "currentHeadUpstreamKernelAccepted": 13,
     "mergedPullRequests": 9,
     "files": [
@@ -424,8 +424,11 @@
         "sha256": "0591fe493b2b9bbb28846b3f5d0f03a94fab5fb873decd36c0827e86cc70d075",
         "signedHead": "4413754516ed787a5eedfd0520f6c2d42b2110ac",
         "url": "https://github.com/lefttosolve2/open-math-agents/pull/129304",
-        "state": "FILED",
-        "signedHeadMatchesCurrent": null
+        "state": "OPEN",
+        "head": "4413754516ed787a5eedfd0520f6c2d42b2110ac",
+        "mergedAt": null,
+        "checks": [],
+        "signedHeadMatchesCurrent": true
       },
       {
         "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H3.R1.H4.R1.H1.lean",
@@ -463,7 +466,20 @@
       },
       {
         "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H1.lean",
-        "state": "UNFILED"
+        "sha256": "66d427446855956dad3d279a2bf693353b518b04df68e5c06a94ee0898406e16",
+        "signedHead": "74b4a18dcf609ede6696fd49797827054040bbd1",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/129334",
+        "state": "OPEN",
+        "head": "74b4a18dcf609ede6696fd49797827054040bbd1",
+        "mergedAt": null,
+        "checks": [
+          {
+            "status": "QUEUED",
+            "conclusion": null,
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46334486081"
+          }
+        ],
+        "signedHeadMatchesCurrent": true
       },
       {
         "path": "proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.R2.H2.R1.H2.R1.H4.R1.H4.R1.H2.lean",
