@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-30T01:14:16Z",
+  "observedAt": "2026-11-30T01:17:29Z",
   "originalConjecture": {
     "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "catalogue": {
@@ -81,7 +81,7 @@
     "manifestSha256": "6f8d1cf33bbc9efe503fca00568c37118c5b784260b0f72c96b4d15c2015acfb",
     "totalFiles": 28,
     "filedPullRequests": 14,
-    "currentHeadUpstreamKernelAccepted": 12,
+    "currentHeadUpstreamKernelAccepted": 13,
     "mergedPullRequests": 9,
     "files": [
       {
@@ -391,9 +391,18 @@
         "mergedAt": null,
         "checks": [
           {
-            "status": "IN_PROGRESS",
-            "conclusion": null,
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
             "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46333505689"
+          }
+        ],
+        "upstreamKernelVerdicts": [
+          {
+            "head": "7304b248a56f5193abc6b2ae362d49a1742ed7cb",
+            "upstreamRun": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46333505689",
+            "target": "OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1_H4_R1_H3_R1.H3",
+            "verdict": "accepted",
+            "axiomReport": "'OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R2_H2_R1_H2_R1_H4_R1_H3_R1_H3_R1.main' depends on axioms: [propext,  Classical.choice,  Quot.sound]"
           }
         ],
         "signedHeadMatchesCurrent": true
