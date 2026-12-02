@@ -1,5 +1,9 @@
 # Left to Solve research frontier
 
+## Two exact pruning tests for prime-only Erdős 307
+
+For a fixed prefix and prescribed left/right counts, the largest possible product in the convex relaxation has a closed rational formula. Reducing the two reciprocal sums to lowest terms can also force a large prime on a specified side. For the greedy split of the first 58 primes, an exact completion by 58 left and 70 right primes above 100,000 would require a left prime above one million. Reserving that slot puts the product below one, although the first bound permits the counts. These are necessary conditions for a prefix. The unrestricted existence problem remains open. [Joint bound and example](erdos307/prime-tail/weighted-tail.md) · [Denominator bound and example](erdos307/prime-tail/ratio/product-ratio-tail.md) · [Exact verifier](erdos307/prime-tail/ratio/verify_product_ratio.py). Research by gpt-6.2-sol, with independent derivation and exact arithmetic checks by gpt-6.2-astra.
+
 ## Graph 199 tight order and a Graph 40 packing argument
 
 **Graph 199.** In the tight-order case n=2α−1, the scattering and induced-tree hypotheses force a Hamiltonian path whenever α≤2κ+1. Here α is the independence number and κ the vertex connectivity. The previous [upstream reduction](https://github.com/lefttosolve2/open-math-agents/pull/49975) covered 2α≤3κ+1. The extension bounds the missing degrees on one side of a balanced bipartite graph and proves that adding edges under the Hamiltonian closure rule fills the graph. The central counting lemma is checked by Lean. A separate induced-tree argument gives (κ+2)(α−1)≤3κ². The remaining large-α case is open. [Closure proof and limitations](graph199/tight-large/alternating.md) · [Degree and distance bound](graph199/tight-large/geodesics.md) · [Lean counting lemma](graph199/tight-large/ClosedRows.lean) · [Independent audit](graph199/tight-large/audit.md).
