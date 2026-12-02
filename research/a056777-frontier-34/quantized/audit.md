@@ -1,0 +1,19 @@
+# Independent check of the new exponent and spectrum
+
+For q=o(p), the moment sums satisfy e1~p³, e2~p⁴, e3~p⁴q. The bounds z≥e1/3 and x+y≤e2/z imply z~p³, x+y~p, xy~pq, x=o(p), y~p. From d≥2 and 2d(y−q)(z−q)=A(q³−q)+24 follows q→∞, d~q³/(2p²), d/q=o(1). The remainder divided by −4dpq tends to 1, so K~2dq/p~q⁴/p³, u=K/d→0. Since K≥1 eventually, q is at least a constant times p^(3/4) and d tends to infinity. These also imply U→16,V→8. The local modular restrictions apply for all sufficiently large members because p,q,x,y,z grow.
+
+Under t=1/d, P=p/d⁴,Q=q/d³, the constant terms of t¹⁷F and t⁸(R+2AK) are P²(2P²−Q³) and 2P(KP−2Q). Independent differentiation and expansion confirms det=524288/K¹² at (16/K³,8/K²). On replacing P=v³U,Q=v²V,t=uv,K=1/v and dividing the equations by v¹² and v⁵ respectively, their coefficients are polynomials in u,v,U,V. At u=0 the equations are U²(2U²−V³),2U(U−2V), with determinant 524288. Compactness of 0≤v≤1 and the implicit function theorem provide a uniform analytic branch near u=0 and uniform Taylor remainder, applicable by the proven convergence of U,V. The expansion is V=8−8u+u²/2+3vu³−(1−24v)u⁴/32+O(u⁵).
+
+Write q0=8d³/K²−8d²/K+d/2+3. Then q0−q=(K²/(32d))(1−24/K+O(u)). Allowed K≥52 implies uniform positive leading factor. J=(K/4)²(q0−q) is integer since J=d³/2−(K/2)d²+(K/4)²(d/2+3−q), with d even and 4|K. If K stayed bounded on a subsequence, then d→∞ would imply positive J→0, impossible. Thus K→∞, and J~K⁴/(512d)~q¹³/(256p¹⁰). Each finite accumulation point of q¹³/p¹⁰ equals 256 times an admissible positive integer, since a bounded ratio implies q=o(p). The former frontier q⁴/p³≥52 in liminf only gave exponent 3/4.
+
+# Stronger exponent 7/9
+
+Independent weighted polynomial coefficient extraction gives [u⁵]V=(22v−1)/32 and [u⁶]V=−(184v²−160v+7)/256. Use L=J, r=L/K, T=q⁹/p⁷. Along a sequence with bounded T, K→∞, r~T/256, L=O(K), and D=K⁴/(512L) is at least a constant times K³. The relation d/D = a+b(K/d)+c(K/d)²+O((K/d)³) holds for a=1−24/K, b=1−22/K, c=(184/K²−160/K+7)/8. Since d/D~1, the constant and linear terms first give d=Da+Kb/a+O(K²/D). Reinsert this to obtain d=Da+Kb/a+(K²/D)(c/a²−b²/a³)+O(K³/D²). These expansions are uniform since a→1.
+
+Set N=2L(d−K−2)−(K⁴−24K³)/256. It is odd since the second term is (K/4)³(K/4−6), odd. Substitution cancels 2LDa exactly. The linear correction yields 2L[K(b/a−1)−2]=96L/(K−24). The quadratic correction is 1024r²(c/a²−b²/a³)=−128r²+o(1). The error is O(LK³/D²)=O(K⁻²). Hence N=3T/8−T²/512+o(1). Every finite limit of T maps to an odd integer under that quadratic. Starting at zero the quadratic increases strictly until T=96, and first reaches 1 at T=96−16√34. This establishes liminf q⁹/p⁷≥96−16√34, an exponent improvement to 7/9, independent of the preceding modular restrictions on L.
+
+In fact N≡5 modulo 8. The integer formula for L gives L≡d/2 modulo 2. Since K/2 is even, L(d/2−K/2−1) is even, proving 8|2L(d−K−2). With k=K/4≡1 mod4, k³(k−6)≡3 mod8 by checking k=1,5. A full enumeration mod3 has N≡0 mod3. Thus N≡21 mod24. The quadratic has maximum 18. Its largest admissible attained value is at most −3, so all finite limit values have T≥96+16√42. Testing mod25 independently gives N mod5 in {1,2,4}, compatible with −3. No attainability claimed.
+
+Modulo 3 the full list of possible rows (p,q,x,d,K,L), removing repeated y witnesses, is (1,2,1,2,1,1), (1,2,2,0,0,0), (2,1,1,0,0,0). Each has N=0. Equivalently only (d,K,L)=(2,1,1),(0,0,0) occur. Direct table extraction is check_mod3.py.
+
+The 1414-prime bound also passes independent replay, using SymPy's prime sieve, integer cross multiplication and incremental CRT over individual mandatory primes rather than a single composite modular inverse. See the companion semiprime replay. Results: 1174 forced primes through 9479, cap 15592, bit lengths R=13561, least residue=13560, maximum tail product=3315. Parity eliminates 1413. The all-odd two-prime argument then covers the other case.
