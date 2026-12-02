@@ -43,7 +43,9 @@ for i in range(1,11):
  yv=s.factor(-val(G,[Hp,Jp,Yp],i)/der)
  Yp+=yv*u**i
 W=s.Poly(s.expand(Yp-Hp+u*Jp/2+u**2+v*u**4/2),u)
-for i in range(5,11):print(i,s.factor(W.nth(i)))
+expected = [0, 0, 0, 0, 0, -3*v/16, -9*v/64, -29*v/256,
+            v*(68*v-49)/512, v*(450*v-169)/2048]
+assert all(s.expand(W.nth(i)-value) == 0 for i, value in enumerate(expected))
 w=s.symbols('w')
 # variable w=K²/d, u=wv; M=W/(v²u⁴)
 M=s.series(sum(W.nth(i)*w**(i-4)*v**(i-6) for i in range(5,11)),v,0,5).removeO().expand()

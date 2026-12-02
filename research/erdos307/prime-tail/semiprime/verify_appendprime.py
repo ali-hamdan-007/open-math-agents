@@ -3,21 +3,18 @@ from math import isqrt
 
 
 def odd_primes():
-    candidate = 3
     primes = []
+    candidate = 3
     while True:
         limit = isqrt(candidate)
+        is_prime = True
         for prime in primes:
             if prime > limit:
                 break
             if candidate % prime == 0:
+                is_prime = False
                 break
-        else:
-            primes.append(candidate)
-            yield candidate
-            candidate += 2
-            continue
-        if prime > limit:
+        if is_prime:
             primes.append(candidate)
             yield candidate
         candidate += 2
@@ -41,4 +38,5 @@ second_target = Fraction(2 * (first_product - 2), first_product)
 second_count, second_prime, second_product, second_mass = first_budget(second_target)
 assert (second_count, second_prime) == (1412, 11789)
 assert second_product - 2 > 10**5038
+assert Fraction(1, 2) + second_mass < Fraction(51, 20)
 print("Verified: at least 1412 primes on B and p > 10**5038.")
